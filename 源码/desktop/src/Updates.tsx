@@ -47,7 +47,7 @@ const size=(n:number)=>n.toLocaleString()+' B'
 export function Updates(){
  const {auto,last,message,busy,offer,bytes=0,total}=useSyncExternalStore(subscribe,()=>state)
  return <Box title={t('软件更新','Software updates')} icon="download">
- <Row label="Lingua v1.0.0"><button disabled={!!busy} onClick={check}>{t('检查更新','Check for updates')}</button></Row>
+ <Row label="Lingua v1.1.0"><button disabled={!!busy} onClick={check}>{t('检查更新','Check for updates')}</button></Row>
  <Row label={t('启动时自动检查更新','Check at startup')}><input type="checkbox" checked={auto} onChange={e=>{localStorage.setItem('update.auto',e.target.checked?'1':'0');change({auto:e.target.checked})}}/></Row>
  <p role="status">{message} · {t('最近检查','Last check')} {last||'—'}</p>
  {offer&&<><Row label={t('最新版本','Latest')}>v{offer.version}</Row>

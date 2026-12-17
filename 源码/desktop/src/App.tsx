@@ -103,7 +103,7 @@ function Shell(){
  <aside><div className="brand" data-tauri-drag-region="deep"><div className="mark"/><div><b>灵语</b><small>LINGUA</small></div></div><div className="orn"/>
  <nav>{[0,1,2,3,4].map(navButton)}</nav>
  <div className="grow"/><div className="sideart"/><nav>{[5,6].map(navButton)}</nav>
- <footer><Dot ok={service?live:null}>{state}</Dot><small>v{overview?.version||'1.0.0'}</small></footer></aside>
+ <footer><Dot ok={service?live:null}>{state}</Dot><small>v{overview?.version||'1.1.0'}</small></footer></aside>
  <div className="workspace"><header data-tauri-drag-region="deep"><h1>{t(title[1],title[2])}</h1><span className="kicker">{title[2].toUpperCase()}</span><div className="rule"/>{client.mock?<b>MOCK</b>:service&&!service.gamePortMode?<small>{t('独立预览','Preview')}</small>:null}
  <button className="ghost" disabled={loading} onClick={()=>void load(true,true)}><I n="sync"/>{loading?t('检测中','Checking'):t('刷新','Refresh')}</button><WindowControls/></header><main><div className="content">
  {fault&&<p className="warn">{fault}</p>}

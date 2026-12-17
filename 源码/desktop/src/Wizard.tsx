@@ -58,7 +58,7 @@ export function Wizard({service,overview:o,config:c,fault,refresh,start,controls
  return <div className="shell wizard">
  <aside><div className="brand" data-tauri-drag-region="deep"><div className="mark"/><div><b>灵语</b><small>LINGUA</small></div></div><div className="orn"/>
  <ol>{steps.map((name,i)=><li key={i} aria-current={i===step?'step':undefined}><span>0{i+1}</span>{name}</li>)}</ol>
- <div className="grow"/><div className="sideart"/><footer><Dot ok={service?live:null}>{live?t('服务运行中','Online'):service?t('服务未运行','Offline'):t('检测中','Checking')}</Dot><small>v1.0.0</small></footer></aside>
+ <div className="grow"/><div className="sideart"/><footer><Dot ok={service?live:null}>{live?t('服务运行中','Online'):service?t('服务未运行','Offline'):t('检测中','Checking')}</Dot><small>v1.1.0</small></footer></aside>
  <div className="workspace"><header data-tauri-drag-region="deep"><h1>{steps[step]}</h1><span className="kicker">SETUP　0{step+1} / 06</span><div className="rule"/>{service&&!service.gamePortMode&&<small>{t('独立预览','Preview')}</small>}{controls}</header>
  <main><div className="content">
  {step===0?<><div className="hero welcome"><div className="frame"/><div className="mark"/><h2>{t('欢迎使用灵语','Welcome to Lingua')}</h2><p>{t('让交流跨越语言的边界。','Beyond language barriers.')}</p></div>

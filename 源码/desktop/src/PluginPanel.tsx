@@ -5,7 +5,7 @@ import type { PluginAction, PluginStatus, Preview, Progress } from './pluginType
 const names = { install: '安装', repair: '修复', uninstall: '卸载' };
 const descriptions: Record<string, string> = {
   legacy_plugin:'检测到旧版插件', takeover_required:'外部安装，需要确认接管', ready: '已安装，待游戏验证', not_installed: '尚未安装插件', vpk_missing: '插件文件缺失',
-  vpk_corrupt: '插件哈希异常', plugin_version_mismatch: '已有不同版本的插件', mod_conflict: '检测到插件文件或布局冲突',
+  vpk_corrupt: '插件哈希异常', plugin_version_mismatch: '已有不同版本的插件', chat_conflict:'其他 MOD 修改了聊天布局', vpk_unreadable:'无法核验 MOD 目录树', mod_conflict: '翻译插件重复或没有可用文件编号',
   version_changed: '游戏已更新', compatibility_unknown: '当前版本兼容性未知，暂停修改', config_missing: '加载配置缺失',
   interrupted: '上次操作中断，需恢复', game_running: '请先关闭 Deadlock', game_state_unknown: '游戏进程状态未知',
   steam_not_found: '未找到 Steam', deadlock_not_found: '未找到 Deadlock', account_unconfirmed: '未确认当前账号',

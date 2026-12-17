@@ -19,7 +19,12 @@ function buildPlan(env, snapshot, action, restore = false) {
   if (!s.gamePath || !s.steamPath) issue("not_found", "请先确认 Steam 与游戏目录");
   if (s.running !== false) issue("game_running", "请先自行关闭 Deadlock 并重新检测");
   if (s.compatibility !== "known") issue("compatibility_unknown", "游戏版本发生变化，等待兼容性确认");
-  if (s.issues.includes("record_path_changed")) issue("record_path_changed", "安装记录指向另一游戏目录，请确认原安装位置");
+  if (s.issues.includes("record_path_changed")) issue("record_path_changed", "游戏目录或 DMM 配置已切换，请先切回原配置再管理已安装的翻译插件");
+  if (!uninstall && snapshot.conflict && !s.issues.includes("mod_conflict")) {
+    const { code, name } = snapshot.conflict;
+    issue(code, name + (code === "chat_conflict" ? " 也修改了聊天布局，请先禁用该 MOD 后重新检测" : " 的资源目录无法核验，请检查文件完整性"));
+  }
+  if (snapshot.pathError?.code === "mod_path_conflict") throw snapshot.pathError;
   if (!paths || s.issues.includes("mod_conflict")) issue("mod_conflict", "文件名、聊天布局或加载路径存在冲突，保留已有文件");
   if (!uninstall && !s.assetOk) issue("resource_invalid", "缺少已校验的 1.2.5 安装资源");
   const record = rec ? structuredClone(rec) : {
@@ -28,6 +33,10 @@ function buildPlan(env, snapshot, action, restore = false) {
     preexisting: { plugin: s.installedVpk, addons: fs.existsSync(directory), searchPaths: s.searchPaths,
       condebug: s.condebug, mods: s.otherMods }, addedPaths: [], option: null, history: [], sha256: resource.sha256,
   };
+  if (snapshot.renumbered) {
+    warnings.push("检测到 MOD 重新排序，唯一匹配原安装哈希的翻译插件为 " + path.basename(target) + "，保留原编号下的其他文件");
+    record.target = target;
+  }
   const actual = snapshot.actual;
   const external = s.ownership === "existing" && known.has(actual);
   if (restore && (!uninstall || !s.canRestore)) issue("backup_invalid","没有可恢复的接管备份");
@@ -93,6 +102,9 @@ function buildPlan(env, snapshot, action, restore = false) {
       record.createdVpk = true;
       record.sha256 = resource.sha256; record.pluginVersion = resource.version;
     }
+    if (paths.mount !== "citadel/addons") warnings.push("仅管理当前 DMM 配置 " + paths.mount + "，切换配置前请先卸载灵语插件");
+    if (!rec && !external && path.basename(target) !== resource.file)
+      warnings.push("已避开其他 MOD 保留的编号，安装至 " + path.basename(target));
     if (s.otherMods.length) warnings.push("发现其他 MOD，保留原有文件与顺序，游戏内兼容性待验证");
     write(gi, paths.output, "补齐 SearchPaths 中的 " + paths.added.join("、"));
     record.addedPaths = [...new Set([...record.addedPaths, ...paths.added])];
@@ -104,6 +116,8 @@ function buildPlan(env, snapshot, action, restore = false) {
   }
   if (changes.some(x => x.file === account) && !s.launchEditable) issue("close_steam", "请自行退出 Steam 后重试，或在游戏属性中添加 -condebug");
   const steps = changes.map(({ label, file, kind }) => ({ label, file, kind }));
+  if (!uninstall && snapshot.renumbered)
+    steps.push({kind:"record",file:target,label:"按原插件哈希更新安装记录中的文件编号"});
   if (uninstall && !steps.length && rec) steps.push({kind:"record",file:path.join(env.folder,"installed.json"),label:"清除失效的安装记录"});
   const digest = hash(JSON.stringify([action, restore, actual, steps, changes.map(c => [c.before, c.data && hash(c.data)]),
     s.gamePath, s.build, s.clientVersion, s.installedVpk, s.otherMods, rec, account, s.condebug, hash(giBytes)]));
@@ -181,7 +195,7 @@ function createPluginManager(profile, sandbox) {
           const check = inspect(env);
           if (action !== "uninstall") {
             if (check.actual !== resource.sha256 || !check.result.installedVpk || check.result.integrity !== "match" ||
-              check.result.condebug !== true || !check.paths || check.paths.added.length) issue("verification_failed", "插件或配置复检失败");
+              check.conflict || check.result.issues.includes("mod_conflict") || check.result.condebug !== true || !check.paths || check.paths.added.length) issue("verification_failed", "插件或配置复检失败");
           } else if (!plan.restore && (check.result.installedVpk || fs.existsSync(snapshot.target))) issue("verification_failed", "插件仍然存在");
         });
         progress = { ...progress, state: "done", completed: progress.total, message: plan.restore ? "已恢复原插件并解除接管" : action === "uninstall" ? "卸载完成" : action === "repair" ? "修复完成" : "安装完成" };

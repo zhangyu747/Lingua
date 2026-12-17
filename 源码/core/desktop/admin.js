@@ -143,7 +143,7 @@ function createAdmin({ token, config, lexicon, stats, translateTest, clearCache,
   const expected = Buffer.from(token);
   const plugins = createPluginManager(path.dirname(config.configPath()));
   const errors = [];
-  const version = "1.0.0";
+  const version = "1.1.0";
   const policy = require("../outbound").policy;
   let tested = null;
   const byProvider = new Map();

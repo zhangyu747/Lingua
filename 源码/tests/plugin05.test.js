@@ -106,14 +106,14 @@ test("其他 MOD 共享目录，保留加载顺序、已有启动项和后续编
   assert.match(fs.readFileSync(f.config,"utf8"), /citadel\/changed[\s\S]*citadel\/addons/);
   assert.match(fs.readFileSync(f.options,"utf8"), /schinese -high/);
 });
-test("同名其他 MOD、未知布局、缺失资源与旧版本阻断", () => {
+test("编号耗尽、未知布局、缺失资源与旧版本阻断", () => {
   const f = fixture();
-  put(f.target, "foreign");
+  for(let i=1;i<=99;i++) put(path.join(f.directory,"pak"+String(i).padStart(2,"0")+"_dir.vpk"),"foreign");
   blocked(f.api, "mod_conflict");
   const old = Buffer.from(fs.readFileSync(source));
   old.write("1.2.4", old.indexOf(resource.version));
-  put(f.target, old);
-  blocked(f.api, "plugin_version_mismatch");
+  const legacy=fixture(); put(legacy.target, old);
+  blocked(legacy.api, "plugin_version_mismatch");
   const h = fixture();
   put(h.mock.resource, "invalid");
   blocked(h.api, "resource_invalid");
@@ -408,3 +408,92 @@ for(const asset of [process.env.LINGUA_LEGACY_VPK,process.env.LINGUA_BABEL_VPK].
     assert.deepEqual([f.config,f.options].map(fileHash),before.slice(1));
   });
 }
+
+function withPaths(rows) {
+  return gi.replace("Game\t\tcitadel/extra",rows.join("\r\n\t\t"));
+}
+test("DMM 重复挂载、非默认 Mod 和 Write、禁用件、占位及修复",async()=>{
+  const f=fixture();
+  const original=withPaths(["// Deadlock Mod Manager - Start (SearchPaths v2)",
+    "Game citadel/addons","Game \"CITADEL\\addons/\"","Mod citadel/custom","Write citadel/custom",
+    "// Deadlock Mod Manager (SearchPaths v2) - End"]);
+  put(f.config,original);
+  const disabled=path.join(f.directory,"650634_pak03_dir.vpk");
+  const manifest=path.join(f.directory,".dmm.json");
+  put(manifest,'{"mods":{}}');
+  put(disabled,fs.readFileSync(source));
+  put(f.target,"unrelated");
+  put(path.join(f.directory,"pak02_dir.vpk"),"other");
+  await success(f.api);
+  const slot=path.join(f.directory,"pak04_dir.vpk");
+  assert.equal(fileHash(slot),resource.sha256);
+  assert.equal(fs.readFileSync(f.config,"utf8"),original);
+  fs.unlinkSync(slot);
+  const api=createPluginManager(f.profile,f.mock);
+  await success(api,"repair");
+  assert.equal(fileHash(slot),resource.sha256);
+  assert.equal((await success(api,"repair")).steps.length,0);
+  await success(api,"uninstall");
+  assert.equal(fileHash(slot),null);
+  assert.equal(fileHash(disabled),resource.sha256);
+  assert.equal(fs.readFileSync(manifest,"utf8"),'{"mods":{}}');
+  assert.equal(fs.readFileSync(f.target,"utf8"),"unrelated");
+  assert.equal(fs.readFileSync(f.config,"utf8"),original);
+});
+test("迟挂载只补一次，卸载精确恢复原行",async()=>{
+  const f=fixture();
+  const original=gi.replace("Game\t\tcore","Game citadel/addons // DMM\r\n\t\tGame core");
+  put(f.config,original);
+  await success(f.api);
+  assert.equal((await success(f.api,"repair")).steps.length,0);
+  await success(f.api,"uninstall");
+  assert.equal(fs.readFileSync(f.config,"utf8"),original);
+});
+test("DMM 独立配置、分片、复合角色及切换防误操作",async()=>{
+  const f=fixture();
+  const original=withPaths(["Game citadel/deadworks_mods","Game citadel/addons/profile_test","Game citadel/addons2/profile_test","Mod+Write citadel"]);
+  put(f.config,original);
+  const slot=path.join(f.directory,"profile_test",resource.file);
+  put(path.join(f.directory,"profile_test",".dmm.json"),"{}");
+  put(f.target,"inactive profile");
+  await success(f.api);
+  assert.equal(fileHash(slot),resource.sha256);
+  assert.equal(fs.readFileSync(f.config,"utf8"),original);
+  put(f.config,gi);
+  blocked(f.api,"record_path_changed","uninstall");
+  put(f.config,original);
+  const foreign=path.join(path.dirname(f.directory),"addons2/profile_test/pak02_dir.vpk");
+  put(foreign,fs.readFileSync(source));
+  blocked(f.api,"chat_conflict","repair");
+  await success(f.api,"uninstall");
+  assert.equal(fileHash(foreign),resource.sha256);
+  assert.equal(fs.readFileSync(f.target,"utf8"),"inactive profile");
+  assert.equal(fileHash(slot),null);
+});
+test("DMM 多个配置同时激活时不猜测目标",()=>{
+  const f=fixture();
+  put(f.config,withPaths(["Game citadel/addons/profile_x","Game citadel/addons/profile_y"]));
+  blocked(f.api,"mod_path_conflict");
+});
+test("DMM 重新排序后凭唯一哈希确认新编号，不改原槽位和清单",async()=>{
+  const f=fixture();
+  await success(f.api);
+  const moved=path.join(f.directory,"pak09_dir.vpk");
+  fs.renameSync(f.target,moved);
+  put(f.target,"another mod");
+  const res=await success(f.api,"repair");
+  assert.equal(res.steps[0].kind,"record");
+  const api=createPluginManager(f.profile,f.mock);
+  assert.equal(api["plugin.rescan"]().status,"ready");
+  assert.equal(api["plugin.rescan"]().installedVpk,moved);
+  await success(api,"uninstall");
+  assert.equal(fs.existsSync(moved),false);
+  assert.equal(fs.readFileSync(f.target,"utf8"),"another mod");
+});
+test("同一插件出现两份时禁止自动重定位",async()=>{
+  const f=fixture();
+  await success(f.api);
+  put(path.join(f.directory,"pak08_dir.vpk"),fs.readFileSync(source));
+  blocked(f.api,"mod_conflict","repair");
+  blocked(f.api,"mod_conflict","uninstall");
+});

@@ -17,15 +17,15 @@ RequestExecutionLevel user
 !define MUI_FINISHPAGE_SHOWREADME_TEXT "创建桌面快捷方式"
 !define MUI_FINISHPAGE_SHOWREADME_FUNCTION MakeDesktop
 !define MUI_FINISHPAGE_SHOWREADME_NOTCHECKED
-Name "灵语 Lingua 1.0.0"
-OutFile "..\交付\Lingua_1.0.0_x64_setup.exe"
+Name "灵语 Lingua 1.1.0"
+OutFile "..\交付\Lingua_1.1.0_x64_setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\Lingua"
-BrandingText "灵语 Lingua · Windows x64 · v1.0.0"
-VIProductVersion "1.0.0.0"
+BrandingText "灵语 Lingua · Windows x64 · v1.1.0"
+VIProductVersion "1.1.0.0"
 VIAddVersionKey "ProductName" "灵语 Lingua"
-VIAddVersionKey "ProductVersion" "1.0.0"
+VIAddVersionKey "ProductVersion" "1.1.0"
 VIAddVersionKey "FileDescription" "灵语 Lingua Windows x64 安装程序"
-VIAddVersionKey "FileVersion" "1.0.0.0"
+VIAddVersionKey "FileVersion" "1.1.0.0"
 VIAddVersionKey "LegalCopyright" "Lingua · Based on BabelTower by c1375rick · GPL v3"
 SetCompressor /SOLID lzma
 SetCompressorDictSize 32
@@ -232,7 +232,7 @@ Section "灵语" Main
    WriteRegStr HKCU "$RunKey" "BabelTowerBridge" '"$INSTDIR\${APP}" --background'
  ${EndIf}
  WriteRegStr HKCU "$Key" "DisplayName" "$LinkName"
- WriteRegStr HKCU "$Key" "DisplayVersion" "1.0.0"
+ WriteRegStr HKCU "$Key" "DisplayVersion" "1.1.0"
  WriteRegStr HKCU "$Key" "InstallLocation" "$INSTDIR"
  WriteRegStr HKCU "$Key" "DisplayIcon" "$INSTDIR\${APP}"
  WriteRegStr HKCU "$Key" "UninstallString" '"$INSTDIR\Uninstall.exe"'

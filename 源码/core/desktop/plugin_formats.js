@@ -72,36 +72,42 @@ function pathRows(bytes, remove = [], shared = false, uninstall = false) {
   for (; i < list.length && list[i].raw !== "}"; i += 2) {
     const k = list[i], v = list[i + 1];
     if (!v || /[{}]/.test(k.raw + v.raw) || k.raw.startsWith("[")) issue("searchpaths_unknown", "不支持的搜索路径格式");
-    rows.push({ key: k.value.toLowerCase(), value: v.value.replaceAll("\\", "/").toLowerCase(), start: k.start, end: v.end });
+    rows.push({ key: k.value.toLowerCase(), value: v.value.replaceAll("\\", "/").replace(/\/+/g, "/").replace(/^(\.\/)+|\/$/g, "").toLowerCase(), start: k.start, end: v.end });
   }
-  const base = rows.find(row => row.key === "game" && row.value === "citadel");
+  const role = (row, key) => row.key.split("+").includes(key);
+  const base = rows.find(row => role(row, "game") && row.value === "citadel");
   if (!base || !list[i]) issue("searchpaths_unknown", "缺少 Game citadel 或结束括号");
   const lineStart = pos => text.lastIndexOf("\n", pos - 1) + 1;
   const indent = text.slice(lineStart(base.start), base.start);
   if (indent.trim()) issue("searchpaths_unknown", "游戏路径行格式异常");
-  const required = { addons: ["Game", "citadel/addons"], mod: ["Mod", "citadel"], write: ["Write", "citadel"] };
+  const mounts = [...new Set(rows.filter(row => role(row,"game") &&
+    /^citadel\/addons(?:[2-9]|10)?(?:\/profile_[a-z0-9_-]+)?$/.test(row.value)).map(row => row.value))];
+  const primary = mounts.filter(value => /^citadel\/addons(?:\/|$)/.test(value));
+  if (primary.length > 1) issue("mod_path_conflict", "检测到多个活动的 DMM 配置，请在管理器中只启用一个配置");
+  const mount = primary[0] || "citadel/addons";
+  const required = { addons: ["Game", mount], mod: ["Mod", "citadel"], write: ["Write", "citadel"] };
   const flags = {};
   const added = [];
   const matches = {};
   for (const [id, [key, value]] of Object.entries(required)) {
-    const hits = rows.filter(r => r.key === key.toLowerCase() && r.value === value);
-    if (hits.length > 1 || (id !== "addons" && rows.some(r => r.key === id && r.value !== value))) {
-      issue("mod_path_conflict", "存在其他 MOD 的同名或冲突路径 " + key);
+    const hits = rows.filter(r => role(r, key.toLowerCase()) && (id !== "addons" || (r.value === value && r.start < base.start)));
+    // Preserve foreign rows. Only a mount before the base overrides its chat layout.
+    if (hits.length === 1 && remove.includes(id)) {
+      const row = hits[0];
+      if (text.slice(row.start, row.end) === required[id].join("\t\t\t\t")) matches[id] = row;
     }
-    matches[id] = hits[0];
     flags[id] = Boolean(hits.length);
     if (!hits.length) added.push(id);
   }
-  if (matches.addons?.start > base.start) issue("mod_path_conflict", "已有 addons 排在主目录后，请确认加载顺序");
   if (!uninstall) {
     const insertion = added.map(id => indent + required[id].join("\t\t\t\t") + newline).join("");
     const at = lineStart(base.start);
-    return { flags, added, output: encode(text.slice(0, at) + insertion + text.slice(at)) };
+    return { flags, added, mount, mounts, output: encode(text.slice(0, at) + insertion + text.slice(at)) };
   }
   let updated = text;
-  const retained = shared || (flags.addons && !remove.includes("addons"));
+  const retained = shared;
   if (!retained) {
-    const rowsToRemove = remove.map(key => matches[key]).filter(Boolean).sort((a,b) => b.start - a.start);
+    const rowsToRemove = Object.values(matches).sort((a,b) => b.start - a.start);
     for (const row of rowsToRemove) {
       const from = lineStart(row.start);
       const end = text.indexOf("\n", row.end);

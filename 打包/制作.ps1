@@ -32,5 +32,5 @@ $p=Start-Process -FilePath "$tools/nsis/nsis-3.13/Bin/makensis.exe" -WorkingDire
 Get-Content build.log -Tail 14
 Pop-Location
 if($p.ExitCode){throw 'NSIS failed'}
-$exe=Get-Item "$base/交付/Lingua_1.0.0_x64_setup.exe"
+$exe=Get-Item "$base/交付/Lingua_1.1.0_x64_setup.exe"
 (Get-FileHash $exe.FullName).Hash.ToLowerInvariant()+'  '+$exe.Name|Set-Content -Encoding ascii "$($exe.FullName).sha256"

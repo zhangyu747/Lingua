@@ -52,11 +52,11 @@ export function Preferences({live,setup}:{live:boolean;setup:()=>void}){
  <p>{t('单击托盘图标打开灵语，右键可完全退出。退出后游戏翻译会停止。','Click the tray icon to open Lingua. Right-click to quit and stop translation.')}</p></Box>
  <Box title={t('诊断与管理','Diagnostics')} icon="signal"><Row label={t('本地诊断报告','Local report')}><button disabled={!live||busy} onClick={()=>run(async()=>notify(t('已导出至 ','Saved to ')+await client.exportDiagnostics()))}><I n="download"/>{t('导出诊断','Export')}</button></Row>
  <p>{t('包含状态、统计和最近的错误代码。排除密钥与聊天内容，仅保存到下载目录。','Contains status, metrics and error codes. No credentials or chat text. Saved locally to Downloads.')}</p>
- <Row label={t('软件版本','Version')}>Lingua v1.0.0</Row></Box></>
+ <Row label={t('软件版本','Version')}>Lingua v1.1.0</Row></Box></>
 }
 export function About(){
  const [doc,D]=useState(''),{run}=useJob()
- return <><div className="about hero"><div className="frame"/><div className="mark"/><div><h2>灵语 Lingua</h2><span>Lingua v1.0.0　 /　WINDOWS</span><p>{t('让交流跨越语言的边界。','Beyond language barriers.')}</p></div></div>
+ return <><div className="about hero"><div className="frame"/><div className="mark"/><div><h2>灵语 Lingua</h2><span>Lingua v1.1.0　 /　WINDOWS</span><p>{t('让交流跨越语言的边界。','Beyond language barriers.')}</p></div></div>
  <Box title={t('项目与授权','Project & licensing')} icon="book"><p>{t('灵语是一款为 Deadlock 玩家打造的实时聊天翻译工具。基于 c1375rick 的 BabelTower v1.2.5 独立开发，与 Valve 及上游项目无官方隶属关系。','Real-time Deadlock chat translation, independently derived from BabelTower v1.2.5 by c1375rick. Unaffiliated with Valve or the upstream project.')}</p>
  <Row label={t('上游项目','Upstream')}><button className="ghost" onClick={()=>run(()=>invoke('open_source'))}>c1375rick / BabelTower <I n="out"/></button></Row>
  <Row label={t('开源许可证','License')}><button onClick={()=>D(license)}>GNU GPL v3</button></Row>

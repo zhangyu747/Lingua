@@ -2,6 +2,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const steamPaths = require("../steam_paths");
+const { chatLayout, freeSlot } = require("./mod_compat");
 const { scanAddons } = require("../pak_scan");
 const { detectGame, processRunning, activeAccount, supportedGame } = require("./game_status");
 const { issue, pathRows, launchOptions, accountFile } = require("./plugin_formats");
@@ -82,11 +83,21 @@ function inspect(env, selection) {
   if (!result.assetOk) issues.push("resource_invalid");
   if (!info.gamePath) return snapshot;
   const citadel = path.join(info.gamePath, "game", "citadel");
-  const directory = path.join(citadel, "addons");
+  const gi = path.join(citadel, "gameinfo.gi");
+  try {
+    snapshot.giBytes = fs.readFileSync(gi);
+    snapshot.paths = pathRows(snapshot.giBytes);
+    result.searchPaths = snapshot.paths.flags;
+  } catch (error) {
+    snapshot.pathError = error;
+    issues.push(error.status ? error.code : "gameinfo_unreadable");
+  }
+  const directory = path.join(info.gamePath, "game", snapshot.paths?.mount || "citadel/addons");
+  if (rec?.createdVpk && typeof rec.target === "string" && path.relative(directory,path.dirname(rec.target)))
+    issues.push("record_path_changed");
   const tracked = rec?.createdVpk && known.has(rec.sha256) && typeof rec.target==="string" &&
     path.dirname(rec.target)===directory && /^pak\d+_dir\.vpk$/i.test(path.basename(rec.target));
   let target = tracked ? rec.target : path.join(directory, resource.file);
-  const gi = path.join(citadel, "gameinfo.gi");
   Object.assign(snapshot, { citadel, directory, target, gi });
   if (rec && path.relative(rec.game, info.gamePath)) issues.push("record_path_changed");
   const match = supportedGame(info.build, info.clientVersion);
@@ -94,6 +105,7 @@ function inspect(env, selection) {
     issues.push("version_changed", "compatibility_unknown");
     result.versionChanged = true;
   } else result.compatibility = "known";
+  guard(directory,[info.gamePath]);
   const exists = fs.existsSync(directory);
   const mods = exists ? fs.readdirSync(directory).filter(name => /\.vpk$/i.test(name)) : [];
   const scan = exists ? scanAddons(directory) : { hits: [] };
@@ -101,10 +113,21 @@ function inspect(env, selection) {
   if (scan.error || hits.length > 1) issues.push("mod_conflict");
   const hit = hits.find(item => /^pak\d+_dir\.vpk$/i.test(item.file));
   if (hits.length && !hit) issues.push("mod_conflict");
+  if (!rec && !hits.length) {
+    const available = freeSlot(directory, exists ? fs.readdirSync(directory) : []);
+    if (available) snapshot.target = target = available;
+    else issues.push("mod_conflict");
+  }
   const file = hit ? path.join(directory, hit.file) : target;
   const owned = Boolean(tracked && !issues.includes("record_path_changed"));
   const actual = fs.existsSync(file) && fs.statSync(file).size <= 10 * 1024 * 1024 ? fileHash(file) : null;
   const recognized = known.has(actual);
+  // DMM may reassign pak numbers. Never infer ownership from a slot number alone.
+  if (owned && hits.length === 1 && hit && file !== target && actual === rec.sha256) {
+    snapshot.renumbered = true;
+    snapshot.target = target = file;
+    issues.push("config_missing");
+  }
   if (!owned && recognized && hit) snapshot.target = target = file;
   snapshot.actual = actual;
   result.installedVpk = hit || recognized ? file : null;
@@ -123,22 +146,28 @@ function inspect(env, selection) {
     else if (hit || owned) issues.push("vpk_corrupt");
     else issues.push("mod_conflict");
   }
-  for (const name of result.otherMods) {
-    if (!/^pak\d+_dir\.vpk$/i.test(name) || (owned && path.join(directory, name) === target)) continue;
-    const fd = fs.openSync(path.join(directory, name), "r");
-    try {
-      const data = Buffer.alloc(262144);
-      const count = fs.readSync(fd, data);
-      const tree = data.subarray(0, count);
-      if (tree.includes("panorama/layout\0") && (tree.includes("hudchat\0") || tree.includes("chat\0"))) issues.push("mod_conflict");
-    } finally { fs.closeSync(fd); }
+  const active = result.otherMods.map(name => [directory, name]);
+  for (const mount of snapshot.paths?.mounts || []) {
+    if (mount === snapshot.paths.mount) continue;
+    const folder = path.join(info.gamePath, "game", mount);
+    if (!fs.existsSync(folder)) continue;
+    guard(folder,[info.gamePath]);
+    for (const name of fs.readdirSync(folder)) {
+      if (/^pak\d+_dir\.vpk$/i.test(name)) active.push([folder, name]);
+    }
   }
-  try {
-    snapshot.giBytes = fs.readFileSync(gi);
-    snapshot.paths = pathRows(snapshot.giBytes);
-    result.searchPaths = snapshot.paths.flags;
-    if (snapshot.paths.added.length) issues.push("config_missing");
-  } catch (error) { issues.push(error.status ? error.code : "gameinfo_unreadable"); }
+  for (const [folder, name] of active) {
+    if (!/^pak\d+_dir\.vpk$/i.test(name) || (owned && path.join(folder, name) === target)) continue;
+    const candidate = path.join(folder, name);
+    guard(candidate,[info.gamePath]);
+    const layout = chatLayout(candidate);
+    if (layout !== false) {
+      const code = layout ? "chat_conflict" : "vpk_unreadable";
+      issues.push(code);
+      snapshot.conflict ??= { code, name: path.relative(citadel,candidate) };
+    }
+  }
+  if (snapshot.paths?.added.length) issues.push("config_missing");
   try {
     const user = sandbox ? sandbox.account : activeAccount();
     const current = accountFile(info.steamPath, user);
