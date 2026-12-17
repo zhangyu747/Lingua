@@ -8,13 +8,14 @@ const { issue, pathRows, launchOptions, accountFile } = require("./plugin_format
 const { fileHash, readJson, guard, save } = require("./plugin_files");
 
 const resource = {
-  file: "pak01_dir.vpk", version: "1.2.5-6726-btipc14-12",
-  sha256: "8032cd58564251da56b59d07c315a9de8d55230e76d747ca3dce539691ad1b69",
+  file: "pak01_dir.vpk", version: "1.2.5-6726-btipc14-15",
+  sha256: "100c089e105ee512f8f4ae3db248096a4f8f7e571437435361b2d89f1b39f0cb",
   previous: "99665203378ed8f3b1a3dabeb6c4fc5f528ebcd4ada5a559f8825bdaa309e7e0",
 };
 // Byte identities from the shipped packages. A panel ID alone is not ownership.
 const known = new Map([
   [resource.sha256,resource.version],
+  ["8032cd58564251da56b59d07c315a9de8d55230e76d747ca3dce539691ad1b69","1.2.5-6726-btipc14-12"],
   [resource.previous,"1.2.5-6726-btipc14-07"],
   ["8d0b6be68d4b6bcafabcd25739caefc78672ebcf3fcb59137c5af44c87e7cb3c","1.2.5-6726-btipc14-07"],
   ["fd2b86c7f4502a9079975b94bef2b35337efda60f1f7d6e27a265fcbe111e06e","1.2.5-6726-btipc14"],

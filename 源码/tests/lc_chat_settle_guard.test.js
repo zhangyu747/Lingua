@@ -135,7 +135,7 @@ console.log("--- ⑥ F6:$.Schedule 取消走官方 CancelScheduled(2026-10-10 �
   ok(SRC.indexOf("$.CancelScheduled") >= 0, "必须调用官方取消器 $.CancelScheduled");
   ok(/if \(job\._timeout\) \{ cancelSched\(job\._timeout\); job\._timeout = null; \}/.test(SRC),
     "旧通道超时取消点必须走 cancelSched(不再裸调 clearTimeout)");
-  ok(SRC.indexOf("ctprobe2:") >= 0, "ctprobe-v2(CancelScheduled 语义游戏内探针)存在");
+  ok(!SRC.includes("ctprobe2:"), "启动时不执行旧定时器实验");
   ok(SRC.indexOf("function cancelSched(h)") < SRC.indexOf("cancelSched(job._timeout)"),
     "助手定义先于调用点(提升顺序安全)");
 }

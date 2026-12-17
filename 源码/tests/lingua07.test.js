@@ -4,7 +4,7 @@ const fs=require("node:fs"), vm=require("node:vm"), path=require("node:path"), o
 const {spawnSync}=require("node:child_process");
 const {crc32}=require("node:zlib");
 const outbound=require("../core/outbound");
-const {resource}=require("../scripts/patch_terminology_vpk");
+const {resource}=require("../scripts/vpk-resource");
 const {createStatistics}=require("../core/desktop/statistics");
 const {parseTrqEnvelope,REQ_MAX_PAYLOAD}=require("../core/btipc/transport");
 const {createHash}=require("node:crypto");
@@ -288,4 +288,35 @@ test("known player identifier permits a missing owner mark, stale relabel does n
   const q=arena();q.submit(sample);q.pending.shift()(displayed);q.own(shownA);q.own(shownB,"",false);
   q.run(2400);q.rows[1].channel="[队伍]";q.rows[1].isOwn=true;q.run();
   assert.match(q.notes.at(-1),/第二条未回显/);
+});
+
+test("游戏发送短语覆盖单词、状态和问句，独立于触发拆分的字数",()=>{
+  const style = text => outbound.gameStyle(text,[],new Set());
+  for(const [from,to] of [
+    ["大招","ult"],["大招？","ult?"],["我的大招快好了","ult almost up"],
+    ["我没大","no ult"],["有大","ult up"],["别开大","don't ult"],
+    ["大招还有12秒","ult in 12s"],["冷却","cd"],["中立 Boss","midboss"]
+  ]) assert.equal(style(from).direct,to);
+  assert.equal(style("别开大门").direct,null);
+  assert.equal(style("这是最终目标").shorten("Ultimate goal"),"Ultimate goal");
+  assert.equal(style("大招和装备").shorten("Ultimate Burst and my ultimate"),"Ultimate Burst and my ult");
+  const custom=["大招","Ultimate"];
+  const customStyle=outbound.gameStyle("大招",[custom],new Set([custom]));
+  assert.equal(customStyle.direct,null);
+  assert.equal(customStyle.shorten("Ultimate"),"Ultimate");
+  assert.deepEqual(customStyle.terms,[custom]);
+  assert(!customStyle.prompt.includes("never ultimate"));
+});
+
+test("保留长句中的否定、时间及顺序，缩写后再计算发送上限",()=>{
+  const text="先别开团，等我推完左边兵线，拖住他们，等我大招冷却好了再打中立 Boss";
+  const raw="Don't start the fight yet. Wait for me to push the left wave, stall them, then we hit the neutral boss together once my ultimate is off cooldown.";
+  const style=outbound.gameStyle(text,[],new Set());
+  const short=style.shorten(raw);
+  assert(short.length<raw.length);
+  assert.match(short,/don't engage yet.*push left.*stall them.*midboss.*ult's up/i);
+  const p=outbound.plan(text,"en","translation:72d");
+  const result=outbound.validate({translation:short},p);
+  assert.equal(outbound.teamParts(result.translation,72).join(" "),short);
+  assert.equal(style.shorten("Don't use your ultimate on Mina."),"Don't use your ult on Mina.");
 });

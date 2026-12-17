@@ -1,5 +1,5 @@
-// Contributor: Thirt927 (https://github.com/Thirt927/BabelTower), merged 2026-08-13 under GPL-3.0
 // Babel Tower - Deadlock 聊天翻译 Panorama 脚本
+// Contributor: Thirt927 (https://github.com/Thirt927/BabelTower), merged 2026-08-13 under GPL-3.0
 // ------------------------------------------------------------------
 // 独立实现(不复制任何现有 mod 代码),技术路线与 DLCT 一致:
 //   扫描聊天行 -> 去重 -> 隐藏 HTML 面板桥接本地 Core -> 原文下方追加译文
@@ -22,7 +22,7 @@
   // btipc13 (2026-10-30):10-29 断裂全面修复——CA 链证书(397 天叶+启动器自愈)、
   //   桥面板 CitadelHTMLPanel、面板绑定守卫解耦、探针事件驱动结算、hash 快通道
   //   接线(hashBase 捕获/SetURL/job.id/d 解码)+ 页面 lastH/初始 fragment 自愈。
-  const VERSION = "1.2.5-6726-btipc14-12"; // btipc12 (2026-10-28):https 探针独立槽+判死后自动重探;quick 判定收紧(文本硬校验);outgoing 队列饿死兜底;BTIPC 传输层拆出独立文件 // 1.2.2 (2026-10-21) 内容:① 配置同步走**差分**(只传增删改,不传全量):复用
+  const VERSION = "1.2.5-6726-btipc14-15"; // btipc12 (2026-10-28):https 探针独立槽+判死后自动重探;quick 判定收紧(文本硬校验);outgoing 队列饿死兜底;BTIPC 传输层拆出独立文件 // 1.2.2 (2026-10-21) 内容:① 配置同步走**差分**(只传增删改,不传全量):复用
   //   gamenames/quickchat 的两段式(握手报本地指纹 → same 或只传变更字段);桥侧保留最近 16 版配置历史当差分
   //   基线(按客户端指纹查)。慢通道实测:没变 = 1 帧 ≈0.65s、改一个字段 = 120B ≈12 帧 ≈7.8s(旧路是全量
   //   392B = 40 帧 ≈26s,再加 20s 轮询)。→ 构建标 btipc11(BTIPС 请求语义变了,与 1.2.1 的 btipc10 线区分)
@@ -62,8 +62,6 @@
 
   // ---- LinguaChat 自身 ID / class ----
   const SETTINGS_BUTTON_ID = "LCTSettingsButton";
-  const SETTINGS_PANEL_ID = "LCTSettingsPanel";
-  const SETTINGS_VISIBLE_CLASS = "LCTVisible";
   const STATUS_LABEL_ID = "LCTStatusLabel";
   const TRANS_LABEL_CLASS = "LCTTranslation";
   const TRANS_ERROR_CLASS = "LCTTranslationError";
@@ -330,8 +328,7 @@
     cfgSyncing: false, // 配置同步是否进行中(防 healthCheck 重复触发叠加)
     cfgSyncStarted: false, // 2026-10-16:配置同步启动门(boot 与 onBridgeAlive 共用 once,等探针先定论)
     cfgSyncWaitTries: 0, // 2026-10-16:等探针定论的轮询次数(8 次约 8s 无定论则走老路,不无限等)
-    cfgDirty: null, // 2026-10-16:用户脏标记 {provider:true...},同步落地/_mask 回填时跳过这些键
-    cfgMask: null, // btipc11:桥侧"游戏可见配置"的当前副本(差分施加的基准;_mask 会被保存动作清空,这份不清)
+    cfgMask: null, // btipc11:桥侧"游戏可见配置"的当前副本(差分施加的基准)
     gamenamesLoaded: false, // 启动后是否已从桥拉取过游戏名保护名单(healthCheck 补触发用)
     gamenamesLoading: false, // 名单拉取是否进行中(防 healthCheck 重复触发叠加)
     quickchatLoading: false, // 语料同步是否进行中(同上)
@@ -927,18 +924,9 @@
     return h.toString(36);
   }
 
-  // expErr:错误消息格式化 —— P4a 从实验探针区分家移入(settle/boot 路径引用留核心;探针经 LCTNS 别名导入)
   function expErr(e) {
     return e && e.message ? e.message : String(e);
   }
-  // expCall:实验探针晚绑定派发(2026-10-12 P4a)—— 探针区已拆至 lingua_chat_exp.vjs_c,
-  // 经 chat.xml/hudchat.xml 顺序装载;探针文件缺失或内部异常时降级为无操作,聊天主流程不受影响。
-  function expCall(name, a, b) {
-    var f = globalThis.LCTNS && globalThis.LCTNS[name];
-    if (typeof f !== "function") return undefined;
-    try { return f(a, b); } catch (e) { log("exp " + name + " THREW " + expErr(e)); return undefined; }
-  }
-
   // ================= 配置(游戏侧 UI 偏好) =================
 
   const UI_DEFAULTS = {
@@ -960,13 +948,7 @@
   // (chat.xml/hudchat.xml 顺序:fallback 三件 → btipc → i18n → 主脚本),用无声明赋值挂全局;
   // 这里读成局部别名(var,主文件内引用点沿用原名、零改动)。
   var STRINGS = globalThis.LCT_I18N_STRINGS || {};
-  var FIELD_OPTIONS = globalThis.LCT_FIELD_OPTIONS || {};
-  var PROVIDER_OPTIONS = FIELD_OPTIONS.PROVIDER_OPTIONS || [];
-  var LANGUAGE_OPTIONS = FIELD_OPTIONS.LANGUAGE_OPTIONS || [];
-  var DISPLAY_MODES = FIELD_OPTIONS.DISPLAY_MODES || [];
-  var OUTGOING_MODES = FIELD_OPTIONS.OUTGOING_MODES || [];
-  var UI_LANG_OPTIONS = FIELD_OPTIONS.UI_LANG_OPTIONS || [];
-  var UI_CONVAR = FIELD_OPTIONS.UI_CONVAR || "lct_ui";
+  const UI_CONVAR = "lct_ui";
 
   function t(key) {
     const lang = resolveUiLang();
@@ -1622,30 +1604,6 @@ function injectTranslation(row, sig, text, fragment) {
       return el ? safeText(el) : "";
     } catch (e) { return ""; }
   }
-  function setSelectText(id, text) {
-    try {
-      const el = findChild(getRoot(), id);
-      if (el) el.text = String(text);
-    } catch (e) {}
-  }
-  function setToggleText(id, val) {
-    try {
-      const el = findChild(getRoot(), id);
-      if (el) el.text = val ? "ON" : "OFF";
-    } catch (e) {}
-  }
-  function closeSelectMenus() {}
-  function labelFor(options, value) {
-    // 兜底版:面板文件不再加载;查表返回 key,不命中回退原值(签名与面板真实现一致)。
-    try {
-      const arr = options || [];
-      for (let i = 0; i < arr.length; i += 1) {
-        if (arr[i] && arr[i].value === value) return String(arr[i].key || arr[i].value || "");
-      }
-    } catch (e) {}
-    return String(value || "");
-  }
-
   function targetLanguage() {
     // 面板里选的目标语言优先;选了自定义则用自定义输入框的值
     let lang = State.cfg.targetLanguage || "zh-Hans";
@@ -3904,43 +3862,9 @@ function injectTranslation(row, sig, text, fragment) {
     return touched;
   }
 
-  // ================= 常驻轻量打字指示器观察(exp6738 结论,被动采集)=================
-  // 9/30 更新:打字/发送中 = 聊天行 MessageContents 内的 TypingAnim(TypingDot1~3),
-  // 快捷语音不产生此行。已知 id 直查(不扫全树),只在状态翻转时打一行 ——
-  // 任何人任何时候打字(大厅/对局)都会自然留证,与消息行日志按时间戳对账,
-  // 不需要专门找"真人打字的对局"。已证实自己的打字 3 周期全中;待采:他人打字样本(广播侧)。
-  function watchTypingIndicator() {
-    const root = getRoot();
-    if (!root) return;
-    let where = "";
-    try {
-      if (findChild(resolveChatMessages(), "TypingAnim")) where = "chat";
-      if (!where) {
-        resolveHudMessages();
-        for (let i = 0; i < State.hudMessages.length; i += 1) {
-          if (findChild(State.hudMessages[i], "TypingAnim")) { where = "hud" + i; break; }
-        }
-      }
-      if (!where && findChild(resolveLobbyMessages(), "TypingAnim")) where = "lobby";
-    } catch (e) {}
-    const O = State.typingLog || (State.typingLog = { on: false, t0: 0, where: "" });
-    const on = !!where;
-    if (on === O.on) return;
-    const now = nowMs();
-    O.on = on;
-    if (on) {
-      O.t0 = now;
-      O.where = where;
-      log("typing: ON " + where);
-    } else {
-      log("typing: OFF " + O.where + " life=" + (now - O.t0) + "ms");
-    }
-  }
-
   function scanChatMessages() {
     // 注意:两个扫描都必须执行,不能用 || 短路——
     // 左下角聊天有活动时 scanChatMessagesOnce() 返回 true 会跳过 HUD 扫描
-    try { watchTypingIndicator(); } catch (e) {}
     const touchedChat = scanChatMessagesOnce();
     const touchedHud = scanHudTopBarOnce();
     const touchedLobby = scanLobbyOnce();
@@ -3949,52 +3873,6 @@ function injectTranslation(row, sig, text, fragment) {
     maybeProbeHttpsPanel(); // https 探针:开机首探 + 判死后节流重探(独立槽,与本循环的翻译调度并行)
     const hasWork = touched || State.queue.length > 0 || State.pending;
     $.Schedule(hasWork ? FAST_POLL_SECONDS : SLOW_POLL_SECONDS, scanChatMessages);
-  }
-
-  // !lcttest 测试命令:向 HUD 顶栏聊天注入一条构造消息(与真实行同构),
-  // 走正常扫描+翻译流程。无队友/无 bot 时验证 HUD 通路的唯一手段。
-  function injectHudTestMessage(text) {
-    try {
-      resolveHudMessages();
-      if (State.hudMessages.length === 0) {
-        log("HUD test: no HUD chat container found yet (in-match?)");
-        return;
-      }
-      const container = State.hudMessages[0]; // Team1Chat 的 Messages
-      const row = $.CreatePanel("Panel", container, "LCTTestRow" + nowMs());
-      row.AddClass("ChatMessage");
-      const contents = $.CreatePanel("Panel", row, "MessageContents");
-      const bubble = $.CreatePanel("Panel", contents, "");
-      bubble.AddClass("ChatBubble");
-      const tc = $.CreatePanel("Panel", bubble, "");
-      tc.AddClass("TextContainer");
-      const textPanel = $.CreatePanel("Label", tc, "MessageText");
-      textPanel.text = String(text);
-      row.__lctTestForce = true; // 每次测试都强制重新翻译(不被 seen 去重吞掉)
-      log("HUD test: injected '" + String(text).slice(0, 40) + "' into HUD chat (" + State.hudMessages.length + " containers)");
-      // 关键:行可能被游戏 1 秒内清理,立即同步扫描一次抢在清理前发出翻译请求
-      try { scanHudTopBarOnce(); } catch (e) { log("HUD test: immediate scan failed: " + (e && e.message ? e.message : String(e))); }
-      // 诊断:1s/3s 后检查行是否存活、可见性、是否已注入译文(定位行被删/隐藏/翻译时序问题)
-      const checkRow = row;
-      $.Schedule(1.0, function () {
-        if (!isValid(checkRow)) { log("HUD test: row GONE at 1s"); return; }
-        let vis = "?";
-        try { vis = String(checkRow.style.visibility); } catch (e) {}
-        let expired = false;
-        try { expired = checkRow.BHasClass("Expired"); } catch (e) {}
-        const hasLabel = findClass(checkRow, TRANS_LABEL_HUD_CLASS);
-        log("HUD test: row alive@1s vis=" + vis + " expired=" + expired + " label=" + (hasLabel ? "yes" : "no"));
-      });
-      $.Schedule(3.0, function () {
-        if (!isValid(checkRow)) { log("HUD test: row GONE at 3s"); return; }
-        let vis = "?";
-        try { vis = String(checkRow.style.visibility); } catch (e) {}
-        const hasLabel = findClass(checkRow, TRANS_LABEL_HUD_CLASS);
-        log("HUD test: row alive@3s vis=" + vis + " label=" + (hasLabel ? "yes" : "no"));
-      });
-    } catch (e) {
-      log("HUD test failed: " + (e && e.message ? e.message : String(e)));
-    }
   }
 
   // ================= 发送接管(命令 / 发送前翻译) =================
@@ -4031,8 +3909,6 @@ function injectTranslation(row, sig, text, fragment) {
   const btipcFinish = LCTBTIPC.btipcFinish;
   const btipcUtf8Bytes = LCTBTIPC.btipcUtf8Bytes;
   const BTIPC = LCTBTIPC.BTIPC;
-  const runBtipcEcho = LCTBTIPC.runBtipcEcho;
-  const runBtipcTranslate = LCTBTIPC.runBtipcTranslate;
   // 传输层的节拍常量:主文件的写死线/行预算/回声拥塞豁免窗引用同一定义
   const BTIPC_T_CLOSE_MS = LCTBTIPC.BTIPC_T_CLOSE_MS;
   const BTIPC_FIRST_SHOT_DELAY_MS = LCTBTIPC.BTIPC_FIRST_SHOT_DELAY_MS;
@@ -4064,7 +3940,6 @@ function injectTranslation(row, sig, text, fragment) {
     }
     if (trimmed === "/lctdraft") { input.text = State.unsentDraft || ""; State.unsentDraft = ""; return; }
     if (State.unsentDraft && trimmed.charAt(0) !== "/") { showOutgoingFailTip("先用 /lctdraft 取回上条，当前未发送"); return; }
-    if (State.c5 && expCall("exp6734cSubmitHook", input, trimmed)) return;
 
     if (!trimmed) return;
 
@@ -4076,73 +3951,10 @@ function injectTranslation(row, sig, text, fragment) {
       return;
     }
 
-    // /bt6734e: 多值符号判别实验(6734-E),不发送
-    if (trimmed === "/bt6734e") {
-      clearInput();
-      expCall("runExp6734E");
-      return;
-    }
-
-    // /bt6734d [n|win]: Bridge→Panorama 下行吞吐基准(6734-D),不发送
-    //   无参 = 全矩阵 D1~D6(16/32/64/96/128/256 面板 × 20 轮);数字 = 单配置;win = 窗口组 W1~W5
-    if (trimmed === "/bt6734d" || trimmed.indexOf("/bt6734d ") === 0) {
-      const dArg = trimmed.slice(8).trim();
-      clearInput();
-      expCall("runExp6734D", dArg);
-      return;
-    }
-
-    // /bt6734b: 真实对局延迟测试(6734-B),不发送
-    if (trimmed === "/bt6734b") {
-      clearInput();
-      expCall("runExp6734B");
-      return;
-    }
-
-    // /bt6734c: 输入框控制实验(6734-C),不发送;布防后两段手动 Enter 判定
-    if (trimmed === "/bt6734c") {
-      expCall("runExp6734C", input, trimmed);
-      return;
-    }
-
-    // !lcttest 测试命令:向 HUD 顶栏聊天注入一条英文消息(不真实发送)
-    // 用途:无队友/无 bot 时验证 HUD 扫描+翻译通路;进训练场即可测
-    // /bt6736 [n] [text]: BTIPC v1 回声 conformance(§12.4),不发送;默认 1×"Hello BTIPC",数字=连发次数
-    if (trimmed === "/bt6736" || trimmed.indexOf("/bt6736 ") === 0) {
-      const echoArg = trimmed.slice(8);
-      clearInput();
-      runBtipcEcho(echoArg);
-      return;
-    }
-
-    // /bt6737 [text]: BTIPC v1 翻译链 smoke(⑥)—— TRQ → BUSY → 译文;不发送
-    if (trimmed === "/bt6737" || trimmed.indexOf("/bt6737 ") === 0) {
-      const trArg = trimmed.slice(8).trim();
-      clearInput();
-      runBtipcTranslate(trArg || "hello can you push mid");
-      return;
-    }
-
-    // /bt6738 [stop]: 三点「正在发送」广播指示器 + 聊天行结构取证(9/30 机制),不发送
-    //   无参 = toggle;stop = 明确停止。日志前缀 exp6738:
-    if (trimmed === "/bt6738" || trimmed.indexOf("/bt6738 ") === 0) {
-      const p6738Arg = trimmed.slice(7).trim();
-      clearInput();
-      expCall("runExp6738", p6738Arg);
-      return;
-    }
-
-    if (trimmed === "!lcttest" || trimmed.indexOf("!lcttest ") === 0) {
-      const testText = trimmed.length > 9 ? trimmed.slice(9).trim() : "hello can you push mid";
-      injectHudTestMessage(testText);
-      clearInput();
-      return;
-    }
-
     // 发送前翻译(off=发原文 / translation=仅译文 / bilingual=原文|译文)
     // 按配置的发送前翻译模式处理
     const outgoingMode = State.cfg.outgoing || "off";
-    if (State.cfg.enabled && outgoingMode !== "off" && trimmed.charAt(0) !== "/" && !State.c5) {
+    if (State.cfg.enabled && outgoingMode !== "off" && trimmed.charAt(0) !== "/") {
       const outTarget = resolveOutgoingTarget();
       // 防重复发送:同一文本翻译中,重复按 Enter 直接忽略(避免队列积压发多条)
       // 不同文本则排队(前一文本的翻译结果已提交,不冲突)
@@ -4401,13 +4213,6 @@ function sendTeamPair(input, parts, reject) {
     }
   }
 
-  // ================= 设置面板 UI(2026-10-28 任务②C-1 分家)=================
-  // 面板函数(开关/下拉/输入框/回填/保存/测试)已拆至 lingua_chat_panel.vjs_c:
-  // 那里经 globalThis.LCTNS 导入本文件的宿主符号,再把自己的函数名挂回 globalThis(晚绑定)。
-  // 本文件只留业务侧/块外高频:setStatus、bridgePost、BTIPC_GET_OPS、applyUILang、LCTPickUILang;
-  // 块外调用点(openSettingsPanel / fieldValue / setSelectText …)
-  // 保持裸标识符零改写 —— 面板文件装载后即解析到 globalThis 挂载(顺序由 XML 保证)。
-
   // btipc07:health / gamenames / quickchat 三接口迁 BTIPC。TRQ 信封白名单冻结
   // (core/btipc/transport.js 只认 op=config|test),所以新语义一律塞进 op=config 的
   // JSON body 的 "get" 字段,由桥端 runBtipcGet 解释 —— 信封/帧/状态机零改动,
@@ -4431,91 +4236,6 @@ function sendTeamPair(input, parts, reject) {
     enqueueBridge(isGet ? "config" : op, data, done, isGet);
   }
 
-  // ---- 多语言:应用当前 UI 语言到面板所有静态文本 ----
-  function applyUILang() {
-    const root = getRoot();
-    if (!root) return;
-    const panel = findChild(root, SETTINGS_PANEL_ID);
-    const find = function (id) { return panel ? findChild(panel, id) : findChild(root, id); };
-    // 面板标题
-    var lbl = find("LCTPanelTitle"); if (lbl) try { lbl.text = t("panelTitle"); } catch (e) {}
-    // 设置行标签
-    var ROW_MAP = {
-      "LCTRowLabelBridgeStatus": "rowBridgeStatus", "LCTRowLabelEnabled": "rowEnabled",
-      "LCTRowLabelProvider": "rowProvider", "LCTRowLabelApiKey": "rowApiKey",
-      "LCTRowLabelRegion": "rowRegion", "LCTRowLabelOpenaiBase": "rowOpenaiBase",
-      "LCTRowLabelOpenaiModel": "rowOpenaiModel", "LCTRowLabelDeeplEndpoint": "rowDeeplEndpoint",
-      "LCTRowLabelFallback": "rowFallback", "LCTRowLabelTargetLang": "rowTargetLang",
-      "LCTRowLabelDisplayMode": "rowDisplayMode", "LCTRowLabelOutgoing": "rowOutgoing",
-      "LCTRowLabelOutgoingTarget": "rowOutgoingTarget", "LCTRowLabelTimeout": "rowTimeout",
-      "LCTRowLabelForce": "rowForce", "LCTRowLabelTranslateOwn": "rowTranslateOwn",
-      "LCTRowLabelChatLog": "rowChatLog", "LCTRowLabelUILang": "rowUILang",
-    };
-    for (var id in ROW_MAP) { lbl = find(id); if (lbl) try { lbl.text = t(ROW_MAP[id]); } catch (e) {}
-    }
-    // 菜单选项文本
-    var MENU_MAP = {
-      "LCTMenuBing": "optBing", "LCTMenuMicrosoft": "optMicrosoft",
-      "LCTMenuOpenai": "optOpenai", "LCTMenuDeepl": "optDeepl", "LCTMenuGoogle": "optGoogle",
-      "LCTMenuLangZhHans": "optLangZhHans", "LCTMenuLangZhHant": "optLangZhHant",
-      "LCTMenuLangEn": "optLangEn", "LCTMenuLangJa": "optLangJa",
-      "LCTMenuLangKo": "optLangKo", "LCTMenuLangFr": "optLangFr",
-      "LCTMenuLangDe": "optLangDe", "LCTMenuLangEs": "optLangEs",
-      "LCTMenuLangCustom": "optLangCustom",
-      "LCTMenuOutLangZhHans": "optLangZhHans", "LCTMenuOutLangZhHant": "optLangZhHant",
-      "LCTMenuOutLangEn": "optLangEn", "LCTMenuOutLangJa": "optLangJa",
-      "LCTMenuOutLangKo": "optLangKo", "LCTMenuOutLangFr": "optLangFr",
-      "LCTMenuOutLangDe": "optLangDe", "LCTMenuOutLangEs": "optLangEs",
-      "LCTMenuOutLangCustom": "optLangCustom",
-      "LCTMenuBilingual": "optBilingual", "LCTMenuTranslationOnly": "optTranslationOnly",
-      "LCTMenuOutOff": "optOutOff", "LCTMenuOutTranslation": "optOutTranslation",
-      "LCTMenuOutBilingual": "optOutBilingual",
-      "LCTMenuUILangZh": "optUILangZh", "LCTMenuUILangEn": "optUILangEn",
-      "LCTMenuUILangAuto": "optUILangAuto",
-    };
-    for (var mid in MENU_MAP) { lbl = find(mid); if (lbl) try { lbl.text = t(MENU_MAP[mid]); } catch (e) {}
-    }
-    // 按钮文本
-    lbl = find("LCTSaveBtnLabel"); if (lbl) try { lbl.text = t("btnSave"); } catch (e) {}
-    lbl = find("LCTTestBtnLabel"); if (lbl) try { lbl.text = t("btnTest"); } catch (e) {}
-    lbl = find("LCTKeyHint"); if (lbl) try { lbl.text = t("btnHint"); } catch (e) {}
-    // 同步选择控件当前值的显示文本
-    setSelectText("LCTProviderSelect", labelFor(PROVIDER_OPTIONS, State.cfg.provider || "bing"));
-    setSelectText("LCTTargetLangSelect", labelFor(LANGUAGE_OPTIONS, State.cfg.targetLanguage || "zh-Hans"));
-    setSelectText("LCTDisplayModeSelect", labelFor(DISPLAY_MODES, State.cfg.displayMode || "bilingual"));
-    setSelectText("LCTOutgoingSelect", labelFor(OUTGOING_MODES, State.cfg.outgoing || "off"));
-    setSelectText("LCTOutgoingTargetSelect", labelFor(LANGUAGE_OPTIONS, State.cfg.outgoingTarget || "en"));
-    setSelectText("LCTUILangSelect", labelFor(UI_LANG_OPTIONS, uiLangPref() || "auto"));
-    // 同步开关文本
-    setToggleText("LCTEnabled", !!State.cfg.enabled);
-    setToggleText("LCTForce", !!State.cfg.force);
-    setToggleText("LCTTranslateOwn", State.cfg.translateOwn !== false);
-    setToggleText("LCTChatLog", State.cfg.chatLog !== false);
-    // 同步桥状态
-    updateBridgeStatusUI();
-  }
-
-  function LCTPickUILang(value) {
-    // 2026-10-29 持久化修复(GB 用户实测"面板选语言,重启即重置"):原实现只写
-    // State.cfg.uiLang + saveUiConfig(会话 convar),从不推桥 → 重启被桥配置覆盖。
-    // 现写入 cfg.ui.uiLang(DEFAULTS.ui 块,经桥持久化)并同步推桥。
-    if (!State.cfg.ui) State.cfg.ui = {};
-    State.cfg.ui.uiLang = value;
-    saveUiConfig();
-    applyUILang();
-    closeSelectMenus();
-    try {
-      bridgePost("config", { config: { ui: { uiLang: value } } }, function (res) {
-        log("pickUILang persist: " + (res && res.ok ? "ok" : (res && res.error) || "failed"));
-      });
-    } catch (eP) { log("pickUILang persist THREW " + expErr(eP)); }
-    log("pickUILang: " + value);
-  }
-
-  // ================= 启动 =================
-
-  // ================= 2026-10-16:配置同步启动门 + 用户脏标记 =================
-  // 启动门:boot 等探针定论(通常 2-4s)再同步,避免 t=0 直发必走 BTIPC 位泵(25s+);8s 无定论走老路。
   function startCfgSync() {
     if (State.cfgSyncStarted) return;
     State.cfgSyncStarted = true;
@@ -4528,34 +4248,22 @@ function sendTeamPair(input, parts, reject) {
     if (State.cfgSyncWaitTries >= 8) { startCfgSync(); return; }
     try { $.Schedule(1.0, waitProbeForSync); } catch (e) { startCfgSync(); }
   }
-  // 用户脏标记:启动同步落地 / 面板 _mask 回填不得拍掉用户在窗口内改过的值
-  // (23:35 与 00:48 两次实车:pick openai → sync 落地 → 被迫重选)。
-  // LCTSave 成功清零(意图已落盘);重启后 loadUiConfig 全新,无脏。
-  function markCfgDirty(key) {
-    if (!State.cfgDirty) State.cfgDirty = {};
-    State.cfgDirty[key] = true;
-  }
-
-  // 把桥回给的游戏侧配置落地到 State.cfg。开机同步与运行时"配置变更"监听共用这一段
-  // (两处口径必须一致)。dirty 键 = 用户在面板里改过还没保存的值,不能被桥回填拍掉。
   function applyBridgeConfig(c, tag) {
     let changed = false;
     const ui = c.ui || {};
-    const dirty = State.cfgDirty || {};
-    if (tag === "cfg-watch") log("applyBridgeConfig probe: dirty=" + JSON.stringify(dirty) + " incoming.ui.outgoingTarget=" + (ui.outgoingTarget || "-"));
-    if (typeof ui.displayMode === "string" && !dirty.displayMode) { State.cfg.displayMode = ui.displayMode; changed = true; }
-    if (typeof ui.outgoing === "string" && !dirty.outgoing) { State.cfg.outgoing = ui.outgoing; changed = true; }
-    if (typeof ui.outgoingTarget === "string" && !dirty.outgoingTarget) { State.cfg.outgoingTarget = ui.outgoingTarget; changed = true; }
-    if (typeof ui.targetLanguage === "string" && !dirty.targetLanguage) { State.cfg.targetLanguage = ui.targetLanguage; changed = true; }
-    if (typeof ui.enabled === "boolean" && !dirty.enabled) { State.cfg.enabled = ui.enabled; changed = true; }
-    if (typeof ui.force === "boolean" && !dirty.force) { State.cfg.force = ui.force; changed = true; }
-    if (typeof ui.provider === "string" && !dirty.provider) { State.cfg.provider = ui.provider; changed = true; }
-    if (typeof ui.timeoutMs === "number" && !dirty.timeoutMs) { State.cfg.timeoutMs = ui.timeoutMs; changed = true; }
+    if (typeof ui.displayMode === "string") { State.cfg.displayMode = ui.displayMode; changed = true; }
+    if (typeof ui.outgoing === "string") { State.cfg.outgoing = ui.outgoing; changed = true; }
+    if (typeof ui.outgoingTarget === "string") { State.cfg.outgoingTarget = ui.outgoingTarget; changed = true; }
+    if (typeof ui.targetLanguage === "string") { State.cfg.targetLanguage = ui.targetLanguage; changed = true; }
+    if (typeof ui.enabled === "boolean") { State.cfg.enabled = ui.enabled; changed = true; }
+    if (typeof ui.force === "boolean") { State.cfg.force = ui.force; changed = true; }
+    if (typeof ui.provider === "string") { State.cfg.provider = ui.provider; changed = true; }
+    if (typeof ui.timeoutMs === "number") { State.cfg.timeoutMs = ui.timeoutMs; changed = true; }
     // 顶层开关(chatLog/translateOwn 不在 ui 子对象里,BUGFIX:游戏重启后
     // 若不回填,State.cfg 回落到 DEFAULTS(translateOwn:true),导致"关掉还翻译")
-    if (typeof c.translateOwn === "boolean" && !dirty.translateOwn) { State.cfg.translateOwn = c.translateOwn; changed = true; }
+    if (typeof c.translateOwn === "boolean") { State.cfg.translateOwn = c.translateOwn; changed = true; }
     if (c.chatLog && typeof c.chatLog === "object") {
-      if (typeof c.chatLog.enabled === "boolean" && !dirty.chatLog) { State.cfg.chatLog = c.chatLog.enabled; changed = true; }
+      if (typeof c.chatLog.enabled === "boolean") { State.cfg.chatLog = c.chatLog.enabled; changed = true; }
     }
     if (changed) {
       saveUiConfig();
@@ -4563,9 +4271,6 @@ function sendTeamPair(input, parts, reject) {
         ", outgoingTarget=" + State.cfg.outgoingTarget +
         ", translateOwn=" + State.cfg.translateOwn + ")");
     }
-    // btipc05b:留全量 mask 给面板秒开(openSettingsPanel 直接消费,免 24s 现场读)
-    State.cfg._mask = c;
-    // btipc11:差分同步的基准(与 _mask 分开:_mask 会被面板保存清空,这份不能清 —— 清了差分就没基准)。
     State.cfgMask = c;
     return changed;
   }
@@ -4584,14 +4289,6 @@ function sendTeamPair(input, parts, reject) {
     if (value === undefined) delete cur[ps[ps.length - 1]];
     else cur[ps[ps.length - 1]] = value;
   }
-  function clearDirtyForPaths(paths) {
-    if (!State.cfgDirty) return;
-    for (const p of paths || []) {
-      const key = String(p).split(".").pop();
-      delete State.cfgDirty[key];
-    }
-  }
-
   function applyConfigPayload(text, res) {
     let d = null;
     try { d = JSON.parse(text); } catch (e) { d = null; }
@@ -4602,13 +4299,8 @@ function sendTeamPair(input, parts, reject) {
       const set = d.set || {};
       for (const p of Object.keys(set)) cfgPathApply(mask, p, set[p]);
       for (const p of (d.unset || [])) cfgPathApply(mask, p, undefined);
-      // 2026-10-31 应用路径清 dirty(发送方向整反实证):桥侧变更是更新的用户意图
-      // (桌面保存);面板未保存的编辑被显式保存覆盖时,不得再拦后续回填。
-      clearDirtyForPaths(Object.keys(set).concat(d.unset || []));
     } else if (d.config && typeof d.config === "object") {
       mask = d.config;
-      // full 载荷 = 桥侧完整权威状态,清全部 dirty(2026-10-31)
-      if (State.cfgDirty) for (const k of Object.keys(State.cfgDirty)) delete State.cfgDirty[k];
     }
     else { log("cfg sync: bad payload"); return false; }
     applyBridgeConfig(mask, "cfg-watch");
@@ -4918,18 +4610,14 @@ function sendTeamPair(input, parts, reject) {
   function boot() {
     try { LCTBTIPC.init({ State: State, log: log, expErr: expErr, nowMs: nowMs, findChild: findChild, getRoot: getRoot, isValid: isValid, BRIDGE_HOST: BRIDGE_HOST, BRIDGE_PORT: BRIDGE_PORT, markBridgeUp: markBridgeUp, setBridgeStatus: setBridgeStatus, t: t }); } catch (eI) {}
     State.cfg = loadUiConfig(); log("boot probe: loadUiConfig outgoingTarget=" + State.cfg.outgoingTarget + " outgoing=" + State.cfg.outgoing);
-    // 2026-10-28:applyUILang 现在要用面板文件挂的全局(setSelectText 等);面板缺失时不能让 boot 抛死
-    try { applyUILang(); } catch (eL) { log("boot: applyUILang failed: " + expErr(eL)); } // 初始化界面语言
     ensureBridgeEvents(); // 尽早注册 HTML 面板事件(读回主通道)
     initBakedGameNames(); // btipc07:先装打包内烘焙的全量配对名单(292 条,硬编码只有 100 条)
     // 2026-10-16:启动同步等探针定论后再发(见 startCfgSync/waitProbeForSync),t=0 直发必走慢通道。
-    try { applyUILang(); } catch (eL2) { log("boot: applyUILang#2 failed: " + expErr(eL2)); } // 初始化界面语言(配置同步后应用)
     updateBridgeDot(); // 初始状态:桥未上线前显示红点
     // https 面板通道探针(2026-10-15 立项,2026-10-28 改独立槽):与翻译单槽并行,不再让路重试;
     // 判死后由主循环按 HTTPS_PANEL_REPROBE_MS 自动重探(见 maybeProbeHttpsPanel)。
     try { $.Schedule(1.2, maybeProbeHttpsPanel); } catch (eP) {}
     try { $.Schedule(2.0, waitProbeForSync); } catch (eW) { startCfgSync(); }
-    // EXP6734-B/C/D/E: 手动触发(进对局后聊天输入 /bt6734b | /bt6734c | /bt6734d | /bt6734e);6734-A 已采完不自动跑
     // DMM 用户引导:启动后 12s 桥仍未在线 => 面板显示未运行 + 安装指引
     $.Schedule(12.0, checkBridgeMissing);
     $.Schedule(SLOW_POLL_SECONDS, scanChatMessages);
@@ -4938,39 +4626,6 @@ function sendTeamPair(input, parts, reject) {
       healthCheck();
       $.Schedule(5.0, healthLoop);
     });
-    // clearTimeout 语义探针(一次性,审查 F6 游戏内实测):$.Schedule 返回的句柄能否被
-    // clearTimeout 取消,决定旧面板通道 outgoing 超时(handleBridgePayload 里
-    // clearTimeout(job._timeout),句柄来自 $.Schedule)是否会晚到双结算 finishJob
-    // → 槽位超发(MAX_ACTIVE_REQUESTS=1 被击穿)。每次启动 1 行日志,两种结果互斥:
-    //   FIRED     = clearTimeout 对 $.Schedule 无效(风险实锤)
-    //   CANCELLED = 可取消(风险排除)
-    try {
-      let _ctFired = false;
-      const _ctH = $.Schedule(1.5, function () {
-        _ctFired = true;
-        log("ctprobe: FIRED (clearTimeout 不能取消 $.Schedule) typeof setTimeout=" +
-            typeof setTimeout + " clearTimeout=" + typeof clearTimeout);
-      });
-      try { clearTimeout(_ctH); } catch (e) { log("ctprobe: clearTimeout THREW " + expErr(e)); }
-      $.Schedule(3.5, function () {
-        if (!_ctFired) log("ctprobe: CANCELLED (clearTimeout 可取消 $.Schedule) typeof setTimeout=" +
-            typeof setTimeout + " clearTimeout=" + typeof clearTimeout);
-      });
-    } catch (e) { log("ctprobe: setup THREW " + expErr(e)); }
-    // v2(F6 修复采用的取消器):CancelScheduled 语义验证。1.6s 本该触发,先取消;
-    // 3.6s 时报结果 —— CANCELLED = 修复可用;FIRED = 该 API 无效,需回退方案。
-    try {
-      let _v2Fired = false;
-      const _ctH2 = $.Schedule(1.6, function () {
-        _v2Fired = true;
-        log("ctprobe2: FIRED (CancelScheduled 无效!)");
-      });
-      if (typeof $.CancelScheduled === "function") { $.CancelScheduled(_ctH2); }
-      else { log("ctprobe2: CancelScheduled 不存在(修复无效,需回退方案)"); }
-      $.Schedule(3.6, function () {
-        if (!_v2Fired) log("ctprobe2: CANCELLED (CancelScheduled 生效,F6 修复可用)");
-      });
-    } catch (e) { log("ctprobe2: THREW " + expErr(e)); }
     // 日志缓冲兜底冲刷(每 8 秒;确保不丢最后一小批)
     $.Schedule(8.0, function logLoop() {
       flushChatLog();
@@ -4978,57 +4633,9 @@ function sendTeamPair(input, parts, reject) {
     });
   }
 
-  // ---- P4a 分区:向探针文件 lingua_chat_exp.vjs_c 发布核心顶层绑定(2026-10-12)----
-  // 名单与探针文件头的别名导入由同一份计算生成、逐项对账,tests/lc_p4_partition.test.js 钉死。
-  // 2026-10-28(任务②C-1):设置面板拆分后,面板文件(lingua_chat_panel.vjs_c)也经 LCTNS 导入宿主符号;
-  // 对账语义改为「发布 ⊇ 各消费方导入名单」(见同一测试),这里追加面板所需的名字。
-  globalThis.LCTNS = globalThis.LCTNS || {};
-  LCTNS.BRIDGE_HOST = BRIDGE_HOST;
-  LCTNS.BRIDGE_PORT = BRIDGE_PORT;
-  LCTNS.BTIPC = BTIPC;
-  LCTNS.CHAT_INPUT_ID = CHAT_INPUT_ID;
-  LCTNS.DISPLAY_MODES = DISPLAY_MODES;
-  LCTNS.LANGUAGE_OPTIONS = LANGUAGE_OPTIONS;
-  LCTNS.LOCAL_CLIENT_ID = LOCAL_CLIENT_ID;
-  LCTNS.OUTGOING_MODES = OUTGOING_MODES;
-  LCTNS.PROVIDER_OPTIONS = PROVIDER_OPTIONS;
-  LCTNS.SETTINGS_PANEL_ID = SETTINGS_PANEL_ID;
-  LCTNS.SETTINGS_VISIBLE_CLASS = SETTINGS_VISIBLE_CLASS;
-  LCTNS.State = State;
-  LCTNS.UI_LANG_OPTIONS = UI_LANG_OPTIONS;
-  LCTNS.VERSION = VERSION;
-  LCTNS.boot = boot;
-  LCTNS.bridgePost = bridgePost;
-  LCTNS.childAt = childAt;
-  LCTNS.childCount = childCount;
-  LCTNS.clearInput = clearInput;
-  LCTNS.collectText = collectText;
-  LCTNS.expErr = expErr;
-  LCTNS.findChild = findChild;
-  LCTNS.findClass = findClass;
-  LCTNS.getRoot = getRoot;
-  LCTNS.hasClass = hasClass;
-  LCTNS.isValid = isValid;
-  LCTNS.log = log;
-  LCTNS.markCfgDirty = markCfgDirty;
-  LCTNS.resolveOutgoingTarget = resolveOutgoingTarget;
-  LCTNS.nowMs = nowMs;
-  LCTNS.readMessageRow = readMessageRow;
-  LCTNS.resolveChatMessages = resolveChatMessages;
-  LCTNS.resolveHudMessages = resolveHudMessages;
-  LCTNS.resolveLobbyMessages = resolveLobbyMessages;
-  LCTNS.safeText = safeText;
-  LCTNS.saveUiConfig = saveUiConfig;
-  LCTNS.setStatus = setStatus;
-  LCTNS.t = t;
-  LCTNS.triggerStockSubmit = triggerStockSubmit;
-  LCTNS.updateBridgeStatusUI = updateBridgeStatusUI;
+  // 供游戏通道模拟测试访问。
+  globalThis.LCTNS = { State, boot, bridgePost, resolveOutgoingTarget };
 
-  // 导出给 XML 布局调用的全局函数
-  // 2026-10-28(任务②C-1):设置面板那批(LCTToggleSettings/LCTOnToggle/LCTSave …)已随面板迁到
-  // lingua_chat_panel.vjs_c,由那边挂 globalThis —— 这里不能再 exportGlobal(装载期求值会 ReferenceError)。
-  // 教训:每个导出必须独立 try/catch——曾有虚构事件注册抛异常被吞,
-  // 导致后续导出全部跳过(按钮点击报 is not defined)。
   function exportGlobal(name, fn) {
     try {
       globalThis[name] = fn;
@@ -5039,13 +4646,9 @@ function sendTeamPair(input, parts, reject) {
   exportGlobal("LCTOnChatSubmit", function () {
     handleChatSubmit(findChild(getRoot(), CHAT_INPUT_ID));
   });
-  exportGlobal("LCTPickUILang", LCTPickUILang);
   // 测试/调试钩子(simtest 直接调用;游戏内无副作用)
   exportGlobal("showOutgoingFailTip", showOutgoingFailTip);
   exportGlobal("markBridgeUp", markBridgeUp);
 
-  // 2026-10-28(任务②C-1):boot 延迟 0.1s —— 设置面板已拆到 lingua_chat_panel.vjs_c,boot 链
-  // (applyUILang → setSelectText/setToggleText/labelFor/closeSelectMenus)需要面板挂的全局。
-  // boot 内部本就是 Schedule 探针(最早 1.2s),延 0.1s 无实质影响;取消失败则退回同步直调。
   try { $.Schedule(0.1, boot); } catch (eB) { boot(); }
 })();

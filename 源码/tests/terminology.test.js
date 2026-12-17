@@ -107,9 +107,9 @@ test("actual bridge with simulated DeepSeek and Bing requests", async () => {
     throw new Error("Simulated bridge did not start");
   };
   const stop = child => new Promise(resolve => { child.once("exit", resolve); child.kill(); });
-  const translate = async (text, targetLanguage = "zh-Hans") => {
+  const translate = async (text, targetLanguage = "zh-Hans", outgoing, provider) => {
     const r = await fetch(url + "/api/v1/translate", { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text, targetLanguage, sourceLanguage: "auto" }) });
+      body: JSON.stringify({ text, targetLanguage, sourceLanguage: "auto", outgoing, provider }) });
     assert.equal(r.status, 200);
     return r.json();
   };
@@ -141,6 +141,19 @@ test("actual bridge with simulated DeepSeek and Bing requests", async () => {
     assert.match(requests[10].data.messages[0].content, /\nGame hints: Mina→米娜; ult→大招$/);
     assert.doesNotMatch(requests[11].data.messages[1].content, /LCTPH|LCTZHPH/);
     assert.deepEqual(requests[12], { host: "edge.microsoft.com", data: ["Warden bought Warp Stone."] });
+    for (const mode of ["translation","translation:72","translation:72d","bilingual:72"]) {
+      assert.equal((await translate("大招","en",mode)).translation,"ult");
+      assert.equal((await translate("我的大招快好了","en",mode)).translation,"ult almost up");
+    }
+    assert.equal(readRequests().length,13,"常用短语不调用付费翻译");
+    assert.equal((await translate("大招","en")).translation,"Ultimate","非发送请求不变");
+    for (const provider of ["openai","bing"]) {
+      const r = await translate("别交大招，等12秒。","en","translation:72",provider);
+      assert.equal(r.translation,"Don't use your ult. Wait 12s.");
+      if (provider==="openai") assert.match(readRequests().at(-1).data.messages[0].content,/大招→ult\b/);
+      const boss = await translate("等大招冷却好了再打中立 Boss","en","translation:72",provider);
+      assert.equal(boss.translation,"Wait until my ult's up, then hit the midboss.");
+    }
     await stop(child);
     child = null;
     testTerms[0] = { ...testTerms[0], zh: "修订示例" };

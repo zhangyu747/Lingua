@@ -5,6 +5,9 @@ const { EventEmitter } = require("node:events");
 const https = require("node:https");
 
 const translations = new Map([
+  ["大招","Ultimate"], ["我的大招快好了","My ultimate is almost ready."],
+  ["别交大招，等12秒。","Don't use your ultimate. Wait 12 seconds."],
+  ["等大招冷却好了再打中立 Boss","Wait until my ultimate is off cooldown, then hit the neutral boss."],
   ["Focus Warden.", "集火沃督。"], ["My dad is a prison warden.", "我爸是监狱长。"],
   ["I'm farming.", "我在发育。"], ["I work in farming.", "我从事农业。"],
   ["Push the lane.", "推线。"], ["Push the button.", "按按钮。"],

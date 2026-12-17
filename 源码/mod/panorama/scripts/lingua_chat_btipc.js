@@ -398,71 +398,6 @@ var LCTBTIPC = (function () {
     },
   };
 
-  // /bt6736 [n] [text]: BTIPC 回声 conformance(§12.4)—— 桥回声模式,回显必须与发送逐字节一致
-  function runBtipcEcho(arg) {
-    if (D.State.bitRunning || D.State.dRunning || D.State.eRunning || D.State.c5) {
-      D.log("btipc6736: 探针在途,refuse(防两套 ImageLoaded 互相污染)");
-      return;
-    }
-    if (BTIPC.busy()) { D.log("btipc6736: BTIPC busy,先等当前传输结束"); return; }
-    let count = 1;
-    let text = "Hello BTIPC";
-    const m = /^(\d+)(?:\s+([\s\S]+))?$/.exec(String(arg || "").trim());
-    if (m) {
-      count = Math.max(1, Math.min(100, parseInt(m[1], 10)));
-      if (m[2]) text = m[2];
-    } else if (String(arg || "").trim()) {
-      text = String(arg).trim();
-    }
-    D.log("btipc6736: START n=" + count + " text=" + JSON.stringify(text));
-    let done = 0;
-    let failed = 0;
-    const runOne = function () {
-      if (done >= count) {
-        D.log("btipc6736: ALL DONE n=" + count + " ok=" + (count - failed) + " fail=" + failed);
-        return;
-      }
-      done += 1;
-      const win = BTIPC.newWindowId();
-      const t0 = D.nowMs();
-      BTIPC.request({ windowId: win, text: text }).then(function (got) {
-        const match = got === text;
-        if (!match) failed += 1;
-        D.log("btipc6736: RUN " + done + "/" + count + " win=" + win +
-            (match ? " ECHO_OK" : " ECHO_MISMATCH") + " dt=" + (D.nowMs() - t0) +
-            " got=" + JSON.stringify(String(got).slice(0, 60)));
-        try { $.Schedule(0.3, runOne); } catch (e) { D.log("btipc6736: schedule THREW " + D.expErr(e)); }
-      }).catch(function (err) {
-        failed += 1;
-        D.log("btipc6736: RUN " + done + "/" + count + " win=" + win + " FAIL kind=" + (err && err.kind) +
-            " msg=" + (err && err.message) + " dt=" + (D.nowMs() - t0));
-        try { $.Schedule(1.0, runOne); } catch (e) { D.log("btipc6736: schedule THREW " + D.expErr(e)); }
-      });
-    };
-    runOne();
-  }
-
-  // /bt6737 [text]: BTIPC 翻译 smoke(⑥)—— 验证 TRQ→BUSY→译文全链。
-  // 翻译层只见 BTIPC.request() 的 Promise,不见 panel/CRC/round/frameFails。
-  function runBtipcTranslate(arg) {
-    if (D.State.bitRunning || D.State.dRunning || D.State.eRunning || D.State.c5) {
-      D.log("btipc6737: 探针在途,refuse(防两套 ImageLoaded 互相污染)");
-      return;
-    }
-    if (BTIPC.busy()) { D.log("btipc6737: BTIPC busy,先等当前传输结束"); return; }
-    const text = String(arg || "");
-    const win = BTIPC.newWindowId();
-    const t0 = D.nowMs();
-    D.log("btipc6737: START text=" + JSON.stringify(text.slice(0, 60)));
-    BTIPC.request({ windowId: win, text: text, translate: true }).then(function (got) {
-      D.log("btipc6737: OK win=" + win + " dt=" + (D.nowMs() - t0) + "ms got=" + JSON.stringify(String(got).slice(0, 80)));
-    }).catch(function (err) {
-      D.log("btipc6737: FAIL win=" + win + " kind=" + (err && err.kind) +
-          " msg=" + (err && err.message) + " dt=" + (D.nowMs() - t0) + "ms");
-    });
-  }
-
-  // ---- 宿主依赖注入(主文件 boot() 首行调用;必须先于任何 BTIPC.* 调用)----
   function init(deps) { D = deps; }
 
   return {
@@ -471,7 +406,7 @@ var LCTBTIPC = (function () {
     btipcUtf8Decode: btipcUtf8Decode, btipcUtf8Bytes: btipcUtf8Bytes, btipcBase64: btipcBase64,
     btipcPanels: btipcPanels, btipcEnsureHandler: btipcEnsureHandler, btipcShot: btipcShot,
     btipcClose: btipcClose, btipcFinish: btipcFinish,
-    BTIPC: BTIPC, runBtipcEcho: runBtipcEcho, runBtipcTranslate: runBtipcTranslate,
+    BTIPC: BTIPC,
     // 主文件另有 4 个常量在传输层之外被引用(写死线/行预算/拥塞豁免窗),一处定义两处用
     BTIPC_T_CLOSE_MS: BTIPC_T_CLOSE_MS, BTIPC_FIRST_SHOT_DELAY_MS: BTIPC_FIRST_SHOT_DELAY_MS,
     BTIPC_REQ_MAX_PAYLOAD: BTIPC_REQ_MAX_PAYLOAD, BTIPC_ECHO_STORM_WINDOW_MS: BTIPC_ECHO_STORM_WINDOW_MS,

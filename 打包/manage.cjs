@@ -86,6 +86,17 @@ function migrate(){
  fs.renameSync(stage,home);
  return true;
 }
+// Windows may keep an executable open briefly after its process exits.
+function renameProgram(from,to){
+ for(let attempt=0;;attempt++){
+  guard(from);guard(to);
+  try{fs.renameSync(from,to);return;}
+  catch(e){
+   if(attempt>=16||!['EBUSY','EPERM','EACCES'].includes(e.code))throw e;
+   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,200);
+  }
+ }
+}
 function install(){
  checkDir(target);
  const prior=old&&same(target,old);
@@ -108,12 +119,20 @@ function install(){
  }
  fs.writeFileSync(join(temp,'runtime',marker),'Lingua 12',{flag:'wx'});
  const ready=inventory(temp,true);
- if(old)stop(old);
- if(prior)fs.renameSync(target,backup);
- else if(fs.existsSync(target))fs.rmdirSync(target);
- let copied=false;
- try{if(legacy)copied=migrate();fs.renameSync(temp,target);}
- catch(e){if(prior)fs.renameSync(backup,target);if(copied)fs.renameSync(home,home+'.retained-'+id);throw e;}
+ let moved=false,copied=false;
+ try{
+  if(old)stop(old);
+  if(prior){renameProgram(target,backup);moved=true;}
+  else if(fs.existsSync(target))fs.rmdirSync(target);
+  if(legacy)copied=migrate();
+  renameProgram(temp,target);
+ }catch(e){
+  if(moved)renameProgram(backup,target);
+  if(copied)fs.renameSync(home,home+'.retained-'+id);
+  // Only remove the checked files in this operation's staging directory.
+  try{erase(temp,ready);}catch{}
+  throw e;
+ }
  if(old){
   try{erase(prior?backup:old,existing);}
   catch{process.exitCode=18;}

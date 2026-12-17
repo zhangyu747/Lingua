@@ -62,7 +62,7 @@ function hasWordNeighbor(char) {
   return Boolean(char && WORD.test(char) && !HAN.test(char));
 }
 
-function lookup(index, original, targetLanguage) {
+function lookup(index, original, targetLanguage, onCustom) {
   const root = index.roots[direction(targetLanguage)];
   if (!root) return [];
   const text = Array.from(normalize(original));
@@ -91,6 +91,7 @@ function lookup(index, original, targetLanguage) {
     const length = pair[0].length + pair[1].length + 4;
     if (chars + length > MAX_HINT_CHARS) continue;
     seen.add(id);
+    if (entry.status === "custom") onCustom?.(pair);
     hints.push(pair);
     chars += length;
   }

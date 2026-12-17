@@ -32,8 +32,8 @@ const fixtureGame: GameStatus = { steamPath: 'C:/Steam', gamePath: 'C:/Steam/ste
 
 const plugin: PluginStatus = { ...fixtureGame, integrity: 'match', mode: 'simulation', status: 'ready', pending: false,
   lastError: null, assetOk: true, steamRunning: false, ownership: 'lingua', accountConfirmed: true,
-  launchEditable: true, recommendedOption: '-condebug', detectedVersion: '1.2.5-6726-btipc14-12',
-  pluginVersion: '1.2.5-6726-btipc14-12', otherMods: [], compatibility: 'known', verifiedInGame: false };
+  launchEditable: true, recommendedOption: '-condebug', detectedVersion: '1.2.5-6726-btipc14-15',
+  pluginVersion: '1.2.5-6726-btipc14-15', otherMods: [], compatibility: 'known', verifiedInGame: false };
 let operation: Progress = { state: 'idle', completed: 0, total: 0, message: '尚未执行' };
 let preview: { action: PluginAction; id: string } | undefined;
 function customTerm(input: TermInput, id: string = crypto.randomUUID()): Term {

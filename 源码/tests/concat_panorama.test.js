@@ -132,39 +132,28 @@ test("⑤ 函数体内的引用不算前向引用", () => {
 });
 
 // ⑥ 真机冒烟:当前 4 个运行时文件(chat.xml / hudchat.xml 的 include 顺序)
-test("⑥ 真机四文件:--check-only 通过,拼接产物 node --check 通过", () => {
+test("⑥ 游戏四脚本:--check-only 通过,拼接产物 node --check 通过", () => {
   const scripts = path.join(ROOT, "mod", "panorama", "scripts");
-  // 主文件输入固定取 git HEAD 版本:若工作区主文件被替换成拼接产物(端到端等价性验证的用法),
-  // 拿产物重拼会得到符号双重出现的真冲突(检测器行为正确),那不是本用例要验证的场景。
-  const headMain = (() => {
-    const r = spawnSync("git", ["show", "HEAD:mod/panorama/scripts/lingua_chat.js"],
-      { cwd: ROOT, encoding: "utf8", shell: true });
-    if (r.status !== 0 || !r.stdout) return null;
-    const tmp = path.join(tmpRoot, "lingua_chat.head.js");
-    fs.writeFileSync(tmp, r.stdout, "utf8");
-    return tmp;
-  })();
   const real = [
     "lingua_chat_i18n.js",
     "lingua_chat_btipc.js",
     "lingua_chat.js",
-    "lingua_chat_panel.js",
+    "lingua_chat_exp.js",
   ].map((f) => path.join(scripts, f));
-  if (headMain) real[2] = headMain;
 
   const r = runCli(["--files", ...real, "--check-only"]);
-  assert.strictEqual(r.status, 0, "真机四文件必须零重名: " + r.all);
+  assert.strictEqual(r.status, 0, "游戏四脚本必须零重名: " + r.all);
   assert.match(r.stdout, /重名检测: 0 组/, "重名数应为 0:\n" + r.all);
   assert.match(r.stdout, /前向引用警告: 0 条/, "前向引用应为 0 条:\n" + r.all);
 
   const out = path.join(tmpRoot, "real-bundle.js");
   const r2 = runCli(["--files", ...real, "--out", out]);
-  assert.strictEqual(r2.status, 0, "真机四文件应可拼接: " + r2.all);
+  assert.strictEqual(r2.status, 0, "游戏四脚本应可拼接: " + r2.all);
   const bundle = fs.readFileSync(out, "utf8");
-  for (const f of ["lingua_chat_i18n.js", "lingua_chat_btipc.js", "lingua_chat.js", "lingua_chat_panel.js"]) {
+  for (const f of ["lingua_chat_i18n.js", "lingua_chat_btipc.js", "lingua_chat.js", "lingua_chat_exp.js"]) {
     assert.ok(bundle.includes(f), "产物缺横幅: " + f);
   }
-  assert.ok(bundle.split(/\r?\n/).length > 5000, "产物行数可疑(应约 6100 行)");
+  assert.ok(bundle.includes("function handleChatSubmit") && bundle.includes("function healthCheck"));
 
   const chk = spawnSync(process.execPath, ["--check", out], { cwd: ROOT, encoding: "utf8" });
   assert.strictEqual(chk.status, 0, "拼接产物语法必须通过 node --check: " + (chk.stderr || ""));

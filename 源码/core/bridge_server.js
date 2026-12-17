@@ -431,10 +431,6 @@ setInterval(function () {
   const n = btipcCh.gc();
   if (n > 0) log("info", "BTIPC GC removed=" + n + " remain=" + btipcCh.size());
 }, 10000);
-// 首次运行生成词典文件;桥启动后自动落盘高频词(自适应学习)
-// (顶部 for 循环已逐个 require 过五个模块,这里直接拿句柄用,不重复 require)
-dictionary.ensureFile();
-dictionary.startAutoFlush();
 nameProtect.load();
 nameProtect.watchLocalization();
 const termIndex = desktopToken ? createLexicon(path.join(__dirname, "..", "config", "terminology.local.json"),
@@ -944,11 +940,18 @@ async function translateMessage(cfg, payload, providerId, provider, text, connec
   const parallel = !connectionOnly && cfg.desktop?.parallel === true;
   const sendPlan = connectionOnly ? null : outbound.plan(text, baseOpts.targetLanguage, payload.outgoing);
   const key = JSON.stringify([sendPlan, termIndex.revision, scope, parallel, baseOpts.targetLanguage, baseOpts.sourceLanguage, text]);
+  let style;
   if (!connectionOnly) {
     const cached = translationFlow.cached(key);
     if (cached) { statistics?.cacheHit(); return { ...cached, viaCache: true }; }
     statistics?.cacheMiss();
-    const dictHit = dictionary.lookup(text, baseOpts.targetLanguage, { userOnly: contextual });
+    let dictHit = dictionary.lookup(text, baseOpts.targetLanguage);
+    if (!dictHit && sendPlan?.gameEnglish) {
+      const custom = new Set();
+      const terms = termIndex.hints(text, baseOpts.targetLanguage, pair => custom.add(pair));
+      style = outbound.gameStyle(text, terms, custom);
+      if (style.direct) dictHit = { translation: style.direct, detectedLanguage: "zh", viaDictionary: true };
+    }
     if (dictHit) {
       try { return outbound.validate(dictHit, sendPlan); }
       catch (e) { statistics?.outbound(sendPlan, text.length, e.size, e.message); throw e; }
@@ -969,7 +972,8 @@ async function translateMessage(cfg, payload, providerId, provider, text, connec
       if (id === "openai" && contextual) {
         opts.compactInstruction = outbound.instruction(sendPlan);
         if (opts.compactInstruction) statistics?.compressed();
-        hints ??= termIndex.hints(text, baseOpts.targetLanguage);
+        if (style) opts.compactInstruction += style.prompt;
+        hints ??= style?.terms ?? termIndex.hints(text, baseOpts.targetLanguage);
         if (hints.length) opts.terminology = hints;
       }
       if (statistics && (id === "openai" || id === "bing")) {
@@ -991,7 +995,11 @@ async function translateMessage(cfg, payload, providerId, provider, text, connec
       log("info", "fallback -> " + id + (desktopToken ? "" : " (primary " + providerId + " failed: " + error.slice(0, 80) + ")"));
     };
     const checked = async (entry, budget) => {
-      try { return outbound.validate(await translate(entry, budget), sendPlan); }
+      try {
+        const result = await translate(entry, budget);
+        if (style) result.translation = style.shorten(result.translation);
+        return outbound.validate(result, sendPlan);
+      }
       catch (e) {
         if (["outbound_overflow","unsafe_output","incomplete_output"].includes(e.message)) rejected = e;
         throw e;
@@ -1006,7 +1014,6 @@ async function translateMessage(cfg, payload, providerId, provider, text, connec
         rejected?.message || (e.status === 504 ? "provider_timeout" : "provider_failed"));
       throw rejected || e;
     }
-    if (!contextual && !desktopToken) dictionary.record(text, baseOpts.targetLanguage, result.translation, result.detectedLanguage);
     return result;
   };
   return connectionOnly ? operation() : translationFlow.share(key, timeoutMs, operation, statistics?.joined);
@@ -1476,7 +1483,7 @@ const requestHandler = (req, res) => {
   if (url.pathname !== "/watch") logReqHdr(req, url.pathname);
   // ---------- B1 安全边界(2026-10-10 游戏内实测取证后落地) ----------
   // 实测(REQHDR):游戏 Panorama 请求不带 Origin / Sec-Fetch-* 元数据,Host 恒为
-  // 127.0.0.1:8791;游戏 HTTP 只打 /btipc/dl + /test.png + /dim.png。
+  // 127.0.0.1:8791;游戏 HTTP 只打 /btipc/dl + /test.png。
   // 恶意网页的 fetch/img 必带 Sec-Fetch-Site: cross-site(或跨源 Origin);
   // DNS rebinding 则 Host 变成攻击者域名。三道闸:
   //   ① Host 非回环前缀 → 拒(DNS rebinding);
@@ -1514,126 +1521,6 @@ const requestHandler = (req, res) => {
       const response = await desktopAdmin.call(json);
       return sendJson(res, response.status, response.body);
     })().catch(() => { if (!res.headersSent) fail(500, "internal_error"); });
-    return;
-  }
-
-  // EXP6729: 图片响应状态码差分 — 200/404/500/204 验证 ImageLoaded 是否只在成功时触发。
-  // 若触发与状态码相关 = 响应状态即入站位元通道(事件驱动,J4 天然异步)。
-  if (url.pathname === "/probe_img") {
-    const code = parseInt(url.searchParams.get("code"), 10) || 200;
-    const n = url.searchParams.get("n") || "-";
-    log("info", "PROBE-IMG code=" + code + " n=" + n);
-    res.statusCode = (code >= 200 && code < 600) ? code : 200;
-    res.setHeader("Cache-Control", "no-store, max-age=0");
-    /* ACAO 已收敛到 requestHandler 顶部 applyCors(B1 2026-10-10) */
-    if (code === 204) { res.end(); return; }
-    if (code >= 200 && code < 300) {
-      res.setHeader("Content-Type", "image/png");
-      res.end(makeRgbPng(1, 1));
-    } else {
-      res.setHeader("Content-Type", "text/plain");
-      res.end("error " + code);
-    }
-    return;
-  }
-
-  // EXP6734-B/D: 位元延迟端点 — 固定 200 PNG,逐条落底(服务端视角算丢失/乱序;
-  // URL 带 round 参数保证每轮唯一,无跨轮缓存;6734-D 增带 c=<cfg>@<run> 按配置分组,
-  // 无 c 时保持旧格式 BIT id=.. round=.. (6734-B 分析器兼容)
-  if (url.pathname === "/probe_bit") {
-    const bitId = url.searchParams.get("id") || "-";
-    const bitRound = url.searchParams.get("round") || "-";
-    const bitCfg = url.searchParams.get("c") || "-";
-    if (bitCfg === "-") log("info", "BIT id=" + bitId + " round=" + bitRound);
-    else log("info", "BIT c=" + bitCfg + " id=" + bitId + " round=" + bitRound);
-    res.statusCode = 200;
-    res.setHeader("Content-Type", "image/png");
-    res.setHeader("Cache-Control", "no-store, max-age=0");
-    /* ACAO 已收敛到 requestHandler 顶部 applyCors(B1 2026-10-10) */
-    res.end(makeRgbPng(1, 1));
-    return;
-  }
-
-  // EXP6734-E: 多值符号判别实验 —— 一个 Image 面板能否承载 >1 bit?
-  // 状态机: 2xx(200/201/204/206)→空 PNG=200;3xx(301/302/304/307)→302 到 /rdata?f=E<code>;
-  // 4xx(400/401/403/404)→对应 statusCode+短 HTML;5xx(500/503)→同上。
-  // 每符号每轮仅首次落底,服务端无状态;判读只看游戏侧行为差异(loaded / loaded-late / 静默)。
-  if (url.pathname === "/probe_e") {
-    const eId = url.searchParams.get("id") || "-";
-    const eRound = url.searchParams.get("round") || "-";
-    const eCode = parseInt(url.searchParams.get("code") || "0", 10) || 0;
-    log("info", "EIT id=" + eId + " round=" + eRound + " code=" + eCode);
-    /* ACAO 已收敛到 requestHandler 顶部 applyCors(B1 2026-10-10) */
-    res.setHeader("Cache-Control", "no-store, max-age=0");
-    if (eCode >= 200 && eCode < 300) {
-      res.statusCode = eCode;
-      res.setHeader("Content-Type", "image/png");
-      res.end(makeRgbPng(1, 1));
-    } else if (eCode >= 300 && eCode < 400) {
-      res.statusCode = eCode;
-      res.setHeader("Location", "/rdata?f=E" + eCode + "&o=E" + eCode);
-      res.setHeader("Content-Type", "text/html");
-      res.end("<html><body>302</body></html>");
-    } else if (eCode >= 400) {
-      res.statusCode = eCode;
-      res.setHeader("Content-Type", "text/html; charset=utf-8");
-      res.end("<html><body>E" + eCode + "</body></html>");
-    } else {
-      // code=0 兜底: 与 200 同形(防手滑打错 code 时把样本误判为 2xx)
-      res.statusCode = 200;
-      res.setHeader("Content-Type", "image/png");
-      res.end(makeRgbPng(1, 1));
-    }
-    return;
-  }
-
-  // EXP6733: 302 重定向高带宽入站实验。
-  // /redir302?o=<原标记>&f=<最终标记> -> 302 Location=/rdata?f=<最终标记>
-  // /rdata 到达 = 引擎跟随了重定向;若 ImageLoaded 回读到 f 标记 = 最终 URL 可读 = 文本入站成立。
-  if (url.pathname === "/redir302") {
-    const o = url.searchParams.get("o") || "";
-    const f = url.searchParams.get("f") || "";
-    log("info", "PROBE-REDIR o=" + o + " f=" + f);
-    res.statusCode = 302;
-    res.setHeader("Location", "/rdata?f=" + encodeURIComponent(f));
-    res.setHeader("Cache-Control", "no-store");
-    res.end();
-    return;
-  }
-  if (url.pathname === "/rdata") {
-    const f = url.searchParams.get("f") || "";
-    log("info", "PROBE-RDATA f=" + f + " (engine FOLLOWED the redirect)");
-    res.statusCode = 200;
-    res.setHeader("Content-Type", "image/png");
-    res.setHeader("Cache-Control", "no-store, max-age=0");
-    /* ACAO 已收敛到 requestHandler 顶部 applyCors(B1 2026-10-10) */
-    res.end(makeRgbPng(1, 1));
-    return;
-  }
-
-  // EXP6727: 探针信标路由 — Panorama Image.SetImage("/probe?seq=..&d=..") 到达即记录。
-  // 双重用途: ① 验证 Image 出站通道仍活; ② 把诊断结果(console.log 同步双路上报)回传落盘。
-  if (url.pathname === "/probe") {
-    const seq = url.searchParams.get("seq") || "-";
-    const part = url.searchParams.get("p") || "";
-    const data = url.searchParams.get("d") || "";
-    log("info", "PROBE seq=" + seq + (part ? " p=" + part : "") + " " + data);
-    res.statusCode = 200;
-    res.setHeader("Content-Type", "image/png");
-    res.setHeader("Cache-Control", "no-store, max-age=0");
-    /* ACAO 已收敛到 requestHandler 顶部 applyCors(B1 2026-10-10) */
-    res.end(makeRgbPng(1, 1));
-    return;
-  }
-
-  // EXP-6726g:尺寸回读探针 — 固定 133x77 RGB PNG,验证 Image 面板固有尺寸可经 actuallayoutwidth 读回
-  if (url.pathname === "/dim.png") {
-    log("info", "IMG-HIT id=" + (url.searchParams.get("id") || "?") + " dim-route");
-    res.statusCode = 200;
-    res.setHeader("Content-Type", "image/png");
-    res.setHeader("Cache-Control", "no-store, max-age=0");
-    /* ACAO 已收敛到 requestHandler 顶部 applyCors(B1 2026-10-10) */
-    res.end(makeRgbPng(133, 77));
     return;
   }
 

@@ -120,7 +120,7 @@ test("private desktop API drives the actual bridge without changing the original
     assert.ok(Array.isArray(status.issues));
     assert.equal(status.mode, "read-only");
     assert.equal((await rpc("plugin.status")).gamePath, status.gamePath);
-    assert.equal((await rpc("plugin.version")).resource, "1.2.5-6726-btipc14-12");
+    assert.equal((await rpc("plugin.version")).resource, require("../core/desktop/plugin_inventory").resource.version);
     assert.equal((await rpc("plugin.install", { confirmed: true }, 403)).code, "read_only");
     assert.equal((await rpc("plugin.progress")).state, "idle");
     assert.equal((await rpc("plugin.compatibility")).verifiedInGame, status.verifiedInGame);

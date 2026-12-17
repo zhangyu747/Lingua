@@ -13,13 +13,15 @@ function add(folder,label){
  }
 }
 for(const lib of ['@tauri-apps/api','react','react-dom','scheduler'])add(path.join(src,'node_modules',lib),lib);
-const lock=read(path.join(src,'src-tauri/Cargo.lock'));
+const beforeRust=seen.size;
+const lock=read(path.join(src,'src-tauri/Cargo.lock')).replace(/\r\n/g,'\n');
 for(const dir of fs.readdirSync(cargo))for(const file of fs.readdirSync(path.join(cargo,dir))){
  const p=path.join(cargo,dir,file);
  if(!fs.statSync(p).isDirectory())continue;
  const parsed=/^(.+)-(\d+\.\d+\.\d+.*)$/.exec(file);
  if(parsed&&lock.includes('name = "'+parsed[1]+'"\nversion = "'+parsed[2]+'"'))add(p,file);
 }
+if(seen.size===beforeRust)throw Error('Rust dependency notices missing');
 write(path.join(root,'Third-Party.txt'),licenses+'\nNSIS\n'+read(path.join(__dirname,'../工具/nsis/nsis-3.13/COPYING')));
 const list={},dirs=new Set();let size=0;
 const walk=(r,prefix='')=>{
