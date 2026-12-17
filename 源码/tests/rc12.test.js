@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+assert(!fs.existsSync(path.join(__dirname,'../core/web/ui.html')));
+for (const f of ['desktop/src/client.ts','desktop/src/contracts.ts','desktop/src/Pages.tsx','desktop/src-tauri/src/main.rs','desktop/src-tauri/src/service.rs','core/bridge_server.js'])assert.doesNotMatch(read(f),/open_management|openManagement|web_url|webUrl|UI_OPEN|web\/ui.html/);
+const vpk=fs.readFileSync(path.join(__dirname,'../../本机资源/07-final/pak01_dir.vpk'));
+for(const marker of ['UI_OPEN','"/ui"','trOpenSummary','gen_bridge_cert.ps1','StartDeadlock.bat','桌面网页'])assert(!vpk.includes(marker),marker);
+assert(vpk.includes("请打开灵语桌面客户端进行设置"));
+assert(vpk.includes("/bridge"));
+const rules=JSON.parse(read("desktop/src-tauri/capabilities/default.json"));
+assert.deepEqual(rules.windows,['main']);
+assert(rules.permissions.every(p=>p.startsWith('core:event:allow-')||p.startsWith('core:window:allow-')));
+assert(read('desktop/src-tauri/src/main.rs').includes('on_navigation'));
+assert(read('desktop/src-tauri/src/service.rs').includes('NODE_TLS_REJECT_UNAUTHORIZED'));
+assert(read('../打包/Lingua.nsi').includes('RequestExecutionLevel user'));
+assert(read('../打包/manage.cjs').includes("hash(from)!==hash(to)"));

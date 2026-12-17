@@ -1,0 +1,48 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "灵语 Lingua",
+  "version": "1.0.0",
+  "identifier": "local.lingua.desktop12",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://127.0.0.1:1459",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "灵语 Lingua v1.0.0",
+        "width": 1120,
+        "height": 780,
+        "minWidth": 760,
+        "minHeight": 540,
+        "center": true,
+        "decorations": false,
+        "shadow": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none'; connect-src 'self' ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": [
+      "icons/lingua.ico"
+    ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEJFRTcxOEUxMEY3Q0U3NTgKUldSWTUzd1A0UmpudnBhYVgrRkd6OUtoQXdOd0JQUjZHcWNjb0p0OVpZVUN1NlNxR0xVcVJjS1MK",
+      "endpoints": [
+        "https://github.com/zhangyu747/Lingua/releases/latest/download/latest.json"
+      ],
+      "requireSignedVersion": true,
+      "windows": {
+        "installMode": "quiet"
+      }
+    }
+  }
+}

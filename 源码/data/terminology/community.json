@@ -1,0 +1,48 @@
+{
+  "version": "2026-12-12.1",
+  "sources": {
+    "glossary": "https://deadlock.wiki/Glossary",
+    "midboss": "https://deadlock.wiki/Mid_Boss",
+    "urn": "https://deadlock.wiki/Soul_Urn"
+  },
+  "terms": [
+    ["slang", "ultimate", "大招", ["ult", "ults"], ["开大", "有大"], "glossary", "技能语境。开大和有大是线索，需保留动作与状态。"],
+    ["slang", "farm", "发育", ["farming", "farmed"], ["刷钱", "刷魂"], "glossary", "指通过兵线或野区获取经济。现实农业按原义。"],
+    ["slang", "feed", "送人头", ["feeding", "fed", "feeder"], ["送头", "送人头"], "glossary", "游戏死亡送经济。喂食等按原义。"],
+    ["tactic", "push", "推进", ["pushing", "pushed"], ["压线"], "glossary", "指兵线或目标。按钮等动作按原义。"],
+    ["tactic", "push the lane", "推线", ["push lane", "push the wave"], ["推兵线"], "glossary"],
+    ["tactic", "gank", "抓人", ["ganking", "ganked"], ["抓边", "游走抓人"], "glossary"],
+    ["tactic", "backdoor", "偷家", ["backdooring"], ["偷基地"], "glossary"],
+    ["tactic", "peel", "保护队友", ["peeling"], ["保后排"], "glossary"],
+    ["tactic", "pick", "抓单", ["pickoff", "pick off"], ["抓落单"], "glossary"],
+    ["tactic", "reset", "拉开重整", [], ["回撤重整"], "glossary"],
+    ["tactic", "power spike", "强势期", ["powerspike"], ["强势节点"], "glossary"],
+    ["tactic", "snowball", "滚雪球", ["snowballing"], ["滚优势"], "glossary"],
+    ["tactic", "deny", "反补", ["denying", "denied"], ["抢魂"], "glossary", "指抢掉敌方的魂魄，其他上下文按原义。"],
+    ["tactic", "jungle", "野区", ["jungling"], ["刷野"], "glossary"],
+    ["tactic", "camp", "野怪营地", ["jungle camp"], ["野点"], "glossary"],
+    ["tactic", "wave", "兵线", ["trooper wave", "creep wave"], [], "glossary"],
+    ["tactic", "missing", "不见了", ["mia"], ["人不见了"], "glossary"],
+    ["slang", "creep", "小兵", ["creeps", "minion", "minions"], ["兵仔"], "glossary"],
+    ["slang", "last hit", "补刀", ["last-hitting", "last hitting"], ["尾刀"], "glossary"],
+    ["slang", "creep score", "补刀数", ["cs"], [], "glossary"],
+    ["slang", "crowd control", "控制", ["cc"], ["控场"], "glossary"],
+    ["slang", "cooldown", "冷却", ["cd"], [], "glossary"],
+    ["slang", "damage over time", "持续伤害", ["dot"], [], "glossary"],
+    ["slang", "area of effect", "范围效果", ["aoe", "a.o.e."], ["范围伤害"], "glossary"],
+    ["slang", "proc", "触发", ["procced", "proccing"], [], "glossary"],
+    ["slang", "int", "故意送", ["inting", "inted"], ["故意送头"], "glossary"],
+    ["slang", "skillshot", "非指向技能", ["skill shot"], ["预判技"], "glossary", "指需要瞄准、可打空的技能。"],
+    ["slang", "squishy", "脆皮", ["squishies"], [], "glossary"],
+    ["slang", "tank", "坦克", ["tanky"], ["肉盾"], "glossary"],
+    ["slang", "ratting", "绕开正面偷资源", ["rat"], ["偷发育"], "glossary"],
+    ["slang", "throw", "葬送优势", ["throwing"], ["浪输"], "glossary"],
+    ["slang", "m1", "左键普攻", ["mouse1"], ["左键流"], "glossary"],
+    ["slang", "one hp", "丝血", ["1 hp", "one shot"], ["一丝血"], "glossary", "血量语境。one shot 也可以指一枪打死。"]
+  ],
+  "unverified": [
+    {"en":"temple crab","zh":"螃蟹王","category":"neutral","status":"unverified","notes":"未核对到当前版本通用名称，不进入索引。"},
+    {"en":"yellow lane","zh":"黄线","category":"map","status":"unverified","notes":"车道叫法随地图改动，当前含义未确认，不进入索引。"},
+    {"en":"shadow","zh":"隐身衣","category":"item","status":"unverified","notes":"可能指多件装备或普通阴影，不作为固定装备简称。"}
+  ]
+}

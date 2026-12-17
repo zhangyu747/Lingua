@@ -1,0 +1,27 @@
+.wizard ol{padding:0;margin:0;list-style:none}
+.wizard li{display:flex;align-items:center;gap:15px;padding:14px 10px;color:var(--weak);border-left:3px solid transparent}
+.wizard li span{font:17px Georgia;color:var(--gold)}
+.wizard li[aria-current]{border-color:var(--gold);color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent);font-weight:700}
+.wizardbar.actions{margin:0;padding:16px 4%;border-top:1px solid var(--line);background:var(--panel);flex:none}
+.wizard .welcome{padding:42px 5%;min-height:280px}
+.welcome .mark{width:84px;height:84px;margin-bottom:22px}
+.welcome p{max-width:60%;overflow-wrap:anywhere;color:var(--text)}
+.wizard .bar{padding:7px 0}
+.toggle{border:0;gap:13px}
+.toggle i{border-radius:18px;background:var(--line);width:36px;height:19px;padding:3px}
+.toggle i:before{content:"";display:block;background:var(--field);width:13px;height:13px;border-radius:50%}
+.toggle[aria-checked=true] i{background:var(--gold)}
+.toggle[aria-checked=true] i:before{margin-left:auto}
+.period.actions{margin:0 0 18px}
+.period button[aria-pressed=true]{box-shadow:inset 0 -2px var(--gold)}
+.trends figure{margin:0;min-width:0;padding:8px 0 13px}
+.trends figcaption,.trends figure>small{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.trends strong{color:var(--gold);font-weight:500}
+.plot{height:95px;display:grid;align-items:center;overflow-x:auto;text-align:center}
+.plot svg{height:85px}
+.plot g:hover rect:last-child{fill:var(--gold);fill-opacity:.1}
+.daylist{max-height:245px;overflow:auto}
+.daylist>div{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.25fr 1fr;padding:8px 0;border-bottom:1px solid var(--faint);font-size:13px}
+details summary{cursor:pointer;color:var(--gold)}
+.engine{grid-template-columns:1.45fr repeat(3,.8fr) 1fr .8fr 1.3fr}
+@media(max-width:900px){.engine{font-size:12px;gap:5px}.period.actions{gap:5px}.period button{padding:5px 8px}}

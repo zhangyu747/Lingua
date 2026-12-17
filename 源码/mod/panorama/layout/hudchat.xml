@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Contributor: Thirt927 (https://github.com/Thirt927/BabelTower), merged 2026-08-13 under GPL-3.0 -->
+
+<!--
+  Babel Tower: Deadlock 大厅(HUD)聊天布局覆盖
+  基于原版 panorama/layout/hudchat.xml 的反编译重建结构(Valve 素材,保留原结构),
+  额外加入 LinguaChat 的样式/脚本引用、设置按钮与设置面板(与 chat.xml 一致),
+  使大厅聊天同样支持翻译/日志/发送前翻译。
+  原版结构(反编译):CitadelHudChat > FullChatContainer > ChatMainPanel >
+    ChatLinesArea > (ChatLinesContainer > ChatLinesWrapper > ChatLinesPanel) | ChatDisabled | ChatControls
+  注意:Panorama 的 Button 不渲染 text 属性,按钮文字必须用内嵌 <Label>。
+-->
+<root>
+	<styles>
+		<include src="s2r://panorama/styles/citadel_base_styles.vcss_c" />
+		<include src="s2r://panorama/styles/hudchat.vcss_c" />
+		<include src="s2r://panorama/styles/lingua_chat.vcss_c" />
+	</styles>
+	<scripts>
+		<!-- 快捷语音模板兑底语料(自动生成,勿手改);必须先于 lingua_chat.vjs_c 加载 -->
+		<include src="s2r://panorama/scripts/lingua_chat_quickchat_fallback.vjs_c" />
+		<!-- 模板参数约束专名表(自动生成,勿手改) -->
+		<include src="s2r://panorama/scripts/lingua_chat_gamenames_fallback.vjs_c" />
+		<!-- 名称保护配对名单(自动生成,勿手改):全量 EN->ZH + 指纹,btipc07 握手用 -->
+		<include src="s2r://panorama/scripts/lingua_chat_gamenames_pairs_fallback.vjs_c" />
+		<!-- BTIPC 传输层(2026-10-28 从 lingua_chat.js 拆出):先于主脚本挂 LCTBTIPC,主文件别名解构 -->
+		<include src="s2r://panorama/scripts/lingua_chat_btipc.vjs_c" />
+		<!-- UI 文案/选项表数据(2026-10-28 任务①E 外置):数据文件,必须先于 lingua_chat.vjs_c —— 主文件顶部读全局别名 -->
+		<include src="s2r://panorama/scripts/lingua_chat_i18n.vjs_c" />
+		<include src="s2r://panorama/scripts/lingua_chat.vjs_c" />
+		<!-- 设置面板 UI(2026-10-28 任务②C-1 拆分):必须晚于 lingua_chat.vjs_c —— 经 LCTNS 导入宿主符号,
+		     并且必须在 lingua_chat_exp 探针之前(boot 延迟 0.1s,面板全局挂载先就绪) -->
+		<!-- P4a 实验探针区(2026-10-12 分家):必须晚于 lingua_chat.vjs_c —— 核心先发布 LCTNS
+		     装载顺序:fallback 三件 → lingua_chat_btipc → lingua_chat_i18n → lingua_chat(核心)→ panel → 探针 -->
+		<include src="s2r://panorama/scripts/lingua_chat_exp.vjs_c" />
+	</scripts>
+	<CitadelHudChat defaultfocus="ChatInput" hittest="false">
+		<Panel id="FullChatContainer" hittest="false">
+			<Panel id="ChatMainPanel" hittest="false">
+				<Panel id="ChatLinesArea" hittest="false">
+					<Panel id="ChatLinesContainer" hittest="false">
+						<Panel id="ChatLinesWrapper" hittest="false">
+							<Panel id="ChatLinesPanel" hittest="false" />
+						</Panel>
+					</Panel>
+					<Panel id="ChatLinesOverlay" hittest="false" />
+				</Panel>
+				<Panel id="ChatDisabled">
+					<Label text="#Citadel_Hud_ChatDisabled" />
+				</Panel>
+				<Panel id="ChatControls">
+					<Label id="ChatTargetLabel" text="#citadel_chat_placeholder" />
+					<TextEntry id="ChatInput" oninputsubmit="LCTOnChatSubmit();" onblur="CitadelChatTextBlur();" placeholder="" maxchars="1024" />
+					<Label id="LCTOutgoingFailTip" class="LCTOutgoingFailTip" text="" />
+					<Panel id="LCTBridgeDot" class="LCTBridgeDot" />
+					<Button id="LCTSettingsButton" class="LCTSettingsButton" onactivate="LCTOpenWebSettings();">
+						<Label text="译" />
+					</Button>
+				</Panel>
+			</Panel>
+		</Panel>
+		<!-- Babel Tower 桥接 HTML 面板通道(CitadelHTMLPanel;游戏内设置面板已移除,设置走网页 /tr) -->
+		<CitadelHTMLPanel id="LCTBridgePanel" class="LCTBridgePanel" hittest="false" acceptsfocus="false" />
+	</CitadelHudChat>
+</root>

@@ -1,0 +1,165 @@
+"use strict";
+const fs = require("node:fs");
+const path = require("node:path");
+const steamPaths = require("../steam_paths");
+const { scanAddons } = require("../pak_scan");
+const { detectGame, processRunning, activeAccount, supportedGame } = require("./game_status");
+const { issue, pathRows, launchOptions, accountFile } = require("./plugin_formats");
+const { fileHash, readJson, guard, save } = require("./plugin_files");
+
+const resource = {
+  file: "pak01_dir.vpk", version: "1.2.5-6726-btipc14-12",
+  sha256: "8032cd58564251da56b59d07c315a9de8d55230e76d747ca3dce539691ad1b69",
+  previous: "99665203378ed8f3b1a3dabeb6c4fc5f528ebcd4ada5a559f8825bdaa309e7e0",
+};
+// Byte identities from the shipped packages. A panel ID alone is not ownership.
+const known = new Map([
+  [resource.sha256,resource.version],
+  [resource.previous,"1.2.5-6726-btipc14-07"],
+  ["8d0b6be68d4b6bcafabcd25739caefc78672ebcf3fcb59137c5af44c87e7cb3c","1.2.5-6726-btipc14-07"],
+  ["fd2b86c7f4502a9079975b94bef2b35337efda60f1f7d6e27a265fcbe111e06e","1.2.5-6726-btipc14"],
+]);
+function environment(profile, sandbox) {
+  const runtime = path.resolve(__dirname, "../..");
+  const live = process.env.LINGUA_MODE === "live" && fs.existsSync(path.join(runtime, "deployed-12"));
+  if (sandbox) {
+    const tests = path.resolve(__dirname, "../../../临时");
+    guard(sandbox.root, [tests]);
+    for (const target of [profile, sandbox.steam, sandbox.resource]) guard(target, [sandbox.root]);
+  }
+  const folder = path.join(profile, "plugin");
+  guard(folder, [profile]);
+  fs.mkdirSync(folder, { recursive: true });
+  return { folder, sandbox, mode: sandbox ? "simulation" : live ? "live" : "read-only",
+    asset: sandbox?.resource || path.join(runtime, "assets", resource.file),
+    preferences: path.join(folder, "selection.json") };
+}
+function processes(env) {
+  const mock = env.sandbox;
+  return mock ? { game: mock.gameRunning, steam: mock.steamRunning } :
+    { game: processRunning(), steam: processRunning("steam.exe") };
+}
+function inspect(env, selection) {
+  const { preferences, sandbox, folder, asset, mode } = env;
+  const saved = readJson(preferences) || {};
+  const selected = selection === undefined ? saved.game : selection;
+  const state = processes(env);
+  const roots = sandbox ? [sandbox.steam] : steamPaths.steamRoots();
+  const libraries = [];
+  for (const root of roots) {
+    if (!fs.existsSync(path.join(root, "steam.exe"))) continue;
+    libraries.push(root);
+    for (const dir of ["steamapps", "config"]) {
+      libraries.push(...steamPaths.libraryPathsFromVdf(path.join(root, dir, "libraryfolders.vdf")));
+    }
+  }
+  if (selected) {
+    if (typeof selected !== "string" || !path.isAbsolute(selected) || path.basename(path.dirname(selected)).toLowerCase() !== "common" ||
+      path.basename(path.resolve(selected, "../..")).toLowerCase() !== "steamapps") {
+      if (selection === undefined) return inspect(env, null);
+      issue("invalid_path", "请选中包含 game 子目录的 Deadlock 安装目录", 400);
+    }
+    libraries.unshift(path.resolve(selected, "../../.."));
+  }
+  if (sandbox) for (const file of libraries) guard(file, [sandbox.root]);
+  const info = detectGame({ roots, libraries: [...new Set(libraries)], selected, running: () => state.game, skipLaunch: true });
+  if (selection === undefined && selected && !info.gamePath) return inspect(env, null);
+  if (selection && !info.gamePath) issue("invalid_path", "目录与 Deadlock 清单或游戏文件不符", 400);
+  const rec = readJson(path.join(folder, "installed.json"));
+  const pending = fs.existsSync(path.join(folder, "pending.json"));
+  const last = readJson(path.join(folder, "last.json"));
+  const issues = info.issues.filter(x => ["steam_not_found", "deadlock_not_found"].includes(x));
+  const result = { ...info, mode, steamRunning: state.steam, issues, pending, lastError: last?.state === "failed" ? last.message : null,
+    pluginVersion: resource.version, detectedVersion: null, assetOk: fileHash(asset) === resource.sha256,
+    integrity: "unknown", compatibility: "unknown", ownership: "none", status: "not_found", otherMods: [], accountConfirmed: false,
+    recommendedOption: "-condebug", verifiedInGame: false, launchEditable: false };
+  const snapshot = { result, rec, state };
+  if (pending) issues.push("interrupted");
+  if (last?.state === "failed") issues.push("last_operation_failed");
+  if (state.game) issues.push("game_running");
+  if (state.game === null) issues.push("game_state_unknown");
+  if (!result.assetOk) issues.push("resource_invalid");
+  if (!info.gamePath) return snapshot;
+  const citadel = path.join(info.gamePath, "game", "citadel");
+  const directory = path.join(citadel, "addons");
+  const tracked = rec?.createdVpk && known.has(rec.sha256) && typeof rec.target==="string" &&
+    path.dirname(rec.target)===directory && /^pak\d+_dir\.vpk$/i.test(path.basename(rec.target));
+  let target = tracked ? rec.target : path.join(directory, resource.file);
+  const gi = path.join(citadel, "gameinfo.gi");
+  Object.assign(snapshot, { citadel, directory, target, gi });
+  if (rec && path.relative(rec.game, info.gamePath)) issues.push("record_path_changed");
+  const match = supportedGame(info.build, info.clientVersion);
+  if (!match) {
+    issues.push("version_changed", "compatibility_unknown");
+    result.versionChanged = true;
+  } else result.compatibility = "known";
+  const exists = fs.existsSync(directory);
+  const mods = exists ? fs.readdirSync(directory).filter(name => /\.vpk$/i.test(name)) : [];
+  const scan = exists ? scanAddons(directory) : { hits: [] };
+  const hits = scan.hits.filter(hit => !hit.disabled);
+  if (scan.error || hits.length > 1) issues.push("mod_conflict");
+  const hit = hits.find(item => /^pak\d+_dir\.vpk$/i.test(item.file));
+  if (hits.length && !hit) issues.push("mod_conflict");
+  const file = hit ? path.join(directory, hit.file) : target;
+  const owned = Boolean(tracked && !issues.includes("record_path_changed"));
+  const actual = fs.existsSync(file) && fs.statSync(file).size <= 10 * 1024 * 1024 ? fileHash(file) : null;
+  const recognized = known.has(actual);
+  if (!owned && recognized && hit) snapshot.target = target = file;
+  snapshot.actual = actual;
+  result.installedVpk = hit || recognized ? file : null;
+  result.integrity = recognized ? "match" : !fs.existsSync(file) ? "missing" : "mismatch";
+  result.detectedVersion = known.get(actual) || hit?.version || null;
+  result.legacy = recognized && actual !== resource.sha256;
+  result.canRestore = Boolean(owned && rec.original && known.has(rec.original.sha256));
+  result.otherMods = mods.filter(name => path.join(directory, name) !== result.installedVpk);
+  result.ownership = owned ? "lingua" : result.installedVpk ? "existing" : "none";
+  if (owned && hit && file !== target) issues.push("mod_conflict");
+  if (rec?.preexisting?.plugin && !hit && rec.preexisting.plugin !== target &&
+      path.dirname(rec.preexisting.plugin) === directory && fs.existsSync(rec.preexisting.plugin)) issues.push("mod_conflict");
+  if (!actual && !fs.existsSync(file)) issues.push(rec ? "vpk_missing" : "not_installed");
+  else if (!recognized) {
+    if (hit && hit.version !== resource.version && !(owned && hit.version===known.get(rec.sha256))) issues.push("plugin_version_mismatch");
+    else if (hit || owned) issues.push("vpk_corrupt");
+    else issues.push("mod_conflict");
+  }
+  for (const name of result.otherMods) {
+    if (!/^pak\d+_dir\.vpk$/i.test(name) || (owned && path.join(directory, name) === target)) continue;
+    const fd = fs.openSync(path.join(directory, name), "r");
+    try {
+      const data = Buffer.alloc(262144);
+      const count = fs.readSync(fd, data);
+      const tree = data.subarray(0, count);
+      if (tree.includes("panorama/layout\0") && (tree.includes("hudchat\0") || tree.includes("chat\0"))) issues.push("mod_conflict");
+    } finally { fs.closeSync(fd); }
+  }
+  try {
+    snapshot.giBytes = fs.readFileSync(gi);
+    snapshot.paths = pathRows(snapshot.giBytes);
+    result.searchPaths = snapshot.paths.flags;
+    if (snapshot.paths.added.length) issues.push("config_missing");
+  } catch (error) { issues.push(error.status ? error.code : "gameinfo_unreadable"); }
+  try {
+    const user = sandbox ? sandbox.account : activeAccount();
+    const current = accountFile(info.steamPath, user);
+    const candidate = current || (!user ? accountFile(info.steamPath, null, true) : null);
+    if (current && user && current !== saved.confirmedFile) save(preferences, { ...saved, confirmedFile: current });
+    result.accountConfirmed = Boolean(current || (candidate && candidate === saved.confirmedFile));
+    snapshot.account = candidate;
+    if (candidate) {
+      snapshot.vdf = fs.readFileSync(candidate);
+      snapshot.launch = launchOptions(snapshot.vdf);
+      result.condebug = snapshot.launch.present;
+      result.launchEditable = result.accountConfirmed && state.steam === false;
+      if (!result.condebug) issues.push("condebug_missing");
+    } else issues.push("launch_options_unknown");
+  } catch { issues.push("launch_options_unknown"); }
+  if (result.condebug !== true && !result.accountConfirmed) issues.push("account_unconfirmed");
+  if (result.condebug !== true && state.steam !== false) issues.push("close_steam");
+  if (result.legacy) issues.push("legacy_plugin");
+  if (recognized && !owned) issues.push("takeover_required");
+  result.status = issues.find(code => !["game_running", "last_operation_failed"].includes(code)) || "ready";
+  if (pending) result.status = "interrupted";
+  result.verifiedInGame = false; // 06 confirmation does not cover a changed VPK.
+  return snapshot;
+}
+module.exports = { known, resource, environment, inspect, processes };

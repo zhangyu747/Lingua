@@ -1,0 +1,29 @@
+{
+  "user": {},
+  "learned": {
+    "zh": {
+      "hello can you push mid": "你好，你能推中路吗",
+      "retreat please": "请撤退",
+      "gg wp": "干得好",
+      "hello team": "你好，团队",
+      "push mid please": "请推进中路",
+      "retreat now": "现在撤退",
+      "enemy team push now": "敌方队伍正在推进",
+      "go mid": "去中路",
+      "gg": "游戏结束",
+      "glhf": "祝你好运，玩得开心",
+      "srry": "抱歉",
+      "help": "帮助",
+      "ok": "好的",
+      "bruh": "老兄",
+      "mybad": "我的错",
+      "rift": "裂缝",
+      "fw": "防火墙",
+      "hh": "哈哈",
+      "hello world test": "你好，世界测试",
+      "hello no settimeout test": "你好，没有 settimeout 测试",
+      "retreat please now": "请现在撤退",
+      "text": "文本"
+    }
+  }
+}

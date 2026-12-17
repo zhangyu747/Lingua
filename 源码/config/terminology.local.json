@@ -1,0 +1,8435 @@
+{
+  "schemaVersion": 1,
+  "version": "6909+2026-12-12.1",
+  "gameVersion": "6909",
+  "versionDate": "Dec 10 2026",
+  "source": {
+    "game": "Valve Deadlock local install",
+    "community": {
+      "glossary": "https://deadlock.wiki/Glossary",
+      "midboss": "https://deadlock.wiki/Mid_Boss",
+      "urn": "https://deadlock.wiki/Soul_Urn"
+    },
+    "inputs": {
+      "steam.inf": "176c5d653dc3a0c280670be4f6cc2a64fc5caa1c822dace1d722fc48c9b9fa35",
+      "resource/localization/citadel_gc_hero_names/citadel_gc_hero_names_english.txt": "daa5aa4808bf2ecbc299b4f1e6b459fc6d1ee6d47886bad8054812388f0fcf5c",
+      "resource/localization/citadel_gc_hero_names/citadel_gc_hero_names_schinese.txt": "78499d2617f0fb3b66c859b709acce99816a469364d30dfe45b381546e990b4c",
+      "resource/localization/citadel_gc_mod_names/citadel_gc_mod_names_english.txt": "4c235a5dcc910e05aab2ad8e48dc7ba722825764c7531e93778abb732d9669d3",
+      "resource/localization/citadel_gc_mod_names/citadel_gc_mod_names_schinese.txt": "c971b3786a90159acf54c928390c64cfacbdff5b32aaeaa06006d35a149a7c09",
+      "resource/localization/citadel_heroes/citadel_heroes_english.txt": "bc5cbb0a7f96f7b51f3676e3213dced048aa8185624c0438ffb5277bc998b03c",
+      "resource/localization/citadel_heroes/citadel_heroes_schinese.txt": "1cfc28994015a15ab378baf046ff96824679ed4244b85f5c125bd15f7c2cfe95",
+      "resource/localization/citadel_main/citadel_main_english.txt": "b026d0f8e976faf58284bbeea38275fee1af280fff1c40601b6a19a5a2237637",
+      "resource/localization/citadel_main/citadel_main_schinese.txt": "016d518e87c69f25fbe93cee2eeb0c329177a45b65aedadc6759f214afd7319f",
+      "scripts/heroes.vdata": "f3fb8c6c42bb14555e22f9bf268eb863324e2b825246c4c4213e6abb43865b90",
+      "scripts/abilities.vdata": "db66b1dd5b11b1a008c2123ade1281c5399348081b45595de82f9e86b8a165dd"
+    }
+  },
+  "excluded": {
+    "disabledHeroes": 24,
+    "disabledItems": 72,
+    "duplicates": 2
+  },
+  "entries": [
+    {
+      "id": "Citadel_AttackerClass_CLASS_BOSS_TIER_3_SAPPHIRE",
+      "en": "Archmother",
+      "zh": "源祖",
+      "category": "building",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:Citadel_AttackerClass_CLASS_BOSS_TIER_3_SAPPHIRE"
+      ]
+    },
+    {
+      "id": "boss_barracks_unit",
+      "en": "Base Guardian",
+      "zh": "基地卫士",
+      "category": "building",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:boss_barracks_unit"
+      ]
+    },
+    {
+      "id": "Objective_Enemy_ShieldGenerator",
+      "en": "Enemy Shrine",
+      "zh": "敌方圣坛",
+      "category": "building",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:Objective_Enemy_ShieldGenerator"
+      ]
+    },
+    {
+      "id": "guardian_unit",
+      "en": "Guardian",
+      "zh": "卫士",
+      "category": "building",
+      "aliases": {
+        "en": [
+          "t1 guardian"
+        ],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:guardian_unit"
+      ]
+    },
+    {
+      "id": "Citadel_AttackerClass_CLASS_BOSS_TIER_3_AMBER",
+      "en": "Hidden King",
+      "zh": "隐王",
+      "category": "building",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:Citadel_AttackerClass_CLASS_BOSS_TIER_3_AMBER"
+      ]
+    },
+    {
+      "id": "Citadel_AttackerClass_CLASS_BOSS_TIER_3",
+      "en": "The Patron",
+      "zh": "守护神",
+      "category": "building",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:Citadel_AttackerClass_CLASS_BOSS_TIER_3"
+      ]
+    },
+    {
+      "id": "walker_unit",
+      "en": "Walker",
+      "zh": "机甲",
+      "category": "building",
+      "aliases": {
+        "en": [
+          "t2 walker"
+        ],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:walker_unit"
+      ]
+    },
+    {
+      "id": "hero_atlas:n",
+      "en": "Abrams",
+      "zh": "亚伯兰",
+      "category": "hero",
+      "aliases": {
+        "en": [
+          "abr"
+        ],
+        "zh": [
+          "蓝牛",
+          "警探",
+          "侦探"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_atlas:n"
+      ]
+    },
+    {
+      "id": "hero_fencer:n",
+      "en": "Apollo",
+      "zh": "阿波罗",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "击剑",
+          "剑客",
+          "提夫林"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_fencer:n"
+      ]
+    },
+    {
+      "id": "hero_bebop:n",
+      "en": "Bebop",
+      "zh": "比波普",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "机器人",
+          "屠夫",
+          "帕吉",
+          "钩子"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_bebop:n"
+      ]
+    },
+    {
+      "id": "hero_punkgoat:n",
+      "en": "Billy",
+      "zh": "比利",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "山羊",
+          "朋克"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_punkgoat:n"
+      ]
+    },
+    {
+      "id": "hero_nano:n",
+      "en": "Calico",
+      "zh": "卡厉可",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "猫女",
+          "艾娃"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_nano:n"
+      ]
+    },
+    {
+      "id": "hero_unicorn:n",
+      "en": "Celeste",
+      "zh": "赛凌",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "独角兽",
+          "独角妹"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_unicorn:n"
+      ]
+    },
+    {
+      "id": "hero_deadpack:n",
+      "en": "Deadman Danny",
+      "zh": "空骨丹尼",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "飞行员"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_deadpack:n"
+      ]
+    },
+    {
+      "id": "hero_drifter:n",
+      "en": "Drifter",
+      "zh": "孤猎",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "血魔",
+          "狼人"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_drifter:n"
+      ]
+    },
+    {
+      "id": "hero_dynamo:n",
+      "en": "Dynamo",
+      "zh": "奇能",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "教授",
+          "谜团",
+          "黑洞"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_dynamo:n"
+      ]
+    },
+    {
+      "id": "hero_necro:n",
+      "en": "Graves",
+      "zh": "格瑞墓",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "亡灵",
+          "白毛",
+          "鬼女",
+          "哥特女",
+          "地雷妹"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_necro:n"
+      ]
+    },
+    {
+      "id": "hero_orion:n",
+      "en": "Grey Talon",
+      "zh": "灰爪",
+      "category": "hero",
+      "aliases": {
+        "en": [
+          "gray talon"
+        ],
+        "zh": [
+          "老头",
+          "老登",
+          "奶奶"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_orion:n"
+      ]
+    },
+    {
+      "id": "hero_haze:n",
+      "en": "Haze",
+      "zh": "岚梦",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "暗影",
+          "黑脸"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_haze:n"
+      ]
+    },
+    {
+      "id": "hero_astro:n",
+      "en": "Holliday",
+      "zh": "哈雷黛",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "警长",
+          "牛仔"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_astro:n"
+      ]
+    },
+    {
+      "id": "hero_inferno:n",
+      "en": "Infernus",
+      "zh": "炽焱",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "火男"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_inferno:n"
+      ]
+    },
+    {
+      "id": "hero_tengu:n",
+      "en": "Ivy",
+      "zh": "青藤",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "石像鬼",
+          "蝙蝠"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_tengu:n"
+      ]
+    },
+    {
+      "id": "hero_kelvin:n",
+      "en": "Kelvin",
+      "zh": "开尔文",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "冰男",
+          "冰龙"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_kelvin:n"
+      ]
+    },
+    {
+      "id": "hero_ghost:n",
+      "en": "Lady Geist",
+      "zh": "盖斯特夫人",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "盖斯特",
+          "夫人",
+          "老太",
+          "血妈"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_ghost:n"
+      ]
+    },
+    {
+      "id": "hero_lash:n",
+      "en": "Lash",
+      "zh": "劳什",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "神鞭",
+          "拉稀"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_lash:n"
+      ]
+    },
+    {
+      "id": "hero_forge:n",
+      "en": "McGinnis",
+      "zh": "麦金妮",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "炮台",
+          "毛妹"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_forge:n"
+      ]
+    },
+    {
+      "id": "hero_vampirebat:n",
+      "en": "Mina",
+      "zh": "米娜",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "哈基米",
+          "高分",
+          "吸血鬼"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_vampirebat:n"
+      ]
+    },
+    {
+      "id": "hero_mirage:n",
+      "en": "Mirage",
+      "zh": "蜃景",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "灯神",
+          "镇尼",
+          "米垃圾"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_mirage:n"
+      ]
+    },
+    {
+      "id": "hero_krill:n",
+      "en": "Mo & Krill",
+      "zh": "莫克双雄",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "鼹鼠",
+          "地鼠",
+          "沙王"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_krill:n"
+      ]
+    },
+    {
+      "id": "hero_nurse:n",
+      "en": "Nurse Harrow",
+      "zh": "亥芮护士",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "护士",
+          "昆卡"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_nurse:n"
+      ]
+    },
+    {
+      "id": "hero_bookworm:n",
+      "en": "Paige",
+      "zh": "佩吉",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "书虫",
+          "奶妈"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_bookworm:n"
+      ]
+    },
+    {
+      "id": "hero_chrono:n",
+      "en": "Paradox",
+      "zh": "悖论",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "一枪超人",
+          "灯泡女"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_chrono:n"
+      ]
+    },
+    {
+      "id": "hero_synth:n",
+      "en": "Pocket",
+      "zh": "口袋",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "提箱客",
+          "帕克",
+          "米娜"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_synth:n"
+      ]
+    },
+    {
+      "id": "hero_ratking:n",
+      "en": "Rat King",
+      "zh": "鼠王",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "老鼠",
+          "鼠鼠"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_ratking:n"
+      ]
+    },
+    {
+      "id": "hero_familiar:n",
+      "en": "Rem",
+      "zh": "雷姆",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "悠米"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_familiar:n"
+      ]
+    },
+    {
+      "id": "hero_gigawatt:n",
+      "en": "Seven",
+      "zh": "柒",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "老七",
+          "电男"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_gigawatt:n"
+      ]
+    },
+    {
+      "id": "hero_shiv:n",
+      "en": "Shiv",
+      "zh": "希弗",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "斧王"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_shiv:n"
+      ]
+    },
+    {
+      "id": "hero_werewolf:n",
+      "en": "Silver",
+      "zh": "西尔芙",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "狼人",
+          "狼妹",
+          "福瑞"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_werewolf:n"
+      ]
+    },
+    {
+      "id": "hero_magician:n",
+      "en": "Sinclair",
+      "zh": "无双魔术师",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "魔术师",
+          "辛克莱",
+          "拉比克",
+          "腾讯"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_magician:n"
+      ]
+    },
+    {
+      "id": "hero_chessmaster:n",
+      "en": "Solomon",
+      "zh": "所罗门",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "象棋",
+          "公园大爷",
+          "国际象棋"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_chessmaster:n"
+      ]
+    },
+    {
+      "id": "hero_doorman:n",
+      "en": "The Doorman",
+      "zh": "门侍",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "门童",
+          "酒店",
+          "巴隆妮斯"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_doorman:n"
+      ]
+    },
+    {
+      "id": "hero_priest:n",
+      "en": "Venator",
+      "zh": "诛邪者",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "神父",
+          "牧师"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_priest:n"
+      ]
+    },
+    {
+      "id": "hero_frank:n",
+      "en": "Victor",
+      "zh": "维克多",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "骷髅王",
+          "弗兰克",
+          "塞拉斯"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_frank:n"
+      ]
+    },
+    {
+      "id": "hero_hornet:n",
+      "en": "Vindicta",
+      "zh": "薇妲",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "复仇",
+          "女巫",
+          "女鬼"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_hornet:n"
+      ]
+    },
+    {
+      "id": "hero_viscous:n",
+      "en": "Viscous",
+      "zh": "魔液",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "史莱姆",
+          "绿泡泡",
+          "滚滚"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_viscous:n"
+      ]
+    },
+    {
+      "id": "hero_viper:n",
+      "en": "Vyper",
+      "zh": "蝰邪",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "蜥蜴",
+          "蛇女"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_viper:n"
+      ]
+    },
+    {
+      "id": "hero_warden:n",
+      "en": "Warden",
+      "zh": "沃督",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "保安",
+          "警长",
+          "守望者"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_warden:n"
+      ]
+    },
+    {
+      "id": "hero_wraith:n",
+      "en": "Wraith",
+      "zh": "灵魅",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "牌女",
+          "卡牌"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_wraith:n"
+      ]
+    },
+    {
+      "id": "hero_yamato:n",
+      "en": "Yamato",
+      "zh": "大和",
+      "category": "hero",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "刀姐"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_hero_names:hero_yamato:n"
+      ]
+    },
+    {
+      "id": "upgrade_active_reload",
+      "en": "Active Reload",
+      "zh": "高速装填",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_active_reload"
+      ]
+    },
+    {
+      "id": "upgrade_thermal_detonator",
+      "en": "Alchemical Fire",
+      "zh": "炼金之火",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_thermal_detonator"
+      ]
+    },
+    {
+      "id": "upgrade_arcane_surge",
+      "en": "Arcane Surge",
+      "zh": "秘法涌动",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_arcane_surge"
+      ]
+    },
+    {
+      "id": "upgrade_arctic_blast",
+      "en": "Arctic Blast",
+      "zh": "极地冰暴",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_arctic_blast"
+      ]
+    },
+    {
+      "id": "upgrade_aprounds",
+      "en": "Armor Piercer",
+      "zh": "穿甲弹",
+      "category": "item",
+      "aliases": {
+        "en": [
+          "APR"
+        ],
+        "zh": [
+          "金箍棒",
+          "子弹"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_aprounds"
+      ]
+    },
+    {
+      "id": "upgrade_bulletshredimbue",
+      "en": "Ballistic Enchantment",
+      "zh": "弹道附魔",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_bulletshredimbue"
+      ]
+    },
+    {
+      "id": "upgrade_regenerating_bullet_shield",
+      "en": "Battle Vest",
+      "zh": "战斗背心",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_regenerating_bullet_shield"
+      ]
+    },
+    {
+      "id": "upgrade_berserker",
+      "en": "Berserker",
+      "zh": "狂战士",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_berserker"
+      ]
+    },
+    {
+      "id": "upgrade_blood_tribute",
+      "en": "Blood Tribute",
+      "zh": "殷红贡礼",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "臂章"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_blood_tribute"
+      ]
+    },
+    {
+      "id": "upgrade_boundless_spirit",
+      "en": "Boundless Spirit",
+      "zh": "灵力无边",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_boundless_spirit"
+      ]
+    },
+    {
+      "id": "upgrade_vampire",
+      "en": "Bullet Lifesteal",
+      "zh": "子弹回复",
+      "category": "item",
+      "aliases": {
+        "en": [
+          "BLS"
+        ],
+        "zh": [
+          "子弹吸取生命",
+          "吸血"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_vampire"
+      ]
+    },
+    {
+      "id": "upgrade_improved_bullet_armor",
+      "en": "Bullet Resilience",
+      "zh": "子弹坚甲",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_improved_bullet_armor"
+      ]
+    },
+    {
+      "id": "upgrade_bullet_resist_shredder",
+      "en": "Bullet Resist Shredder",
+      "zh": "粉碎护甲",
+      "category": "item",
+      "aliases": {
+        "en": [
+          "BRS"
+        ],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_bullet_resist_shredder"
+      ]
+    },
+    {
+      "id": "upgrade_burst_fire",
+      "en": "Burst Fire",
+      "zh": "健步疾射",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_burst_fire"
+      ]
+    },
+    {
+      "id": "upgrade_capacitor",
+      "en": "Capacitor",
+      "zh": "积雷电容",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "大电锤",
+          "雷神之锤"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_capacitor"
+      ]
+    },
+    {
+      "id": "upgrade_celestial_guidance",
+      "en": "Celestial Blessing",
+      "zh": "上界福佑",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_celestial_guidance"
+      ]
+    },
+    {
+      "id": "upgrade_cheat_death",
+      "en": "Cheat Death",
+      "zh": "幸免于难",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "不朽尸王"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_cheat_death"
+      ]
+    },
+    {
+      "id": "upgrade_cloak_of_opportunity",
+      "en": "Cloak of Opportunity",
+      "zh": "机遇斗篷",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_cloak_of_opportunity"
+      ]
+    },
+    {
+      "id": "upgrade_close_range",
+      "en": "Close Quarters",
+      "zh": "近身决斗",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_close_range"
+      ]
+    },
+    {
+      "id": "upgrade_cold_front",
+      "en": "Cold Front",
+      "zh": "冰天雪地",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "冰甲",
+          "希瓦"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_cold_front"
+      ]
+    },
+    {
+      "id": "upgrade_colossus",
+      "en": "Colossus",
+      "zh": "巨人",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_colossus"
+      ]
+    },
+    {
+      "id": "upgrade_magic_tempo",
+      "en": "Compress Cooldown",
+      "zh": "冷却压缩",
+      "category": "item",
+      "aliases": {
+        "en": [
+          "CCD"
+        ],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_magic_tempo"
+      ]
+    },
+    {
+      "id": "upgrade_counterspell",
+      "en": "Counterspell",
+      "zh": "法术反制",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "法反"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_counterspell"
+      ]
+    },
+    {
+      "id": "upgrade_banshee_slugs",
+      "en": "Crippling Headshot",
+      "zh": "头弹破防",
+      "category": "item",
+      "aliases": {
+        "en": [
+          "CHS"
+        ],
+        "zh": [
+          "爆头"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_banshee_slugs"
+      ]
+    },
+    {
+      "id": "upgrade_crushing_fists",
+      "en": "Crushing Fists",
+      "zh": "粉碎重拳",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_crushing_fists"
+      ]
+    },
+    {
+      "id": "upgrade_non_player_bonus_sacrifice",
+      "en": "Cultist Sacrifice",
+      "zh": "特异供奉",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "点金手",
+          "打野刀"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_non_player_bonus_sacrifice"
+      ]
+    },
+    {
+      "id": "upgrade_glitch",
+      "en": "Cursed Relic",
+      "zh": "天谴圣物",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "羊刀",
+          "扰动",
+          "干扰"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_glitch"
+      ]
+    },
+    {
+      "id": "upgrade_debuff_reducer",
+      "en": "Debuff Reducer",
+      "zh": "减益缩短",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_debuff_reducer"
+      ]
+    },
+    {
+      "id": "upgrade_rupture",
+      "en": "Decay",
+      "zh": "衰变",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_rupture"
+      ]
+    },
+    {
+      "id": "upgrade_greater_withering_whip",
+      "en": "Disarming Hex",
+      "zh": "缴械魔咒",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "天堂之戟",
+          "天堂"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_greater_withering_whip"
+      ]
+    },
+    {
+      "id": "upgrade_reduce_debuff_duration",
+      "en": "Dispel Magic",
+      "zh": "驱散魔法",
+      "category": "item",
+      "aliases": {
+        "en": [
+          "debuff",
+          "remover"
+        ],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_reduce_debuff_duration"
+      ]
+    },
+    {
+      "id": "upgrade_divine_barrier",
+      "en": "Divine Barrier",
+      "zh": "神圣屏障",
+      "category": "item",
+      "aliases": {
+        "en": [
+          "DVB"
+        ],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_divine_barrier"
+      ]
+    },
+    {
+      "id": "upgrade_diviners_kevlar",
+      "en": "Diviner's Kevlar",
+      "zh": "金刚宝衫",
+      "category": "item",
+      "aliases": {
+        "en": [
+          "DVK"
+        ],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_diviners_kevlar"
+      ]
+    },
+    {
+      "id": "upgrade_arcane_extension",
+      "en": "Duration Extender",
+      "zh": "余威回荡",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_arcane_extension"
+      ]
+    },
+    {
+      "id": "upgrade_ability_power_shard",
+      "en": "Echo Shard",
+      "zh": "回音碎片",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_ability_power_shard"
+      ]
+    },
+    {
+      "id": "upgrade_electric_slippers",
+      "en": "Electric Slippers",
+      "zh": "霹雳便鞋",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_electric_slippers"
+      ]
+    },
+    {
+      "id": "upgrade_magic_shield",
+      "en": "Enchanter's Emblem",
+      "zh": "附魔师纹章",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_magic_shield"
+      ]
+    },
+    {
+      "id": "upgrade_cardio_calibrator",
+      "en": "Enduring Speed",
+      "zh": "疾速不怠",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_cardio_calibrator"
+      ]
+    },
+    {
+      "id": "upgrade_escalating_exposure",
+      "en": "Escalating Exposure",
+      "zh": "伤上加伤",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_escalating_exposure"
+      ]
+    },
+    {
+      "id": "upgrade_reinforcing_casings",
+      "en": "Escalating Resilience",
+      "zh": "层层防御",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_reinforcing_casings"
+      ]
+    },
+    {
+      "id": "upgrade_eternal_gift",
+      "en": "Eternal Gift",
+      "zh": "天赐之礼",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_eternal_gift"
+      ]
+    },
+    {
+      "id": "upgrade_self_bubble",
+      "en": "Ethereal Shift",
+      "zh": "身躯虚化",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "金身",
+          "暗影邪典"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_self_bubble"
+      ]
+    },
+    {
+      "id": "upgrade_express_shot",
+      "en": "Express Shot",
+      "zh": "疾速射击",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "连击刀",
+          "回音战刃",
+          "射击"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_express_shot"
+      ]
+    },
+    {
+      "id": "upgrade_clip_size",
+      "en": "Extended Magazine",
+      "zh": "扩容弹匣",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "扩容"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_clip_size"
+      ]
+    },
+    {
+      "id": "upgrade_extra_charge",
+      "en": "Extra Charge",
+      "zh": "额外充能",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_extra_charge"
+      ]
+    },
+    {
+      "id": "upgrade_health",
+      "en": "Extra Health",
+      "zh": "额外生命",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_health"
+      ]
+    },
+    {
+      "id": "upgrade_endurance",
+      "en": "Extra Regen",
+      "zh": "加速回复",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_endurance"
+      ]
+    },
+    {
+      "id": "upgrade_improved_spirit",
+      "en": "Extra Spirit",
+      "zh": "灵力扩增",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_improved_spirit"
+      ]
+    },
+    {
+      "id": "upgrade_improved_stamina",
+      "en": "Extra Stamina",
+      "zh": "耐力补给",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_improved_stamina"
+      ]
+    },
+    {
+      "id": "upgrade_fleetfoot_boots",
+      "en": "Fleetfoot",
+      "zh": "轻盈飞步",
+      "category": "item",
+      "aliases": {
+        "en": [
+          "Active",
+          "AFF"
+        ],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_fleetfoot_boots"
+      ]
+    },
+    {
+      "id": "upgrade_focus_lens",
+      "en": "Focus Lens",
+      "zh": "聚焦透镜",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "紫怨"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_focus_lens"
+      ]
+    },
+    {
+      "id": "upgrade_chonky",
+      "en": "Fortitude",
+      "zh": "坚毅之心",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_chonky"
+      ]
+    },
+    {
+      "id": "upgrade_fervor",
+      "en": "Frenzy",
+      "zh": "狂乱",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_fervor"
+      ]
+    },
+    {
+      "id": "upgrade_shivas_bracelet",
+      "en": "Frostbite Charm",
+      "zh": "寒霜护符",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_shivas_bracelet"
+      ]
+    },
+    {
+      "id": "upgrade_fury_trance",
+      "en": "Fury Trance",
+      "zh": "怒意之潮",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "疯脸"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_fury_trance"
+      ]
+    },
+    {
+      "id": "upgrade_glass_cannon",
+      "en": "Glass Cannon",
+      "zh": "玻璃大炮",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_glass_cannon"
+      ]
+    },
+    {
+      "id": "upgrade_goose_egg",
+      "en": "Golden Goose Egg",
+      "zh": "金鹅蛋",
+      "category": "item",
+      "aliases": {
+        "en": [
+          "GGE"
+        ],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_goose_egg"
+      ]
+    },
+    {
+      "id": "upgrade_tech_range",
+      "en": "Greater Expansion",
+      "zh": "强效扩张",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_tech_range"
+      ]
+    },
+    {
+      "id": "upgrade_grit",
+      "en": "Grit",
+      "zh": "刚毅",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_grit"
+      ]
+    },
+    {
+      "id": "upgrade_guardian_ward",
+      "en": "Guardian Ward",
+      "zh": "护卫结界",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_guardian_ward"
+      ]
+    },
+    {
+      "id": "upgrade_eldritch_shot",
+      "en": "Haunting Shot",
+      "zh": "灵异子弹",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_eldritch_shot"
+      ]
+    },
+    {
+      "id": "upgrade_headhunter",
+      "en": "Headhunter",
+      "zh": "猎头",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_headhunter"
+      ]
+    },
+    {
+      "id": "upgrade_headshot_booster",
+      "en": "Headshot Booster",
+      "zh": "头弹奖励",
+      "category": "item",
+      "aliases": {
+        "en": [
+          "HSB",
+          "Booster"
+        ],
+        "zh": [
+          "爆头"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_headshot_booster"
+      ]
+    },
+    {
+      "id": "upgrade_healbane",
+      "en": "Healbane",
+      "zh": "不治魔咒",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_healbane"
+      ]
+    },
+    {
+      "id": "upgrade_healing_booster",
+      "en": "Healing Booster",
+      "zh": "治疗强化",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_healing_booster"
+      ]
+    },
+    {
+      "id": "upgrade_health_nova",
+      "en": "Healing Nova",
+      "zh": "治疗之环",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "梅肯斯姆"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_health_nova"
+      ]
+    },
+    {
+      "id": "upgrade_health_stimpak",
+      "en": "Healing Rite",
+      "zh": "治疗仪式",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_health_stimpak"
+      ]
+    },
+    {
+      "id": "upgrade_healbuff",
+      "en": "Healing Tempo",
+      "zh": "治疗律动",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_healbuff"
+      ]
+    },
+    {
+      "id": "upgrade_dps_aura",
+      "en": "Heroic Aura",
+      "zh": "英雄光环",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "战鼓",
+          "光环"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_dps_aura"
+      ]
+    },
+    {
+      "id": "upgrade_high_velocity_mag",
+      "en": "High-Velocity Rounds",
+      "zh": "高速弹",
+      "category": "item",
+      "aliases": {
+        "en": [
+          "HVR",
+          "Rounds"
+        ],
+        "zh": [
+          "高速"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_high_velocity_mag"
+      ]
+    },
+    {
+      "id": "upgrade_hollow_point_rounds",
+      "en": "Hollow Point",
+      "zh": "空尖弹",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "子弹"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_hollow_point_rounds"
+      ]
+    },
+    {
+      "id": "upgrade_bullet_armor_reduction_aura",
+      "en": "Hunter's Aura",
+      "zh": "猎人光环",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "光环"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_bullet_armor_reduction_aura"
+      ]
+    },
+    {
+      "id": "upgrade_soaring_spirit",
+      "en": "Improved Spirit",
+      "zh": "灵力高涨",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_soaring_spirit"
+      ]
+    },
+    {
+      "id": "upgrade_auto_cleanse",
+      "en": "Indomitable",
+      "zh": "不屈之志",
+      "category": "item",
+      "aliases": {
+        "en": [
+          "Cleanse"
+        ],
+        "zh": [
+          "净化"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_auto_cleanse"
+      ]
+    },
+    {
+      "id": "upgrade_infinite_rounds",
+      "en": "Infinite Rounds",
+      "zh": "无限弹匣",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_infinite_rounds"
+      ]
+    },
+    {
+      "id": "upgrade_infuser",
+      "en": "Infuser",
+      "zh": "灵力灌注",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "血精石"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_infuser"
+      ]
+    },
+    {
+      "id": "upgrade_inhibitor",
+      "en": "Inhibitor",
+      "zh": "抑制术",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_inhibitor"
+      ]
+    },
+    {
+      "id": "upgrade_intensifying_clip",
+      "en": "Intensifying Magazine",
+      "zh": "火力渐升",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_intensifying_clip"
+      ]
+    },
+    {
+      "id": "upgrade_juggernaut",
+      "en": "Juggernaut",
+      "zh": "破阵之势",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_juggernaut"
+      ]
+    },
+    {
+      "id": "upgrade_kinetic_sash",
+      "en": "Kinetic Dash",
+      "zh": "动能冲刺",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_kinetic_sash"
+      ]
+    },
+    {
+      "id": "upgrade_target_stun",
+      "en": "Knockdown",
+      "zh": "天锤压顶",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_target_stun"
+      ]
+    },
+    {
+      "id": "upgrade_damage_recycler",
+      "en": "Leech",
+      "zh": "赤蟥",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_damage_recycler"
+      ]
+    },
+    {
+      "id": "upgrade_boxing_glove",
+      "en": "Lifestrike",
+      "zh": "生命打击",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_boxing_glove"
+      ]
+    },
+    {
+      "id": "upgrade_ultimate_burst",
+      "en": "Lightning Scroll",
+      "zh": "雷鸣卷轴",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_ultimate_burst"
+      ]
+    },
+    {
+      "id": "upgrade_long_range",
+      "en": "Long Range",
+      "zh": "远击威力",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_long_range"
+      ]
+    },
+    {
+      "id": "upgrade_critshot",
+      "en": "Lucky Shot",
+      "zh": "幸运一击",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_critshot"
+      ]
+    },
+    {
+      "id": "upgrade_magic_carpet",
+      "en": "Magic Carpet",
+      "zh": "魔毯",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_magic_carpet"
+      ]
+    },
+    {
+      "id": "upgrade_rocket_booster",
+      "en": "Majestic Leap",
+      "zh": "升空飞跃",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_rocket_booster"
+      ]
+    },
+    {
+      "id": "upgrade_melee_charge",
+      "en": "Melee Charge",
+      "zh": "近战蓄力",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_melee_charge"
+      ]
+    },
+    {
+      "id": "upgrade_lifestrike_gauntlets",
+      "en": "Melee Lifesteal",
+      "zh": "近战疗法",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "近战",
+          "吸血"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_lifestrike_gauntlets"
+      ]
+    },
+    {
+      "id": "upgrade_ethereal_bullets",
+      "en": "Mercurial Magnum",
+      "zh": "水银重弹",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_ethereal_bullets"
+      ]
+    },
+    {
+      "id": "upgrade_metal_skin",
+      "en": "Metal Skin",
+      "zh": "铜皮铁骨",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_metal_skin"
+      ]
+    },
+    {
+      "id": "upgrade_non_player_bonus",
+      "en": "Monster Rounds",
+      "zh": "猎怪弹",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "打野刀"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_non_player_bonus"
+      ]
+    },
+    {
+      "id": "upgrade_magic_burst",
+      "en": "Mystic Burst",
+      "zh": "秘术爆发",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_magic_burst"
+      ]
+    },
+    {
+      "id": "upgrade_patrons_blessing",
+      "en": "Mystic Conduit",
+      "zh": "秘术管道",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_patrons_blessing"
+      ]
+    },
+    {
+      "id": "upgrade_magic_reach",
+      "en": "Mystic Expansion",
+      "zh": "秘术扩张",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_magic_reach"
+      ]
+    },
+    {
+      "id": "upgrade_mystic_regeneration",
+      "en": "Mystic Regeneration",
+      "zh": "秘术愈疗",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_mystic_regeneration"
+      ]
+    },
+    {
+      "id": "upgrade_mystic_reverb",
+      "en": "Mystic Reverb",
+      "zh": "秘术余波",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_mystic_reverb"
+      ]
+    },
+    {
+      "id": "upgrade_crackshot",
+      "en": "Mystic Shot",
+      "zh": "秘术射击",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "射击"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_crackshot"
+      ]
+    },
+    {
+      "id": "upgrade_magic_slow",
+      "en": "Mystic Slow",
+      "zh": "秘术缓速",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_magic_slow"
+      ]
+    },
+    {
+      "id": "upgrade_magic_vulnerability",
+      "en": "Mystic Vulnerability",
+      "zh": "秘术脆弱",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_magic_vulnerability"
+      ]
+    },
+    {
+      "id": "upgrade_mystical_piano",
+      "en": "Mystical Piano",
+      "zh": "神秘钢琴",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_mystical_piano"
+      ]
+    },
+    {
+      "id": "upgrade_nullification_aura",
+      "en": "Nullification Burst",
+      "zh": "否决爆发",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_nullification_aura"
+      ]
+    },
+    {
+      "id": "upgrade_omnicharge_pendant",
+      "en": "Omnicharge Signet",
+      "zh": "跃升之印",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_omnicharge_pendant"
+      ]
+    },
+    {
+      "id": "upgrade_pristine_emblem",
+      "en": "Opening Rounds",
+      "zh": "先发强袭",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_pristine_emblem"
+      ]
+    },
+    {
+      "id": "upgrade_phantom_strike",
+      "en": "Phantom Strike",
+      "zh": "幻影突袭",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_phantom_strike"
+      ]
+    },
+    {
+      "id": "upgrade_deflecting_armor",
+      "en": "Plated Armor",
+      "zh": "铁板重甲",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_deflecting_armor"
+      ]
+    },
+    {
+      "id": "upgrade_close_quarter_combat",
+      "en": "Point Blank",
+      "zh": "近身猛击",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_close_quarter_combat"
+      ]
+    },
+    {
+      "id": "upgrade_prism_blast",
+      "en": "Prism Blast",
+      "zh": "棱镜冲击",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_prism_blast"
+      ]
+    },
+    {
+      "id": "upgrade_quick_silver",
+      "en": "Quicksilver Reload",
+      "zh": "魔力装填",
+      "category": "item",
+      "aliases": {
+        "en": [
+          "QSR"
+        ],
+        "zh": [
+          "魔力"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_quick_silver"
+      ]
+    },
+    {
+      "id": "upgrade_resonant_healing",
+      "en": "Radiant Regeneration",
+      "zh": "容光焕发",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_resonant_healing"
+      ]
+    },
+    {
+      "id": "upgrade_rapid_recharge",
+      "en": "Rapid Recharge",
+      "zh": "火速充能",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_rapid_recharge"
+      ]
+    },
+    {
+      "id": "upgrade_rapid_rounds",
+      "en": "Rapid Rounds",
+      "zh": "快手连发",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "快手"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_rapid_rounds"
+      ]
+    },
+    {
+      "id": "upgrade_vex_barrier",
+      "en": "Reactive Barrier",
+      "zh": "应急屏障",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_vex_barrier"
+      ]
+    },
+    {
+      "id": "upgrade_melee_rebuttal",
+      "en": "Rebuttal",
+      "zh": "对等还击",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_melee_rebuttal"
+      ]
+    },
+    {
+      "id": "upgrade_rechargingbullets",
+      "en": "Recharging Rush",
+      "zh": "能量迸发",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_rechargingbullets"
+      ]
+    },
+    {
+      "id": "upgrade_ability_refresher",
+      "en": "Refresher",
+      "zh": "刷新环",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "刷新球"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_ability_refresher"
+      ]
+    },
+    {
+      "id": "upgrade_rescue_beam",
+      "en": "Rescue Beam",
+      "zh": "营救光束",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_rescue_beam"
+      ]
+    },
+    {
+      "id": "upgrade_restorative_locket",
+      "en": "Restorative Locket",
+      "zh": "疗愈护符",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "魔棒"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_restorative_locket"
+      ]
+    },
+    {
+      "id": "upgrade_medic_bullets",
+      "en": "Restorative Shot",
+      "zh": "疗愈子弹",
+      "category": "item",
+      "aliases": {
+        "en": [
+          "Resto"
+        ],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_medic_bullets"
+      ]
+    },
+    {
+      "id": "upgrade_return_fire",
+      "en": "Return Fire",
+      "zh": "回应射击",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_return_fire"
+      ]
+    },
+    {
+      "id": "upgrade_ricochet",
+      "en": "Ricochet",
+      "zh": "跳弹射击",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "射击"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_ricochet"
+      ]
+    },
+    {
+      "id": "upgrade_runed_gauntlets",
+      "en": "Runed Gauntlets",
+      "zh": "符文手套",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_runed_gauntlets"
+      ]
+    },
+    {
+      "id": "upgrade_withering_whip",
+      "en": "Rusted Barrel",
+      "zh": "锈蚀枪管",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_withering_whip"
+      ]
+    },
+    {
+      "id": "upgrade_discord",
+      "en": "Scourge",
+      "zh": "敌之灾患",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_discord"
+      ]
+    },
+    {
+      "id": "upgrade_icarus_wings",
+      "en": "Seraphim Wings",
+      "zh": "炽天使之翼",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_icarus_wings"
+      ]
+    },
+    {
+      "id": "upgrade_shadow_strike",
+      "en": "Shadow Strike",
+      "zh": "暗影突袭",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_shadow_strike"
+      ]
+    },
+    {
+      "id": "upgrade_cloaking_device_active",
+      "en": "Shadow Weave",
+      "zh": "来去无踪",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "隐刀"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_cloaking_device_active"
+      ]
+    },
+    {
+      "id": "upgrade_sharpshooter",
+      "en": "Sharpshooter",
+      "zh": "弹无虚发",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_sharpshooter"
+      ]
+    },
+    {
+      "id": "upgrade_shrink_ray",
+      "en": "Shrink Ray",
+      "zh": "缩小射线",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_shrink_ray"
+      ]
+    },
+    {
+      "id": "upgrade_targeted_silence",
+      "en": "Silence Wave",
+      "zh": "沉默之潮",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_targeted_silence"
+      ]
+    },
+    {
+      "id": "upgrade_proc_silence",
+      "en": "Silencer",
+      "zh": "沉默子弹",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_proc_silence"
+      ]
+    },
+    {
+      "id": "upgrade_siphon_bullets",
+      "en": "Siphon Bullets",
+      "zh": "虹吸弹",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "子弹"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_siphon_bullets"
+      ]
+    },
+    {
+      "id": "upgrade_slowing_bullets",
+      "en": "Slowing Bullets",
+      "zh": "减速弹",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_slowing_bullets"
+      ]
+    },
+    {
+      "id": "upgrade_containment",
+      "en": "Slowing Hex",
+      "zh": "减速魔咒",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_containment"
+      ]
+    },
+    {
+      "id": "upgrade_spellbreaker",
+      "en": "Spellbreaker",
+      "zh": "破咒护符",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_spellbreaker"
+      ]
+    },
+    {
+      "id": "upgrade_enchanted_holsters",
+      "en": "Spellslinger",
+      "zh": "施术之手",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_enchanted_holsters"
+      ]
+    },
+    {
+      "id": "upgrade_spirit_burn",
+      "en": "Spirit Burn",
+      "zh": "元灵燃烧",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_spirit_burn"
+      ]
+    },
+    {
+      "id": "upgrade_health_stealing_magic",
+      "en": "Spirit Lifesteal",
+      "zh": "元灵吸收",
+      "category": "item",
+      "aliases": {
+        "en": [
+          "SLS"
+        ],
+        "zh": [
+          "元灵吸取生命",
+          "吸血"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_health_stealing_magic"
+      ]
+    },
+    {
+      "id": "upgrade_spellslinger_headshots",
+      "en": "Spirit Rend",
+      "zh": "元灵撕裂",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_spellslinger_headshots"
+      ]
+    },
+    {
+      "id": "upgrade_tech_purge",
+      "en": "Spirit Resilience",
+      "zh": "元灵护体",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_tech_purge"
+      ]
+    },
+    {
+      "id": "upgrade_spirit_sap",
+      "en": "Spirit Sap",
+      "zh": "元灵衰竭",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_spirit_sap"
+      ]
+    },
+    {
+      "id": "upgrade_spirit_bubble",
+      "en": "Spirit Shielding",
+      "zh": "元灵防护",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_spirit_bubble"
+      ]
+    },
+    {
+      "id": "upgrade_tech_defense_shredders",
+      "en": "Spirit Shredder",
+      "zh": "碎灵子弹",
+      "category": "item",
+      "aliases": {
+        "en": [
+          "SSB"
+        ],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_tech_defense_shredders"
+      ]
+    },
+    {
+      "id": "upgrade_spirit_snatch",
+      "en": "Spirit Snatch",
+      "zh": "元灵收割",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_spirit_snatch"
+      ]
+    },
+    {
+      "id": "upgrade_acolytes_glove",
+      "en": "Spirit Strike",
+      "zh": "大伤元气",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_acolytes_glove"
+      ]
+    },
+    {
+      "id": "upgrade_tech_overflow",
+      "en": "Spiritual Overflow",
+      "zh": "元灵漫溢",
+      "category": "item",
+      "aliases": {
+        "en": [
+          "SOF"
+        ],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_tech_overflow"
+      ]
+    },
+    {
+      "id": "upgrade_split_shot",
+      "en": "Split Shot",
+      "zh": "裂光射击",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "射击"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_split_shot"
+      ]
+    },
+    {
+      "id": "upgrade_sprint_booster",
+      "en": "Sprint Boots",
+      "zh": "疾跑靴",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_sprint_booster"
+      ]
+    },
+    {
+      "id": "upgrade_weapon_backstabber",
+      "en": "Stalker",
+      "zh": "追猎",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "暗袭背刺"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_weapon_backstabber"
+      ]
+    },
+    {
+      "id": "upgrade_superior_stamina",
+      "en": "Stamina Mastery",
+      "zh": "跑酷大师",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_superior_stamina"
+      ]
+    },
+    {
+      "id": "upgrade_cooldown_reduction",
+      "en": "Superior Cooldown",
+      "zh": "超速冷却",
+      "category": "item",
+      "aliases": {
+        "en": [
+          "SCD"
+        ],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_cooldown_reduction"
+      ]
+    },
+    {
+      "id": "upgrade_imbued_duration_extender",
+      "en": "Superior Duration",
+      "zh": "余威久久",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_imbued_duration_extender"
+      ]
+    },
+    {
+      "id": "upgrade_suppressor",
+      "en": "Suppressor",
+      "zh": "元灵压制",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_suppressor"
+      ]
+    },
+    {
+      "id": "upgrade_magic_storm",
+      "en": "Surge of Power",
+      "zh": "灵能涌动",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_magic_storm"
+      ]
+    },
+    {
+      "id": "upgrade_blitz_bullets",
+      "en": "Swift Striker",
+      "zh": "迅捷突击",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "突击"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_blitz_bullets"
+      ]
+    },
+    {
+      "id": "upgrade_magic_shock",
+      "en": "Tankbuster",
+      "zh": "重装克星",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_magic_shock"
+      ]
+    },
+    {
+      "id": "upgrade_chain_lightning",
+      "en": "Tesla Bullets",
+      "zh": "特斯拉弹",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "特斯拉",
+          "漩涡",
+          "电锤"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_chain_lightning"
+      ]
+    },
+    {
+      "id": "upgrade_titan_round",
+      "en": "Titanic Magazine",
+      "zh": "巨型弹匣",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "弹匣"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_titan_round"
+      ]
+    },
+    {
+      "id": "upgrade_tech_damage_pulse",
+      "en": "Torment Pulse",
+      "zh": "痛苦脉冲",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "风暴宝器"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_tech_damage_pulse"
+      ]
+    },
+    {
+      "id": "upgrade_toxic_bullets",
+      "en": "Toxic Bullets",
+      "zh": "毒弹",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_toxic_bullets"
+      ]
+    },
+    {
+      "id": "upgrade_transcendent_cooldown",
+      "en": "Transcendent Cooldown",
+      "zh": "超凡冷却",
+      "category": "item",
+      "aliases": {
+        "en": [
+          "TCD"
+        ],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_transcendent_cooldown"
+      ]
+    },
+    {
+      "id": "upgrade_trophy_collector",
+      "en": "Trophy Collector",
+      "zh": "寻猎季节",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_trophy_collector"
+      ]
+    },
+    {
+      "id": "upgrade_unstable_concoction",
+      "en": "Unstable Concoction",
+      "zh": "不稳定化合物",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_unstable_concoction"
+      ]
+    },
+    {
+      "id": "upgrade_unstoppable",
+      "en": "Unstoppable",
+      "zh": "势不可挡",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "黑皇杖"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_unstoppable"
+      ]
+    },
+    {
+      "id": "upgrade_surging_power",
+      "en": "Vampiric Burst",
+      "zh": "疗愈爆发",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "撒旦"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_surging_power"
+      ]
+    },
+    {
+      "id": "upgrade_veil_walker",
+      "en": "Veil Walker",
+      "zh": "穿幕行者",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_veil_walker"
+      ]
+    },
+    {
+      "id": "upgrade_aoe_root",
+      "en": "Vortex Web",
+      "zh": "雷织漩涡",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "真空"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_aoe_root"
+      ]
+    },
+    {
+      "id": "upgrade_warp_stone",
+      "en": "Warp Stone",
+      "zh": "传送石",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "跳刀",
+          "闪现"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_warp_stone"
+      ]
+    },
+    {
+      "id": "upgrade_headshot_booster2",
+      "en": "Weakening Headshot",
+      "zh": "头弹弱防",
+      "category": "item",
+      "aliases": {
+        "en": [
+          "WHS",
+          "Weaken"
+        ],
+        "zh": [
+          "爆头"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_headshot_booster2"
+      ]
+    },
+    {
+      "id": "upgrade_weapon_shielding",
+      "en": "Weapon Shielding",
+      "zh": "武器防护",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_weapon_shielding"
+      ]
+    },
+    {
+      "id": "upgrade_weighted_shots",
+      "en": "Weighted Shots",
+      "zh": "重压射击",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "射击"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_weighted_shots"
+      ]
+    },
+    {
+      "id": "upgrade_absorbing_armor",
+      "en": "Witchmail",
+      "zh": "巫师护甲",
+      "category": "item",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_gc_mod_names:upgrade_absorbing_armor"
+      ]
+    },
+    {
+      "id": "map_district_sapphire",
+      "en": "Archmother",
+      "zh": "源祖",
+      "category": "map",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:map_district_sapphire"
+      ]
+    },
+    {
+      "id": "map_district_building_belltower",
+      "en": "Bell Tower",
+      "zh": "钟楼",
+      "category": "map",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:map_district_building_belltower"
+      ]
+    },
+    {
+      "id": "map_district_broadway",
+      "en": "Broadway",
+      "zh": "百老汇",
+      "category": "map",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:map_district_broadway"
+      ]
+    },
+    {
+      "id": "map_district_building_brownstones",
+      "en": "Brownstones",
+      "zh": "褐石建筑",
+      "category": "map",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:map_district_building_brownstones"
+      ]
+    },
+    {
+      "id": "map_district_building_central_park",
+      "en": "Central Park",
+      "zh": "中央公园",
+      "category": "map",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:map_district_building_central_park"
+      ]
+    },
+    {
+      "id": "map_district_chinatown",
+      "en": "Chinatown",
+      "zh": "唐人街",
+      "category": "map",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:map_district_chinatown",
+        "citadel_main:map_district_chinatown_d"
+      ]
+    },
+    {
+      "id": "map_district_building_docks",
+      "en": "Docks",
+      "zh": "码头",
+      "category": "map",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:map_district_building_docks"
+      ]
+    },
+    {
+      "id": "map_district_building_downtown",
+      "en": "Downtown",
+      "zh": "下城区",
+      "category": "map",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:map_district_building_downtown"
+      ]
+    },
+    {
+      "id": "map_district_park",
+      "en": "Greenwich",
+      "zh": "格林威治",
+      "category": "map",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:map_district_park"
+      ]
+    },
+    {
+      "id": "map_district_haunted_slums",
+      "en": "Haunted Lot",
+      "zh": "魂灵之地",
+      "category": "map",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:map_district_haunted_slums"
+      ]
+    },
+    {
+      "id": "map_district_amber",
+      "en": "Hidden King",
+      "zh": "隐王",
+      "category": "map",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:map_district_amber"
+      ]
+    },
+    {
+      "id": "map_district_building_stock_exchange",
+      "en": "Stock Exchange",
+      "zh": "证券交易所",
+      "category": "map",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:map_district_building_stock_exchange"
+      ]
+    },
+    {
+      "id": "map_district_sunkenplaza",
+      "en": "Sunken Plaza",
+      "zh": "沉没广场",
+      "category": "map",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:map_district_sunkenplaza"
+      ]
+    },
+    {
+      "id": "map_district_building_times_square",
+      "en": "Times Square",
+      "zh": "时代广场",
+      "category": "map",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:map_district_building_times_square"
+      ]
+    },
+    {
+      "id": "map_district_building_uptown",
+      "en": "Uptown",
+      "zh": "上城区",
+      "category": "map",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:map_district_building_uptown"
+      ]
+    },
+    {
+      "id": "map_district_york",
+      "en": "York",
+      "zh": "约克",
+      "category": "map",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:map_district_york",
+        "citadel_main:map_district_building_yorkside"
+      ]
+    },
+    {
+      "id": "guide_upgrades_killing_guardians_header",
+      "en": "Ability Points",
+      "zh": "技能点",
+      "category": "mechanic",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:guide_upgrades_killing_guardians_header"
+      ]
+    },
+    {
+      "id": "Citadel_ShopStats_Boons",
+      "en": "Boons",
+      "zh": "恩赐",
+      "category": "mechanic",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:Citadel_ShopStats_Boons"
+      ]
+    },
+    {
+      "id": "item_info_flex_slots",
+      "en": "Extra Slots",
+      "zh": "额外栏位",
+      "category": "mechanic",
+      "aliases": {
+        "en": [
+          "flex slot",
+          "flex slots"
+        ],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:item_info_flex_slots"
+      ]
+    },
+    {
+      "id": "Citadel_ShopStats_GoldenStatues",
+      "en": "Golden Statues",
+      "zh": "金色雕像",
+      "category": "mechanic",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:Citadel_ShopStats_GoldenStatues"
+      ]
+    },
+    {
+      "id": "Citadel_Hero_Stats_Unsecured",
+      "en": "Haunted Souls",
+      "zh": "游荡魂魄",
+      "category": "mechanic",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:Citadel_Hero_Stats_Unsecured"
+      ]
+    },
+    {
+      "id": "citadel_ability_melee_parry",
+      "en": "Parry",
+      "zh": "格挡",
+      "category": "mechanic",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:citadel_ability_melee_parry"
+      ]
+    },
+    {
+      "id": "Item_Rejuvenator",
+      "en": "Rejuvenator",
+      "zh": "复生石",
+      "category": "mechanic",
+      "aliases": {
+        "en": [
+          "rejuv",
+          "rejuve"
+        ],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:Item_Rejuvenator"
+      ]
+    },
+    {
+      "id": "citadel_settings_subtitles_filter_soul_urn",
+      "en": "Soul Urn",
+      "zh": "灵瓮",
+      "category": "mechanic",
+      "aliases": {
+        "en": [
+          "urn"
+        ],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:citadel_settings_subtitles_filter_soul_urn"
+      ]
+    },
+    {
+      "id": "Citadel_Hero_Stats_Souls",
+      "en": "Souls",
+      "zh": "魂魄",
+      "category": "mechanic",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:Citadel_Hero_Stats_Souls"
+      ]
+    },
+    {
+      "id": "Citadel_Player_Level_SpiritPower",
+      "en": "Spirit Power",
+      "zh": "元灵力量",
+      "category": "mechanic",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:Citadel_Player_Level_SpiritPower"
+      ]
+    },
+    {
+      "id": "Citadel_Graph_PermanentBuff_SpiritResist",
+      "en": "Spirit Resist",
+      "zh": "元灵抗性",
+      "category": "mechanic",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:Citadel_Graph_PermanentBuff_SpiritResist"
+      ]
+    },
+    {
+      "id": "Citadel_ZiplineBoostDesc",
+      "en": "Zipline Boost",
+      "zh": "滑索加速",
+      "category": "mechanic",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:Citadel_ZiplineBoostDesc"
+      ]
+    },
+    {
+      "id": "Citadel_Play_StreetBrawl_Title",
+      "en": "Street Brawl",
+      "zh": "街头乱斗",
+      "category": "mode",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:Citadel_Play_StreetBrawl_Title"
+      ]
+    },
+    {
+      "id": "neutral_barrel_1",
+      "en": "Barrel Mimic I",
+      "zh": "桶怪 I",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_barrel_1"
+      ]
+    },
+    {
+      "id": "neutral_barrel_2",
+      "en": "Barrel Mimic II",
+      "zh": "桶怪 II",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_barrel_2"
+      ]
+    },
+    {
+      "id": "neutral_barrel_3",
+      "en": "Barrel Mimic III",
+      "zh": "桶怪 III",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_barrel_3"
+      ]
+    },
+    {
+      "id": "neutral_plants_1",
+      "en": "Crabbage Pot I",
+      "zh": "包菜蟹壶 I",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_plants_1"
+      ]
+    },
+    {
+      "id": "neutral_plants_2",
+      "en": "Crabbage Pot II",
+      "zh": "包菜蟹壶 II",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_plants_2"
+      ]
+    },
+    {
+      "id": "neutral_plants_3",
+      "en": "Crabbage Pot III",
+      "zh": "包菜蟹壶 III",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_plants_3"
+      ]
+    },
+    {
+      "id": "neutral_lanterns_1",
+      "en": "Festival Spirit I",
+      "zh": "节日精灵 I",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_lanterns_1"
+      ]
+    },
+    {
+      "id": "neutral_lanterns_2",
+      "en": "Festival Spirit II",
+      "zh": "节日精灵 II",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_lanterns_2"
+      ]
+    },
+    {
+      "id": "neutral_lanterns_3",
+      "en": "Festival Spirit III",
+      "zh": "节日精灵 III",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_lanterns_3"
+      ]
+    },
+    {
+      "id": "neutral_trash_1",
+      "en": "Gutter Ghoul I",
+      "zh": "下水道土灵 I",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_trash_1"
+      ]
+    },
+    {
+      "id": "neutral_trash_2",
+      "en": "Gutter Ghoul II",
+      "zh": "下水道土灵 II",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_trash_2"
+      ]
+    },
+    {
+      "id": "neutral_trash_3",
+      "en": "Gutter Ghoul III",
+      "zh": "下水道土灵 III",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_trash_3"
+      ]
+    },
+    {
+      "id": "Citadel_AttackerClass_CLASS_TROOPER_NEUTRAL",
+      "en": "Haunt",
+      "zh": "魂灵",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:Citadel_AttackerClass_CLASS_TROOPER_NEUTRAL"
+      ]
+    },
+    {
+      "id": "Citadel_AttackerClass_CLASS_TROOPER_MEDIC",
+      "en": "Medic Trooper",
+      "zh": "医疗兵",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:Citadel_AttackerClass_CLASS_TROOPER_MEDIC"
+      ]
+    },
+    {
+      "id": "Citadel_AttackerClass_CLASS_TROOPER_MELEE",
+      "en": "Melee Trooper",
+      "zh": "近战步兵",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:Citadel_AttackerClass_CLASS_TROOPER_MELEE"
+      ]
+    },
+    {
+      "id": "Objective_MidBoss",
+      "en": "Mid-Boss",
+      "zh": "中区头目",
+      "category": "neutral",
+      "aliases": {
+        "en": [
+          "midboss",
+          "mid boss",
+          "temple boss"
+        ],
+        "zh": [
+          "中立BOSS"
+        ]
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:Objective_MidBoss"
+      ]
+    },
+    {
+      "id": "neutral_overseer_1",
+      "en": "Overseer I",
+      "zh": "监察 I",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_overseer_1"
+      ]
+    },
+    {
+      "id": "neutral_overseer_2",
+      "en": "Overseer II",
+      "zh": "监察 II",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_overseer_2"
+      ]
+    },
+    {
+      "id": "neutral_overseer_3",
+      "en": "Overseer III",
+      "zh": "监察 III",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_overseer_3"
+      ]
+    },
+    {
+      "id": "neutral_books_1",
+      "en": "Past Dues I",
+      "zh": "逾期账目 I",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_books_1"
+      ]
+    },
+    {
+      "id": "neutral_books_2",
+      "en": "Past Dues II",
+      "zh": "逾期账目 II",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_books_2"
+      ]
+    },
+    {
+      "id": "neutral_books_3",
+      "en": "Past Dues III",
+      "zh": "逾期账目 III",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_books_3"
+      ]
+    },
+    {
+      "id": "neutral_sinners",
+      "en": "Sinner's Sacrifice",
+      "zh": "迷失者抉择",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_sinners"
+      ]
+    },
+    {
+      "id": "neutral_mushrooms_1",
+      "en": "Slum Shroom I",
+      "zh": "贫民窟蘑菇 I",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_mushrooms_1"
+      ]
+    },
+    {
+      "id": "neutral_mushrooms_2",
+      "en": "Slum Shroom II",
+      "zh": "贫民窟蘑菇 II",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_mushrooms_2"
+      ]
+    },
+    {
+      "id": "neutral_mushrooms_3",
+      "en": "Slum Shroom III",
+      "zh": "贫民窟蘑菇 III",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_mushrooms_3"
+      ]
+    },
+    {
+      "id": "neutral_specimens_1",
+      "en": "Specimen I",
+      "zh": "标本 I",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_specimens_1"
+      ]
+    },
+    {
+      "id": "neutral_specimens_2",
+      "en": "Specimen II",
+      "zh": "标本 II",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_specimens_2"
+      ]
+    },
+    {
+      "id": "neutral_specimens_3",
+      "en": "Specimen III",
+      "zh": "标本 III",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_specimens_3"
+      ]
+    },
+    {
+      "id": "neutral_puppets_1",
+      "en": "Stage Hand I",
+      "zh": "舞台之手 I",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_puppets_1"
+      ]
+    },
+    {
+      "id": "neutral_puppets_2",
+      "en": "Stage Hand II",
+      "zh": "舞台之手 II",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_puppets_2"
+      ]
+    },
+    {
+      "id": "neutral_puppets_3",
+      "en": "Stage Hand III",
+      "zh": "舞台之手 III",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_puppets_3"
+      ]
+    },
+    {
+      "id": "Citadel_AttackerClass_CLASS_SUPER_NEUTRAL",
+      "en": "Temple Guardian",
+      "zh": "圣殿卫士",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:Citadel_AttackerClass_CLASS_SUPER_NEUTRAL"
+      ]
+    },
+    {
+      "id": "Citadel_AttackerClass_CLASS_TROOPER",
+      "en": "Trooper",
+      "zh": "步兵",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:Citadel_AttackerClass_CLASS_TROOPER"
+      ]
+    },
+    {
+      "id": "neutral_underhand_1",
+      "en": "Underhand I",
+      "zh": "暗手 I",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_underhand_1"
+      ]
+    },
+    {
+      "id": "neutral_underhand_2",
+      "en": "Underhand II",
+      "zh": "暗手 II",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_underhand_2"
+      ]
+    },
+    {
+      "id": "neutral_underhand_3",
+      "en": "Underhand III",
+      "zh": "暗手 III",
+      "category": "neutral",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_main:neutral_underhand_3"
+      ]
+    },
+    {
+      "id": "synth_affliction",
+      "en": "Affliction",
+      "zh": "痛苦",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:synth_affliction"
+      ],
+      "owners": [
+        "hero_synth"
+      ]
+    },
+    {
+      "id": "ability_afterburn",
+      "en": "Afterburn",
+      "zh": "复燃",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_afterburn"
+      ],
+      "owners": [
+        "hero_inferno"
+      ]
+    },
+    {
+      "id": "citadel_ability_tengu_airlift",
+      "en": "Air Drop",
+      "zh": "空投",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_tengu_airlift"
+      ],
+      "owners": [
+        "hero_tengu"
+      ]
+    },
+    {
+      "id": "ability_warden_crowd_control",
+      "en": "Alchemical Flask",
+      "zh": "炼金瓶",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_warden_crowd_control"
+      ],
+      "owners": [
+        "hero_warden"
+      ]
+    },
+    {
+      "id": "ability_icebeam",
+      "en": "Arctic Beam",
+      "zh": "极寒光束",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_icebeam"
+      ],
+      "owners": [
+        "hero_kelvin"
+      ]
+    },
+    {
+      "id": "citadel_ability_hornet_snipe",
+      "en": "Assassinate",
+      "zh": "狙击",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_hornet_snipe"
+      ],
+      "owners": [
+        "hero_hornet"
+      ]
+    },
+    {
+      "id": "ability_magician_copyult",
+      "en": "Audience Participation",
+      "zh": "模仿大师",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_magician_copyult"
+      ],
+      "owners": [
+        "hero_magician"
+      ]
+    },
+    {
+      "id": "ability_frank_painaura",
+      "en": "Aura of Suffering",
+      "zh": "苦楚灵氲",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_frank_painaura"
+      ],
+      "owners": [
+        "hero_frank"
+      ]
+    },
+    {
+      "id": "ability_nano_catform",
+      "en": "Ava",
+      "zh": "艾娃",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_nano_catform"
+      ],
+      "owners": [
+        "hero_nano"
+      ]
+    },
+    {
+      "id": "synth_barrage",
+      "en": "Barrage",
+      "zh": "弹幕",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:synth_barrage"
+      ],
+      "owners": [
+        "hero_synth"
+      ]
+    },
+    {
+      "id": "ability_punkgoat_ult",
+      "en": "Bashdown",
+      "zh": "向下猛击",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_punkgoat_ult"
+      ],
+      "owners": [
+        "hero_punkgoat"
+      ]
+    },
+    {
+      "id": "ability_warden_lock_down",
+      "en": "Binding Word",
+      "zh": "束缚之言",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_warden_lock_down"
+      ],
+      "owners": [
+        "hero_warden"
+      ]
+    },
+    {
+      "id": "ability_punkgoat_blasted",
+      "en": "Blasted",
+      "zh": "烂醉",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_punkgoat_blasted"
+      ],
+      "owners": [
+        "hero_punkgoat"
+      ]
+    },
+    {
+      "id": "citadel_ability_shiv_defer_damage",
+      "en": "Bloodletting",
+      "zh": "缓伤之法",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_shiv_defer_damage"
+      ],
+      "owners": [
+        "hero_shiv"
+      ]
+    },
+    {
+      "id": "ability_drifter_hunger",
+      "en": "Bloodscent",
+      "zh": "腥气",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_drifter_hunger"
+      ],
+      "owners": [
+        "hero_drifter"
+      ]
+    },
+    {
+      "id": "ability_bookworm_dragonfire",
+      "en": "Bookwyrm",
+      "zh": "书龙",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_bookworm_dragonfire"
+      ],
+      "owners": [
+        "hero_bookworm"
+      ]
+    },
+    {
+      "id": "ability_werewolf_kickflip",
+      "en": "Boot Kick",
+      "zh": "狼爪飞踢",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_werewolf_kickflip"
+      ],
+      "owners": [
+        "hero_werewolf"
+      ]
+    },
+    {
+      "id": "ability_necro_gravestone",
+      "en": "Borrowed Decree",
+      "zh": "代行敕令",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_necro_gravestone"
+      ],
+      "owners": [
+        "hero_necro"
+      ]
+    },
+    {
+      "id": "ability_bounce_pad",
+      "en": "Bounce Pad",
+      "zh": "弹跳垫",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_bounce_pad"
+      ],
+      "owners": [
+        "hero_astro"
+      ]
+    },
+    {
+      "id": "ability_bullet_flurry",
+      "en": "Bullet Dance",
+      "zh": "子弹之舞",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_bullet_flurry"
+      ],
+      "owners": [
+        "hero_haze"
+      ]
+    },
+    {
+      "id": "ability_burrow",
+      "en": "Burrow",
+      "zh": "钻地",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_burrow"
+      ],
+      "owners": [
+        "hero_krill"
+      ]
+    },
+    {
+      "id": "ability_doorman_bomb",
+      "en": "Call Bell",
+      "zh": "呼叫铃",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_doorman_bomb"
+      ],
+      "owners": [
+        "hero_doorman"
+      ]
+    },
+    {
+      "id": "ability_bookworm_aoemagic",
+      "en": "Captivating Read",
+      "zh": "迷人读物",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_bookworm_aoemagic"
+      ],
+      "owners": [
+        "hero_bookworm"
+      ]
+    },
+    {
+      "id": "citadel_ability_card_toss",
+      "en": "Card Trick",
+      "zh": "卡牌戏法",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_card_toss"
+      ],
+      "owners": [
+        "hero_wraith"
+      ]
+    },
+    {
+      "id": "ability_punkgoat_tether",
+      "en": "Chain Gang",
+      "zh": "锁链囚徒",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_punkgoat_tether"
+      ],
+      "owners": [
+        "hero_punkgoat"
+      ]
+    },
+    {
+      "id": "ability_charged_shot",
+      "en": "Charged Shot",
+      "zh": "蓄力射击",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_charged_shot"
+      ],
+      "owners": [
+        "hero_orion"
+      ]
+    },
+    {
+      "id": "ability_deadpack_rocketeer",
+      "en": "Chimera Mk1",
+      "zh": "奇美拉1型",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_deadpack_rocketeer"
+      ],
+      "owners": [
+        "hero_deadpack"
+      ]
+    },
+    {
+      "id": "ability_deadpack_ultimate",
+      "en": "Close The Deal",
+      "zh": "致命成交",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_deadpack_ultimate"
+      ],
+      "owners": [
+        "hero_deadpack"
+      ]
+    },
+    {
+      "id": "ability_ult_combo",
+      "en": "Combo",
+      "zh": "连招",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_ult_combo"
+      ],
+      "owners": [
+        "hero_krill"
+      ]
+    },
+    {
+      "id": "ability_fire_bomb",
+      "en": "Concussive Combustion",
+      "zh": "震荡燃烧",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_fire_bomb"
+      ],
+      "owners": [
+        "hero_inferno"
+      ]
+    },
+    {
+      "id": "ability_priest_flashbang",
+      "en": "Consecrating Grenade",
+      "zh": "祝圣榴弹",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_priest_flashbang"
+      ],
+      "owners": [
+        "hero_priest"
+      ]
+    },
+    {
+      "id": "ability_crackshot",
+      "en": "Crackshot",
+      "zh": "神枪手",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_crackshot"
+      ],
+      "owners": [
+        "hero_astro"
+      ]
+    },
+    {
+      "id": "citadel_ability_healing_slash",
+      "en": "Crimson Slash",
+      "zh": "绯色狂刃",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_healing_slash"
+      ],
+      "owners": [
+        "hero_yamato"
+      ]
+    },
+    {
+      "id": "citadel_ability_hornet_sting",
+      "en": "Crow Familiar",
+      "zh": "渡鸦仆使",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_hornet_sting"
+      ],
+      "owners": [
+        "hero_hornet"
+      ]
+    },
+    {
+      "id": "ability_unicorn_prismaticguard",
+      "en": "Dazzling Trick",
+      "zh": "炫目戏法",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_unicorn_prismaticguard"
+      ],
+      "owners": [
+        "hero_unicorn"
+      ]
+    },
+    {
+      "id": "citadel_ability_lash_ultimate",
+      "en": "Death Slam",
+      "zh": "死亡猛击",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_lash_ultimate"
+      ],
+      "owners": [
+        "hero_lash"
+      ]
+    },
+    {
+      "id": "ability_chessmaster_queen",
+      "en": "Develop Queen",
+      "zh": "出后",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_chessmaster_queen"
+      ],
+      "owners": [
+        "hero_chessmaster"
+      ]
+    },
+    {
+      "id": "ability_fencer_throwblade",
+      "en": "Disengaging Sigil",
+      "zh": "脱战符文",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_fencer_throwblade"
+      ],
+      "owners": [
+        "hero_fencer"
+      ]
+    },
+    {
+      "id": "mirage_sand_phantom",
+      "en": "Djinn's Mark",
+      "zh": "镇尼之印",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:mirage_sand_phantom"
+      ],
+      "owners": [
+        "hero_mirage"
+      ]
+    },
+    {
+      "id": "ability_doorman_doorway",
+      "en": "Doorway",
+      "zh": "任意门",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_doorman_doorway"
+      ],
+      "owners": [
+        "hero_doorman"
+      ]
+    },
+    {
+      "id": "mirage_tornado",
+      "en": "Dust Devil",
+      "zh": "尘卷风",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:mirage_tornado"
+      ],
+      "owners": [
+        "hero_mirage"
+      ]
+    },
+    {
+      "id": "synth_pulse",
+      "en": "Enchanter's Satchel",
+      "zh": "提箱遁形",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:synth_pulse"
+      ],
+      "owners": [
+        "hero_synth"
+      ]
+    },
+    {
+      "id": "ability_werewolf_netshot",
+      "en": "Entangling Bola",
+      "zh": "缠结兽索",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_werewolf_netshot"
+      ],
+      "owners": [
+        "hero_werewolf"
+      ]
+    },
+    {
+      "id": "citadel_ability_tengu_urn",
+      "en": "Entangling Thorns",
+      "zh": "纠缠荆棘",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_tengu_urn"
+      ],
+      "owners": [
+        "hero_tengu"
+      ]
+    },
+    {
+      "id": "ability_blood_bomb",
+      "en": "Essence Bomb",
+      "zh": "精华炸弹",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_blood_bomb"
+      ],
+      "owners": [
+        "hero_ghost"
+      ]
+    },
+    {
+      "id": "ability_necro_fear",
+      "en": "Essence Theft",
+      "zh": "精华转移",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_necro_fear"
+      ],
+      "owners": [
+        "hero_necro"
+      ]
+    },
+    {
+      "id": "drifter_darkness",
+      "en": "Eternal Night",
+      "zh": "永恒之夜",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:drifter_darkness"
+      ],
+      "owners": [
+        "hero_drifter"
+      ]
+    },
+    {
+      "id": "citadel_ability_uppercut",
+      "en": "Exploding Uppercut",
+      "zh": "爆炸勾拳",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_uppercut"
+      ],
+      "owners": [
+        "hero_bebop"
+      ]
+    },
+    {
+      "id": "mirage_fire_beetles",
+      "en": "Fire Scarabs",
+      "zh": "烈焰圣甲虫",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:mirage_fire_beetles"
+      ],
+      "owners": [
+        "hero_mirage"
+      ]
+    },
+    {
+      "id": "ability_stacking_damage",
+      "en": "Fixation",
+      "zh": "锁定",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_stacking_damage"
+      ],
+      "owners": [
+        "hero_haze"
+      ]
+    },
+    {
+      "id": "ability_flame_dash",
+      "en": "Flame Dash",
+      "zh": "烈焰冲刺",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_flame_dash"
+      ],
+      "owners": [
+        "hero_inferno"
+      ]
+    },
+    {
+      "id": "ability_fencer_lunge",
+      "en": "Flawless Advance",
+      "zh": "无瑕突进",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_fencer_lunge"
+      ],
+      "owners": [
+        "hero_fencer"
+      ]
+    },
+    {
+      "id": "citadel_ability_hornet_leap",
+      "en": "Flight",
+      "zh": "飞行",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_hornet_leap"
+      ],
+      "owners": [
+        "hero_hornet"
+      ]
+    },
+    {
+      "id": "ability_lash_flog",
+      "en": "Flog",
+      "zh": "鞭笞",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_lash_flog"
+      ],
+      "owners": [
+        "hero_lash"
+      ]
+    },
+    {
+      "id": "synth_plasma_flux",
+      "en": "Flying Cloak",
+      "zh": "飞行斗篷",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:synth_plasma_flux"
+      ],
+      "owners": [
+        "hero_synth"
+      ]
+    },
+    {
+      "id": "citadel_ability_flying_strike",
+      "en": "Flying Slash",
+      "zh": "飞跃斩击",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_flying_strike"
+      ],
+      "owners": [
+        "hero_yamato"
+      ]
+    },
+    {
+      "id": "ability_ice_grenade",
+      "en": "Frost Grenade",
+      "zh": "冰霜手雷",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_ice_grenade"
+      ],
+      "owners": [
+        "hero_kelvin"
+      ]
+    },
+    {
+      "id": "ability_ice_dome",
+      "en": "Frozen Shelter",
+      "zh": "冰冻庇护",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_ice_dome"
+      ],
+      "owners": [
+        "hero_kelvin"
+      ]
+    },
+    {
+      "id": "citadel_ability_wraith_rapidfire",
+      "en": "Full Auto",
+      "zh": "全自动",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_wraith_rapidfire"
+      ],
+      "owners": [
+        "hero_wraith"
+      ]
+    },
+    {
+      "id": "ability_nano_clustergrenade",
+      "en": "Gloom Bombs",
+      "zh": "阴郁炸弹",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_nano_clustergrenade"
+      ],
+      "owners": [
+        "hero_nano"
+      ]
+    },
+    {
+      "id": "viscous_goo_bowling_ball",
+      "en": "Goo Ball",
+      "zh": "浓浆滚滚",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:viscous_goo_bowling_ball"
+      ],
+      "owners": [
+        "hero_viscous"
+      ]
+    },
+    {
+      "id": "citadel_ability_lash",
+      "en": "Grapple",
+      "zh": "鞭长可及",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_lash"
+      ],
+      "owners": [
+        "hero_lash"
+      ]
+    },
+    {
+      "id": "citadel_ability_hook",
+      "en": "Grapple Arm",
+      "zh": "抓钩臂",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_hook"
+      ],
+      "owners": [
+        "hero_bebop"
+      ]
+    },
+    {
+      "id": "ability_necro_zombiewall",
+      "en": "Grasping Hands",
+      "zh": "束缚之爪",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_necro_zombiewall"
+      ],
+      "owners": [
+        "hero_necro"
+      ]
+    },
+    {
+      "id": "citadel_ability_lash_down_strike",
+      "en": "Ground Strike",
+      "zh": "震撼大地",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_lash_down_strike"
+      ],
+      "owners": [
+        "hero_lash"
+      ]
+    },
+    {
+      "id": "ability_guided_arrow",
+      "en": "Guided Owl",
+      "zh": "遥控夜枭",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_guided_arrow"
+      ],
+      "owners": [
+        "hero_orion"
+      ]
+    },
+    {
+      "id": "ability_priest_knockback",
+      "en": "Gutshot",
+      "zh": "重创一击",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_priest_knockback"
+      ],
+      "owners": [
+        "hero_priest"
+      ]
+    },
+    {
+      "id": "ability_nurse_healing_needles",
+      "en": "Healing Needles",
+      "zh": "疗伤针头",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_nurse_healing_needles"
+      ],
+      "owners": [
+        "hero_nurse"
+      ]
+    },
+    {
+      "id": "citadel_ability_rocket_barrage",
+      "en": "Heavy Barrage",
+      "zh": "重炮轰击",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_rocket_barrage"
+      ],
+      "owners": [
+        "hero_forge"
+      ]
+    },
+    {
+      "id": "ability_priest_beartrap",
+      "en": "Hex-Lined Snap Trap",
+      "zh": "六角陷阱",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_priest_beartrap"
+      ],
+      "owners": [
+        "hero_priest"
+      ]
+    },
+    {
+      "id": "ability_doorman_hotel",
+      "en": "Hotel Guest",
+      "zh": "酒店宾客",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_doorman_hotel"
+      ],
+      "owners": [
+        "hero_doorman"
+      ]
+    },
+    {
+      "id": "citadel_ability_bebop_laser_beam",
+      "en": "Hyper Beam",
+      "zh": "超级光束",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_bebop_laser_beam"
+      ],
+      "owners": [
+        "hero_bebop"
+      ]
+    },
+    {
+      "id": "ability_icepath",
+      "en": "Ice Path",
+      "zh": "冰封路径",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_icepath"
+      ],
+      "owners": [
+        "hero_kelvin"
+      ]
+    },
+    {
+      "id": "citadel_ability_passive_beefy",
+      "en": "Infernal Resilience",
+      "zh": "顽胄韧甲",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_passive_beefy"
+      ],
+      "owners": [
+        "hero_atlas"
+      ]
+    },
+    {
+      "id": "ability_priest_weaponswap",
+      "en": "Ira Domini",
+      "zh": "主的愤怒",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_priest_weaponswap"
+      ],
+      "owners": [
+        "hero_priest"
+      ]
+    },
+    {
+      "id": "ability_fencer_ultimate",
+      "en": "Itani Lo Sahn",
+      "zh": "见证精彩",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_fencer_ultimate"
+      ],
+      "owners": [
+        "hero_fencer"
+      ]
+    },
+    {
+      "id": "ability_necro_hauntingskull",
+      "en": "Jar of Dead",
+      "zh": "故人之罐",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_necro_hauntingskull"
+      ],
+      "owners": [
+        "hero_necro"
+      ]
+    },
+    {
+      "id": "ability_deadpack_flamethrower",
+      "en": "Jettison Fuel",
+      "zh": "抛洒燃料",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_deadpack_flamethrower"
+      ],
+      "owners": [
+        "hero_deadpack"
+      ]
+    },
+    {
+      "id": "ability_frank_selfzap",
+      "en": "Jumpstart",
+      "zh": "快速启动",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_frank_selfzap"
+      ],
+      "owners": [
+        "hero_frank"
+      ]
+    },
+    {
+      "id": "citadel_ability_shiv_killing_blow",
+      "en": "Killing Blow",
+      "zh": "乘胜追击",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_shiv_killing_blow"
+      ],
+      "owners": [
+        "hero_shiv"
+      ]
+    },
+    {
+      "id": "citadel_ability_chrono_kinetic_carbine",
+      "en": "Kinetic Carbine",
+      "zh": "动力卡宾枪",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_chrono_kinetic_carbine"
+      ],
+      "owners": [
+        "hero_chrono"
+      ]
+    },
+    {
+      "id": "citadel_ability_stomp",
+      "en": "Kinetic Pulse",
+      "zh": "动能脉冲",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_stomp"
+      ],
+      "owners": [
+        "hero_dynamo"
+      ]
+    },
+    {
+      "id": "ability_chessmaster_knightbuff",
+      "en": "Kingside Knight",
+      "zh": "王翼马",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_chessmaster_knightbuff"
+      ],
+      "owners": [
+        "hero_chessmaster"
+      ]
+    },
+    {
+      "id": "citadel_ability_tangotether",
+      "en": "Kudzu Connection",
+      "zh": "葛根连结",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_tangotether"
+      ],
+      "owners": [
+        "hero_tengu"
+      ]
+    },
+    {
+      "id": "ability_warden_riot_protocol",
+      "en": "Last Stand",
+      "zh": "屹立不倒",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_warden_riot_protocol"
+      ],
+      "owners": [
+        "hero_warden"
+      ]
+    },
+    {
+      "id": "ability_nano_dash",
+      "en": "Leaping Slash",
+      "zh": "跃进爪击",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_nano_dash"
+      ],
+      "owners": [
+        "hero_nano"
+      ]
+    },
+    {
+      "id": "ability_nurse_leech_therapy",
+      "en": "Leech Therapy",
+      "zh": "水蛭疗法",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_nurse_leech_therapy"
+      ],
+      "owners": [
+        "hero_nurse"
+      ]
+    },
+    {
+      "id": "ability_viper_venom",
+      "en": "Lethal Venom",
+      "zh": "危险蛇毒",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_viper_venom"
+      ],
+      "owners": [
+        "hero_viper"
+      ]
+    },
+    {
+      "id": "ability_life_drain",
+      "en": "Life Drain",
+      "zh": "生命吸取",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_life_drain"
+      ],
+      "owners": [
+        "hero_ghost"
+      ]
+    },
+    {
+      "id": "ability_unicorn_radiantblast",
+      "en": "Light Eater",
+      "zh": "吞噬光芒",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_unicorn_radiantblast"
+      ],
+      "owners": [
+        "hero_unicorn"
+      ]
+    },
+    {
+      "id": "citadel_ability_lightning_ball",
+      "en": "Lightning Ball",
+      "zh": "球状闪电",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_lightning_ball"
+      ],
+      "owners": [
+        "hero_gigawatt"
+      ]
+    },
+    {
+      "id": "ability_familiar_helpinghands",
+      "en": "Lil Helpers",
+      "zh": "小小帮手",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_familiar_helpinghands"
+      ],
+      "owners": [
+        "hero_familiar"
+      ]
+    },
+    {
+      "id": "ability_vampirebat_lovebites",
+      "en": "Love Bites",
+      "zh": "爱的轻啮",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_vampirebat_lovebites"
+      ],
+      "owners": [
+        "hero_vampirebat"
+      ]
+    },
+    {
+      "id": "ability_doorman_luggage_cart",
+      "en": "Luggage Cart",
+      "zh": "行李车",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_doorman_luggage_cart"
+      ],
+      "owners": [
+        "hero_doorman"
+      ]
+    },
+    {
+      "id": "ability_nurse_fear",
+      "en": "Lurking Terrors",
+      "zh": "恐惧潜伏",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_nurse_fear"
+      ],
+      "owners": [
+        "hero_nurse"
+      ]
+    },
+    {
+      "id": "ability_werewolf_transformation",
+      "en": "Lycan Curse",
+      "zh": "狼人咒缚",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_werewolf_transformation"
+      ],
+      "owners": [
+        "hero_werewolf"
+      ]
+    },
+    {
+      "id": "ability_blood_shards",
+      "en": "Malice",
+      "zh": "怨念",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_blood_shards"
+      ],
+      "owners": [
+        "hero_ghost"
+      ]
+    },
+    {
+      "id": "citadel_ability_mobile_resupply",
+      "en": "Medicinal Specter",
+      "zh": "疗伤幽灵",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_mobile_resupply"
+      ],
+      "owners": [
+        "hero_forge"
+      ]
+    },
+    {
+      "id": "citadel_ability_shieldedsentry",
+      "en": "Mini Turret",
+      "zh": "迷你炮塔",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_shieldedsentry"
+      ],
+      "owners": [
+        "hero_forge"
+      ]
+    },
+    {
+      "id": "ability_incendiary_projectile",
+      "en": "Napalm",
+      "zh": "凝固汽油弹",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_incendiary_projectile"
+      ],
+      "owners": [
+        "hero_inferno"
+      ]
+    },
+    {
+      "id": "ability_familiar_ability01",
+      "en": "Naptime",
+      "zh": "小睡片刻",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_familiar_ability01"
+      ],
+      "owners": [
+        "hero_familiar"
+      ]
+    },
+    {
+      "id": "ability_vampirebat_batswarm",
+      "en": "Nox Nostra",
+      "zh": "夜晚霸主",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_vampirebat_batswarm"
+      ],
+      "owners": [
+        "hero_vampirebat"
+      ]
+    },
+    {
+      "id": "ability_frank_shocktarget2",
+      "en": "Pain Battery",
+      "zh": "疼痛蓄积",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_frank_shocktarget2"
+      ],
+      "owners": [
+        "hero_frank"
+      ]
+    },
+    {
+      "id": "citadel_ability_chrono_swap",
+      "en": "Paradoxical Swap",
+      "zh": "悖论置换",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_chrono_swap"
+      ],
+      "owners": [
+        "hero_chrono"
+      ]
+    },
+    {
+      "id": "ability_viper_petrifybola",
+      "en": "Petrifying Bola",
+      "zh": "石化飞索",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_viper_petrifybola"
+      ],
+      "owners": [
+        "hero_viper"
+      ]
+    },
+    {
+      "id": "ability_familiar_ability02",
+      "en": "Pillow Toss",
+      "zh": "枕头大战",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_familiar_ability02"
+      ],
+      "owners": [
+        "hero_familiar"
+      ]
+    },
+    {
+      "id": "ability_bookworm_knightbarrier",
+      "en": "Plot Armor",
+      "zh": "主角护体",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_bookworm_knightbarrier"
+      ],
+      "owners": [
+        "hero_bookworm"
+      ]
+    },
+    {
+      "id": "ability_explosive_barrel",
+      "en": "Powder Keg",
+      "zh": "火药桶",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_explosive_barrel"
+      ],
+      "owners": [
+        "hero_astro"
+      ]
+    },
+    {
+      "id": "citadel_ability_power_slash",
+      "en": "Power Slash",
+      "zh": "剑客无情",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_power_slash"
+      ],
+      "owners": [
+        "hero_yamato"
+      ]
+    },
+    {
+      "id": "ability_power_surge",
+      "en": "Power Surge",
+      "zh": "澎湃电力",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_power_surge"
+      ],
+      "owners": [
+        "hero_gigawatt"
+      ]
+    },
+    {
+      "id": "citadel_ability_projectmind",
+      "en": "Project Mind",
+      "zh": "心灵投射",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_projectmind"
+      ],
+      "owners": [
+        "hero_wraith"
+      ]
+    },
+    {
+      "id": "viscous_telepunch",
+      "en": "Puddle Punch",
+      "zh": "绿水神拳",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:viscous_telepunch"
+      ],
+      "owners": [
+        "hero_viscous"
+      ]
+    },
+    {
+      "id": "citadel_ability_chrono_pulse_grenade",
+      "en": "Pulse Grenade",
+      "zh": "脉冲手雷",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_chrono_pulse_grenade"
+      ],
+      "owners": [
+        "hero_chrono"
+      ]
+    },
+    {
+      "id": "citadel_ability_void_sphere",
+      "en": "Quantum Entanglement",
+      "zh": "量子闪现",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_void_sphere"
+      ],
+      "owners": [
+        "hero_dynamo"
+      ]
+    },
+    {
+      "id": "ability_magician_animalhexarea",
+      "en": "Rabbit Hex",
+      "zh": "诡兔咒术",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_magician_animalhexarea"
+      ],
+      "owners": [
+        "hero_magician"
+      ]
+    },
+    {
+      "id": "ability_unicorn_luminousstrike",
+      "en": "Radiant Daggers",
+      "zh": "明辉匕首",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_unicorn_luminousstrike"
+      ],
+      "owners": [
+        "hero_unicorn"
+      ]
+    },
+    {
+      "id": "ability_power_jump",
+      "en": "Rain of Arrows",
+      "zh": "箭雨",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_power_jump"
+      ],
+      "owners": [
+        "hero_orion"
+      ]
+    },
+    {
+      "id": "ability_vampirebat_steallife",
+      "en": "Rake",
+      "zh": "挥伞",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_vampirebat_steallife"
+      ],
+      "owners": [
+        "hero_vampirebat"
+      ]
+    },
+    {
+      "id": "ability_bookworm_knightcharge",
+      "en": "Rallying Charge",
+      "zh": "集结冲锋",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_bookworm_knightcharge"
+      ],
+      "owners": [
+        "hero_bookworm"
+      ]
+    },
+    {
+      "id": "ability_ratking_ratnibble",
+      "en": "Rat Swarm",
+      "zh": "鼠群",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_ratking_ratnibble"
+      ],
+      "owners": [
+        "hero_ratking"
+      ]
+    },
+    {
+      "id": "citadel_ability_nikuman",
+      "en": "Rejuvenating Aurora",
+      "zh": "回春极光",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_nikuman"
+      ],
+      "owners": [
+        "hero_dynamo"
+      ]
+    },
+    {
+      "id": "drifter_blood_blast",
+      "en": "Rend",
+      "zh": "撕裂",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:drifter_blood_blast"
+      ],
+      "owners": [
+        "hero_drifter"
+      ]
+    },
+    {
+      "id": "ability_nano_shadow_pulse",
+      "en": "Return to Shadows",
+      "zh": "重返阴影",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_nano_shadow_pulse"
+      ],
+      "owners": [
+        "hero_nano"
+      ]
+    },
+    {
+      "id": "ability_fencer_riposte",
+      "en": "Riposte",
+      "zh": "还击",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_fencer_riposte"
+      ],
+      "owners": [
+        "hero_fencer"
+      ]
+    },
+    {
+      "id": "ability_punkgoat_goatflip",
+      "en": "Rising Ram",
+      "zh": "暴动之羊",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_punkgoat_goatflip"
+      ],
+      "owners": [
+        "hero_punkgoat"
+      ]
+    },
+    {
+      "id": "ability_chessmaster_forkpiece",
+      "en": "Rook Battery",
+      "zh": "车阵",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_chessmaster_forkpiece"
+      ],
+      "owners": [
+        "hero_chessmaster"
+      ]
+    },
+    {
+      "id": "ability_ratking_ratarmor",
+      "en": "Royal Pestments",
+      "zh": "皇家鼠甲",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_ratking_ratarmor"
+      ],
+      "owners": [
+        "hero_ratking"
+      ]
+    },
+    {
+      "id": "ability_ratking_standard_bearer",
+      "en": "Rule, Ratannia!",
+      "zh": "统治，拉塔尼亚！",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_ratking_standard_bearer"
+      ],
+      "owners": [
+        "hero_ratking"
+      ]
+    },
+    {
+      "id": "ability_throw_sand",
+      "en": "Sand Blast",
+      "zh": "沙暴",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_throw_sand"
+      ],
+      "owners": [
+        "hero_krill"
+      ]
+    },
+    {
+      "id": "ability_vampirebat_batblink",
+      "en": "Sanguine Retreat",
+      "zh": "绯红蝠影",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_vampirebat_batblink"
+      ],
+      "owners": [
+        "hero_vampirebat"
+      ]
+    },
+    {
+      "id": "ability_intimidate",
+      "en": "Scorn",
+      "zh": "蔑视",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_intimidate"
+      ],
+      "owners": [
+        "hero_krill"
+      ]
+    },
+    {
+      "id": "ability_ratking_scrap_grenade",
+      "en": "Scrap Grenade",
+      "zh": "废料手雷",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_ratking_scrap_grenade"
+      ],
+      "owners": [
+        "hero_ratking"
+      ]
+    },
+    {
+      "id": "ability_viper_debuffdagger",
+      "en": "Screwjab Dagger",
+      "zh": "突刺匕首",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_viper_debuffdagger"
+      ],
+      "owners": [
+        "hero_viper"
+      ]
+    },
+    {
+      "id": "citadel_ability_bull_leap",
+      "en": "Seismic Impact",
+      "zh": "撼天动地",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_bull_leap"
+      ],
+      "owners": [
+        "hero_atlas"
+      ]
+    },
+    {
+      "id": "citadel_ability_shiv_dagger",
+      "en": "Serrated Knives",
+      "zh": "尖锋短刀",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_shiv_dagger"
+      ],
+      "owners": [
+        "hero_shiv"
+      ]
+    },
+    {
+      "id": "ability_chessmaster_throwbishop",
+      "en": "Setup Bishop",
+      "zh": "摆放象",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_chessmaster_throwbishop"
+      ],
+      "owners": [
+        "hero_chessmaster"
+      ]
+    },
+    {
+      "id": "citadel_ability_infinity_slash",
+      "en": "Shadow Transformation",
+      "zh": "暗影变身术",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_infinity_slash"
+      ],
+      "owners": [
+        "hero_yamato"
+      ]
+    },
+    {
+      "id": "ability_unicorn_dazzlingorb",
+      "en": "Shining Wonder",
+      "zh": "耀光奇迹",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_unicorn_dazzlingorb"
+      ],
+      "owners": [
+        "hero_unicorn"
+      ]
+    },
+    {
+      "id": "ability_frank_revive",
+      "en": "Shocking Reanimation",
+      "zh": "骇然复苏",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_frank_revive"
+      ],
+      "owners": [
+        "hero_frank"
+      ]
+    },
+    {
+      "id": "citadel_ability_bull_charge",
+      "en": "Shoulder Charge",
+      "zh": "冲锋陷阵",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_bull_charge"
+      ],
+      "owners": [
+        "hero_atlas"
+      ]
+    },
+    {
+      "id": "citadel_ability_self_vacuum",
+      "en": "Singularity",
+      "zh": "奇点",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_self_vacuum"
+      ],
+      "owners": [
+        "hero_dynamo"
+      ]
+    },
+    {
+      "id": "citadel_ability_bull_heal",
+      "en": "Siphon Life",
+      "zh": "生命汲取",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_bull_heal"
+      ],
+      "owners": [
+        "hero_atlas"
+      ]
+    },
+    {
+      "id": "ability_werewolf_unloadgun",
+      "en": "Slam Fire",
+      "zh": "火力凶猛",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_werewolf_unloadgun"
+      ],
+      "owners": [
+        "hero_werewolf"
+      ]
+    },
+    {
+      "id": "ability_sleep_dagger",
+      "en": "Sleep Dagger",
+      "zh": "沉睡匕首",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_sleep_dagger"
+      ],
+      "owners": [
+        "hero_haze"
+      ]
+    },
+    {
+      "id": "citadel_ability_shiv_dash",
+      "en": "Slice and Dice",
+      "zh": "一网打尽",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_shiv_dash"
+      ],
+      "owners": [
+        "hero_shiv"
+      ]
+    },
+    {
+      "id": "ability_viper_snakedash",
+      "en": "Slither",
+      "zh": "蛇影疾行",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_viper_snakedash"
+      ],
+      "owners": [
+        "hero_viper"
+      ]
+    },
+    {
+      "id": "ability_smoke_bomb",
+      "en": "Smoke Bomb",
+      "zh": "烟雾弹",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_smoke_bomb"
+      ],
+      "owners": [
+        "hero_haze"
+      ]
+    },
+    {
+      "id": "ability_health_swap",
+      "en": "Soul Exchange",
+      "zh": "灵魂互换",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_health_swap"
+      ],
+      "owners": [
+        "hero_ghost"
+      ]
+    },
+    {
+      "id": "ability_magician_cloneturret",
+      "en": "Spectral Assistant",
+      "zh": "幽灵助手",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_magician_cloneturret"
+      ],
+      "owners": [
+        "hero_magician"
+      ]
+    },
+    {
+      "id": "citadel_ability_fissure_wall",
+      "en": "Spectral Wall",
+      "zh": "幻影屏障",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_fissure_wall"
+      ],
+      "owners": [
+        "hero_forge"
+      ]
+    },
+    {
+      "id": "ability_gravity_lasso",
+      "en": "Spirit Lasso",
+      "zh": "元灵套索",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_gravity_lasso"
+      ],
+      "owners": [
+        "hero_astro"
+      ]
+    },
+    {
+      "id": "ability_immobilize_trap",
+      "en": "Spirit Snare",
+      "zh": "伏灵陷阱",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_immobilize_trap"
+      ],
+      "owners": [
+        "hero_orion"
+      ]
+    },
+    {
+      "id": "viscous_goo_grenade",
+      "en": "Splatter",
+      "zh": "爆汁魔球",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:viscous_goo_grenade"
+      ],
+      "owners": [
+        "hero_viscous"
+      ]
+    },
+    {
+      "id": "citadel_ability_hornet_chain",
+      "en": "Stake",
+      "zh": "钉桩",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_hornet_chain"
+      ],
+      "owners": [
+        "hero_hornet"
+      ]
+    },
+    {
+      "id": "drifter_shadow_mark",
+      "en": "Stalker's Mark",
+      "zh": "潜行印记",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:drifter_shadow_mark"
+      ],
+      "owners": [
+        "hero_drifter"
+      ]
+    },
+    {
+      "id": "citadel_ability_static_charge",
+      "en": "Static Charge",
+      "zh": "静态电荷",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_static_charge"
+      ],
+      "owners": [
+        "hero_gigawatt"
+      ]
+    },
+    {
+      "id": "citadel_ability_sticky_bomb",
+      "en": "Sticky Bomb",
+      "zh": "粘性炸弹",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_sticky_bomb"
+      ],
+      "owners": [
+        "hero_bebop"
+      ]
+    },
+    {
+      "id": "citadel_ability_tengu_stone_form",
+      "en": "Stone Form",
+      "zh": "石像形态",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_tengu_stone_form"
+      ],
+      "owners": [
+        "hero_tengu"
+      ]
+    },
+    {
+      "id": "citadel_ability_storm_cloud",
+      "en": "Storm Cloud",
+      "zh": "雷霆风暴",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_storm_cloud"
+      ],
+      "owners": [
+        "hero_gigawatt"
+      ]
+    },
+    {
+      "id": "ability_deadpack_chargeblast",
+      "en": "Strix Salvo",
+      "zh": "林鸮齐射",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_deadpack_chargeblast"
+      ],
+      "owners": [
+        "hero_deadpack"
+      ]
+    },
+    {
+      "id": "ability_familiar_attach",
+      "en": "Tag Along",
+      "zh": "紧跟同伴",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_familiar_attach"
+      ],
+      "owners": [
+        "hero_familiar"
+      ]
+    },
+    {
+      "id": "citadel_ability_psychic_lift",
+      "en": "Telekinesis",
+      "zh": "念力",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_psychic_lift"
+      ],
+      "owners": [
+        "hero_wraith"
+      ]
+    },
+    {
+      "id": "viscous_restorative_goo",
+      "en": "The Cube",
+      "zh": "复元立方",
+      "category": "skill",
+      "aliases": {
+        "en": [
+          "cube"
+        ],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:viscous_restorative_goo"
+      ],
+      "owners": [
+        "hero_viscous"
+      ]
+    },
+    {
+      "id": "citadel_ability_chrono_time_wall",
+      "en": "Time Wall",
+      "zh": "时间之墙",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:citadel_ability_chrono_time_wall"
+      ],
+      "owners": [
+        "hero_chrono"
+      ]
+    },
+    {
+      "id": "mirage_teleport",
+      "en": "Traveler",
+      "zh": "旅行者",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:mirage_teleport"
+      ],
+      "owners": [
+        "hero_mirage"
+      ]
+    },
+    {
+      "id": "ability_magician_magicbolt",
+      "en": "Vexing Bolt",
+      "zh": "乱心雷矢",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_magician_magicbolt"
+      ],
+      "owners": [
+        "hero_magician"
+      ]
+    },
+    {
+      "id": "ability_warden_high_alert",
+      "en": "Willpower",
+      "zh": "意志力",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_warden_high_alert"
+      ],
+      "owners": [
+        "hero_warden"
+      ]
+    },
+    {
+      "id": "ability_nurse_adrenaline_rush",
+      "en": "Wretched Vapors",
+      "zh": "污浊蒸汽",
+      "category": "skill",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "official",
+      "source": [
+        "citadel_heroes:ability_nurse_adrenaline_rush"
+      ],
+      "owners": [
+        "hero_nurse"
+      ]
+    },
+    {
+      "id": "community:area of effect",
+      "en": "area of effect",
+      "zh": "范围效果",
+      "category": "slang",
+      "aliases": {
+        "en": [
+          "aoe",
+          "a.o.e."
+        ],
+        "zh": [
+          "范围伤害"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:cooldown",
+      "en": "cooldown",
+      "zh": "冷却",
+      "category": "slang",
+      "aliases": {
+        "en": [
+          "cd"
+        ],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:creep",
+      "en": "creep",
+      "zh": "小兵",
+      "category": "slang",
+      "aliases": {
+        "en": [
+          "creeps",
+          "minion",
+          "minions"
+        ],
+        "zh": [
+          "兵仔"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:creep score",
+      "en": "creep score",
+      "zh": "补刀数",
+      "category": "slang",
+      "aliases": {
+        "en": [
+          "cs"
+        ],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:crowd control",
+      "en": "crowd control",
+      "zh": "控制",
+      "category": "slang",
+      "aliases": {
+        "en": [
+          "cc"
+        ],
+        "zh": [
+          "控场"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:damage over time",
+      "en": "damage over time",
+      "zh": "持续伤害",
+      "category": "slang",
+      "aliases": {
+        "en": [
+          "dot"
+        ],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:farm",
+      "en": "farm",
+      "zh": "发育",
+      "category": "slang",
+      "aliases": {
+        "en": [
+          "farming",
+          "farmed"
+        ],
+        "zh": [
+          "刷钱",
+          "刷魂"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ],
+      "notes": "指通过兵线或野区获取经济。现实农业按原义。"
+    },
+    {
+      "id": "community:feed",
+      "en": "feed",
+      "zh": "送人头",
+      "category": "slang",
+      "aliases": {
+        "en": [
+          "feeding",
+          "fed",
+          "feeder"
+        ],
+        "zh": [
+          "送头",
+          "送人头"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ],
+      "notes": "游戏死亡送经济。喂食等按原义。"
+    },
+    {
+      "id": "community:int",
+      "en": "int",
+      "zh": "故意送",
+      "category": "slang",
+      "aliases": {
+        "en": [
+          "inting",
+          "inted"
+        ],
+        "zh": [
+          "故意送头"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:last hit",
+      "en": "last hit",
+      "zh": "补刀",
+      "category": "slang",
+      "aliases": {
+        "en": [
+          "last-hitting",
+          "last hitting"
+        ],
+        "zh": [
+          "尾刀"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:m1",
+      "en": "m1",
+      "zh": "左键普攻",
+      "category": "slang",
+      "aliases": {
+        "en": [
+          "mouse1"
+        ],
+        "zh": [
+          "左键流"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:one hp",
+      "en": "one hp",
+      "zh": "丝血",
+      "category": "slang",
+      "aliases": {
+        "en": [
+          "1 hp",
+          "one shot"
+        ],
+        "zh": [
+          "一丝血"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ],
+      "notes": "血量语境。one shot 也可以指一枪打死。"
+    },
+    {
+      "id": "community:proc",
+      "en": "proc",
+      "zh": "触发",
+      "category": "slang",
+      "aliases": {
+        "en": [
+          "procced",
+          "proccing"
+        ],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:ratting",
+      "en": "ratting",
+      "zh": "绕开正面偷资源",
+      "category": "slang",
+      "aliases": {
+        "en": [
+          "rat"
+        ],
+        "zh": [
+          "偷发育"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:skillshot",
+      "en": "skillshot",
+      "zh": "非指向技能",
+      "category": "slang",
+      "aliases": {
+        "en": [
+          "skill shot"
+        ],
+        "zh": [
+          "预判技"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ],
+      "notes": "指需要瞄准、可打空的技能。"
+    },
+    {
+      "id": "community:squishy",
+      "en": "squishy",
+      "zh": "脆皮",
+      "category": "slang",
+      "aliases": {
+        "en": [
+          "squishies"
+        ],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:tank",
+      "en": "tank",
+      "zh": "坦克",
+      "category": "slang",
+      "aliases": {
+        "en": [
+          "tanky"
+        ],
+        "zh": [
+          "肉盾"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:throw",
+      "en": "throw",
+      "zh": "葬送优势",
+      "category": "slang",
+      "aliases": {
+        "en": [
+          "throwing"
+        ],
+        "zh": [
+          "浪输"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:ultimate",
+      "en": "ultimate",
+      "zh": "大招",
+      "category": "slang",
+      "aliases": {
+        "en": [
+          "ult",
+          "ults"
+        ],
+        "zh": [
+          "开大",
+          "有大"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ],
+      "notes": "技能语境。开大和有大是线索，需保留动作与状态。"
+    },
+    {
+      "id": "community:backdoor",
+      "en": "backdoor",
+      "zh": "偷家",
+      "category": "tactic",
+      "aliases": {
+        "en": [
+          "backdooring"
+        ],
+        "zh": [
+          "偷基地"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:camp",
+      "en": "camp",
+      "zh": "野怪营地",
+      "category": "tactic",
+      "aliases": {
+        "en": [
+          "jungle camp"
+        ],
+        "zh": [
+          "野点"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:deny",
+      "en": "deny",
+      "zh": "反补",
+      "category": "tactic",
+      "aliases": {
+        "en": [
+          "denying",
+          "denied"
+        ],
+        "zh": [
+          "抢魂"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ],
+      "notes": "指抢掉敌方的魂魄，其他上下文按原义。"
+    },
+    {
+      "id": "community:gank",
+      "en": "gank",
+      "zh": "抓人",
+      "category": "tactic",
+      "aliases": {
+        "en": [
+          "ganking",
+          "ganked"
+        ],
+        "zh": [
+          "抓边",
+          "游走抓人"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:jungle",
+      "en": "jungle",
+      "zh": "野区",
+      "category": "tactic",
+      "aliases": {
+        "en": [
+          "jungling"
+        ],
+        "zh": [
+          "刷野"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:missing",
+      "en": "missing",
+      "zh": "不见了",
+      "category": "tactic",
+      "aliases": {
+        "en": [
+          "mia"
+        ],
+        "zh": [
+          "人不见了"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:peel",
+      "en": "peel",
+      "zh": "保护队友",
+      "category": "tactic",
+      "aliases": {
+        "en": [
+          "peeling"
+        ],
+        "zh": [
+          "保后排"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:pick",
+      "en": "pick",
+      "zh": "抓单",
+      "category": "tactic",
+      "aliases": {
+        "en": [
+          "pickoff",
+          "pick off"
+        ],
+        "zh": [
+          "抓落单"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:power spike",
+      "en": "power spike",
+      "zh": "强势期",
+      "category": "tactic",
+      "aliases": {
+        "en": [
+          "powerspike"
+        ],
+        "zh": [
+          "强势节点"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:push",
+      "en": "push",
+      "zh": "推进",
+      "category": "tactic",
+      "aliases": {
+        "en": [
+          "pushing",
+          "pushed"
+        ],
+        "zh": [
+          "压线"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ],
+      "notes": "指兵线或目标。按钮等动作按原义。"
+    },
+    {
+      "id": "community:push the lane",
+      "en": "push the lane",
+      "zh": "推线",
+      "category": "tactic",
+      "aliases": {
+        "en": [
+          "push lane",
+          "push the wave"
+        ],
+        "zh": [
+          "推兵线"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:reset",
+      "en": "reset",
+      "zh": "拉开重整",
+      "category": "tactic",
+      "aliases": {
+        "en": [],
+        "zh": [
+          "回撤重整"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:snowball",
+      "en": "snowball",
+      "zh": "滚雪球",
+      "category": "tactic",
+      "aliases": {
+        "en": [
+          "snowballing"
+        ],
+        "zh": [
+          "滚优势"
+        ]
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:wave",
+      "en": "wave",
+      "zh": "兵线",
+      "category": "tactic",
+      "aliases": {
+        "en": [
+          "trooper wave",
+          "creep wave"
+        ],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "https://deadlock.wiki/Glossary"
+      ]
+    }
+  ],
+  "review": [
+    {
+      "en": "temple crab",
+      "zh": "螃蟹王",
+      "category": "neutral",
+      "status": "unverified",
+      "notes": "未核对到当前版本通用名称，不进入索引。",
+      "source": [
+        "manual-review"
+      ]
+    },
+    {
+      "en": "yellow lane",
+      "zh": "黄线",
+      "category": "map",
+      "status": "unverified",
+      "notes": "车道叫法随地图改动，当前含义未确认，不进入索引。",
+      "source": [
+        "manual-review"
+      ]
+    },
+    {
+      "en": "shadow",
+      "zh": "隐身衣",
+      "category": "item",
+      "status": "unverified",
+      "notes": "可能指多件装备或普通阴影，不作为固定装备简称。",
+      "source": [
+        "manual-review"
+      ]
+    },
+    {
+      "id": "upgrade_high_impact_armor",
+      "en": null,
+      "zh": null,
+      "category": "item",
+      "status": "unverified",
+      "source": [
+        "citadel_gc_mod_names:upgrade_high_impact_armor"
+      ],
+      "notes": "缺少有效的简体中文显示标签或标签含变量。"
+    },
+    {
+      "id": "upgrade_slow_immunity",
+      "en": null,
+      "zh": null,
+      "category": "item",
+      "status": "unverified",
+      "source": [
+        "citadel_gc_mod_names:upgrade_slow_immunity"
+      ],
+      "notes": "缺少有效的简体中文显示标签或标签含变量。"
+    },
+    {
+      "id": "upgrade_camouflage",
+      "en": null,
+      "zh": null,
+      "category": "item",
+      "status": "unverified",
+      "source": [
+        "citadel_gc_mod_names:upgrade_camouflage"
+      ],
+      "notes": "缺少有效的简体中文显示标签或标签含变量。"
+    },
+    {
+      "id": "upgrade_regenerative_armor",
+      "en": null,
+      "zh": null,
+      "category": "item",
+      "status": "unverified",
+      "source": [
+        "citadel_gc_mod_names:upgrade_regenerative_armor"
+      ],
+      "notes": "缺少有效的简体中文显示标签或标签含变量。"
+    },
+    {
+      "id": "upgrade_aoe_tech_shield",
+      "en": null,
+      "zh": null,
+      "category": "item",
+      "status": "unverified",
+      "source": [
+        "citadel_gc_mod_names:upgrade_aoe_tech_shield"
+      ],
+      "notes": "缺少有效的简体中文显示标签或标签含变量。"
+    }
+  ]
+}
