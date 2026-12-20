@@ -211,6 +211,7 @@ function mask(cfg) {
 function maskCompact(cfg) {
   const c = normalize(cfg);
   const out = {
+    voiceEnabled:!!module.exports.voiceEnabled?.(),
     provider: c.provider,
     ui: Object.assign({}, DEFAULTS.ui, c.ui || {}),
   };

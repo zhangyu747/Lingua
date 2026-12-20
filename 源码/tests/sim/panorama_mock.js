@@ -187,15 +187,15 @@ function createSim(opts) {
         .replace(/^https:\/\/127\.0\.0\.1:8792/i, SHIM);
       httpGet(fetchUrl).then(function (res) {
         if (res.status !== 200) { slog("[cef] load " + fetchUrl.slice(0, 80) + " -> HTTP " + res.status); return; }
-        cef.loadPage(panel, base, res.body);
+        cef.loadPage(panel, base, res.body, frag);
       }).catch(function (e) {
         slog("[cef] load FAILED " + fetchUrl.slice(0, 80) + " : " + (e && e.message));
       });
     },
-    loadPage(panel, base, html) {
+    loadPage(panel, base, html, initialHash) {
       const m = html.match(/<script>([\s\S]*?)<\/script>/);
       const doc = { base: base, title: "" };
-      const entry = { base: base, doc: doc, hashListeners: [], hash: "" };
+      const entry = { base: base, doc: doc, hashListeners: [], hash: initialHash || "" };
       const sandbox = {
         console: { log: function () {}, error: function () {}, warn: function () {} },
         URLSearchParams: URLSearchParams,
@@ -256,7 +256,7 @@ function createSim(opts) {
 
   sim.runScripts = function (files) {
     files.forEach(function (f) {
-      const code = fs.readFileSync(f, "utf8");
+      const code = opts.transform ? opts.transform(f,fs.readFileSync(f,"utf8")) : fs.readFileSync(f, "utf8");
       try {
         vm.runInContext(code, ctx, { filename: path.basename(f), timeout: 15000 });
         slog("[sim] loaded " + path.basename(f) + " (" + code.length + " chars)");
@@ -274,6 +274,7 @@ function createSim(opts) {
     });
   };
 
+  sim.dispose=()=>{for(const timer of scheduled.values())clearTimeout(timer);scheduled.clear();};
   sim.makePanel = makePanel;
   sim.$ = $;
   sim.panels = panels;

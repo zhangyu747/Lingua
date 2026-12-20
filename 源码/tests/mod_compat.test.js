@@ -24,7 +24,7 @@ test("聊天布局按完整资源路径判断",()=>{
   assert.equal(chatLayout(fixture("foreign","panorama/other","chat")),false);
   assert.equal(chatLayout(fixture("hud","panorama/layout","hudchat",1)),true);
   assert.equal(chatLayout(fixture("chat","Panorama/Layout","Chat")),true);
-  assert.equal(chatLayout(path.resolve(__dirname,"../../本机资源/07-final/pak01_dir.vpk")),true);
+  assert.equal(chatLayout(path.resolve(__dirname,"../release-assets/pak01_dir.vpk")),true);
 });
 test("损坏的目录树不能判断为安全",()=>{
   const file=path.join(root,"bad");

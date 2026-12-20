@@ -37,7 +37,8 @@ async function observeRequest(operation, options, readUsage = false) {
 }
 
 const H = require("./history");
-function createStatistics(file, clock=Date.now) {
+const billing=require("./billing");
+function createStatistics(file, clock=Date.now, prices=()=>({})) {
   let history=H.fresh(clock()), timer, dirty=false, storageError=null, memo, current;
   if (file && fs.existsSync(file)) {
     try {
@@ -75,6 +76,7 @@ function createStatistics(file, clock=Date.now) {
   }
   function api(id, model, event) {
     const d=record(), row=H.entry(d.engines,id,H.engine);
+    billing.record(d,"text",id,model,event.usage||{},prices(),clock());
     row.requests++;
     row[event.outcome]++;
     row.lastMs=round(event.duration);
@@ -113,7 +115,7 @@ function createStatistics(file, clock=Date.now) {
     const legacy=history.legacyDaily?.date===date?history.legacyDaily.count:null;
     const count=known||legacy!=null?(d?.requests||0)+(legacy||0):null;
     const totals=d?.usage.map(([,u])=>u.total).filter(n=>n!=null)||[];
-    return {date,translations:count,legacy:legacy||0,known,
+    return {date,estimates:billing.aggregate([d]),translations:count,legacy:legacy||0,known,
       successRate:d?.requests?(d.requests-d.failures)/d.requests:null,
       averageMs:average(d?.latencies||[]),tokens:totals.length?totals.reduce((a,b)=>a+b,0):null};
   }
@@ -145,19 +147,38 @@ function createStatistics(file, clock=Date.now) {
       return { model: row.model, samples: row.samples, inputTokens: row.input, outputTokens: row.output,
         totalTokens: row.total, estimated, pricedResponses: estimated === null ? 0 : row.billableSamples };
     });
-    const value={today:point(today).translations,range,series:series?points:undefined,countOnly,unknownDays,legacyRequests:all?history.legacy?.requests||0:0, measured:requests, since, storageError, successes: requests - failures, successRate: requests ? (requests - failures) / requests : null,
+    const estimates={disclaimer:billing.disclaimer,range:billing.aggregate(rows),
+      today:billing.aggregate([history.days[today]]),total:billing.aggregate(Object.values(history.days))};
+    // Existing manually priced profiles keep their original legacy display.
+    // The classified estimates above always contain the CNY reference values.
+    const automatic=!Object.keys(pricing.models||{}).length;
+    if(automatic){
+      for(const row of costRows){
+        const charges=estimates.range.models.filter(x=>x.kind==="text"&&x.model===row.model&&x.priced);
+        if(charges.length){
+          row.estimated=charges.reduce((sum,r)=>sum+r.cny,0);
+          row.pricedResponses=charges.reduce((sum,r)=>sum+r.priced,0);
+        }
+      }
+    }
+    const value={estimates,today:point(today).translations,range,series:series?points:undefined,countOnly,unknownDays,legacyRequests:all?history.legacy?.requests||0:0, measured:requests, since, storageError, successes: requests - failures, successRate: requests ? (requests - failures) / requests : null,
       longText, fallbacks, translations: requests + countOnly, failures, coalesced, bingFallbacks, latestResult,
       latency: { averageMs:average(latencies), lastMs: latencies.length ? round(latencies.at(-1)) : null,
         last20AverageMs: average(latencies.slice(-20)), p95Ms: percentile95(latencies), samples: latencies.length },
       cache: { hits: cacheHits, misses: cacheMisses, hitRate: cacheHits + cacheMisses ? cacheHits / (cacheHits + cacheMisses) : null },
       engines: Object.fromEntries(engines.map(([id, { recent, ...row }]) => [id, { ...row,successRate:row.requests?row.success/row.requests:null,
         last20AverageMs: average(recent.slice(-20)), p95Ms: percentile95(recent) }])),
-      usage: costRows, cost: { currency: pricing.currency || "USD", estimate: pricedResponses ? cost : null, pricedResponses,
+      usage:costRows,cost:automatic?{currency:"CNY",estimate:estimates.range.cny,pricedResponses:estimates.range.priced,
+        estimated:true,disclaimer:billing.disclaimer}:{currency:pricing.currency||"USD",estimate:pricedResponses?cost:null,pricedResponses,
         estimated: true } };
   
     memo={key,value};return value;
   }
-  const events={outbound,compressed(){record().longText.compressions++;},api,result,
+  // Connectivity probes may consume paid tokens, but never count as chat messages.
+  function probe(id,model,event){
+    if(event.usage)billing.record(record(),"text",id,model,event.usage,prices(),clock());
+  }
+  const events={probe,outbound,compressed(){record().longText.compressions++;},api,result,
     cacheHit(){record().cacheHits++;},cacheMiss(){record().cacheMisses++;},joined(){record().coalesced++;}};
   // A reset retires the recorder for work already in flight, without canceling it.
   function session(){
@@ -168,6 +189,13 @@ function createStatistics(file, clock=Date.now) {
     }
     return current;
   }
-  return {flush,reset,session,snapshot,...events};
+  function voice(cfg,event) {
+    const u=event.usage||{};
+    billing.record(record(),"voice",cfg.provider,cfg.model,{
+      input:u.inputTokens,output:u.outputTokens,durationMs:event.durationMs,
+      serviceDurationMs:u.durationMs,unconfirmed:event.type!=="final"
+    },prices(),clock());
+  }
+  return {flush,reset,session,snapshot,voice,...events};
 }
 module.exports = { createStatistics, observeRequest };

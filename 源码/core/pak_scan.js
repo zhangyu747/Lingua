@@ -52,11 +52,11 @@ function scanAddons(addonsDir) {
     const full = path.join(addonsDir, f);
     let st;
     try {
-      st = fs.statSync(full);
+      st = fs.lstatSync(full);
     } catch (e) {
       continue;
     }
-    if (!st.isFile()) continue;
+    if (!st.isFile() || st.nlink !== 1) continue;
     if (st.size > MAX_SCAN_BYTES) {
       result.skipped += 1;
       continue;

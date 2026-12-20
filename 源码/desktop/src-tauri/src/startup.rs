@@ -4,7 +4,7 @@ use winreg::{RegKey, enums::*};
 use std::io::{self,ErrorKind};
 
 const RUN:&str = r"Software\Microsoft\Windows\CurrentVersion\Run";
-const ITEM:&str = "BabelTowerBridge";
+const ITEM:&str = "LinguaDesktop";
 fn prefs() -> &'static str {
     if is_deployed() {r"Software\Lingua\Desktop11"} else {r"Software\Lingua\Preview11"}
 }

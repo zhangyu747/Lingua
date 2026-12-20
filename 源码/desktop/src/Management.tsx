@@ -4,18 +4,20 @@ import {client} from './client'
 import type {Startup} from './contracts'
 import {Box,Row,Modal,t,useJob} from './ui'
 export function Management({live,setup}:{live:boolean;setup:()=>void}){
- const [status,S]=useState<Startup>(),[action,A]=useState<'cache'|'stats'>(),{busy,run,notify}=useJob()
+ const [status,S]=useState<Startup>(),[action,A]=useState<'cache'|'stats'|'prune'>(),{busy,run,notify}=useJob()
  const update=(patch:Partial<Startup>={})=>run(async()=>{
   if(!client.mock) S(await invoke<Startup>('startup_settings',patch))
   else S({...{login:false,autoService:true,preview:true,conflict:false},...status,...patch})
  },Object.keys(patch).length?t('启动设置已保存','Startup settings saved'):undefined)
  useEffect(()=>{void update()},[])
  const toggle=(key:'login'|'autoService')=><button type="button" role="switch" className="toggle" aria-checked={!!status?.[key]} disabled={busy||!status||(key==='login'&&status.conflict)} onClick={()=>void update({[key]:!status?.[key]})}>{status?(status[key]?t('已开启','On'):t('已关闭','Off')):'—'}<i/></button>
+ const [cache,B]=useState<{entries:number,bytes:number,expired:number}>()
+ useEffect(()=>{if(live&&!action)client.rpc('cache.status',{}).then(B).catch(()=>B(undefined))},[live,action])
  const reset=action==='stats'
- const label=reset?t('重置翻译统计','Reset statistics'):t('清除翻译缓存','Clear cache')
+ const label=action==='prune'?'清理临时数据':reset?t('重置翻译统计','Reset statistics'):t('清除翻译缓存','Clear cache')
  const confirm=()=>run(async()=>{
   if(reset){await client.rpc('stats.reset',{confirmed:true});notify(t('已重置全部翻译统计','Statistics reset'))}
-  else{const r=await client.rpc('cache.clear',{confirmed:true});notify(t('已清除缓存条数 · ','Entries cleared · ')+r.cleared)}
+  else{const r=await client.rpc(action==='prune'?'cache.prune':'cache.clear',{confirmed:true});notify(t('已清除缓存条数 · ','Entries cleared · ')+r.cleared)}
   A(undefined)
  })
  return <>
@@ -32,12 +34,14 @@ export function Management({live,setup}:{live:boolean;setup:()=>void}){
  {localStorage.getItem('setupPending')&&<p className="warn">{t('上次向导待完成 · ','Pending from last setup · ')}{localStorage.getItem('setupPending')}</p>}
  </Box>
  <Box title={t('数据管理','Data management')} icon="gear">
+ <p>{live?'服务运行中':'服务未运行'} · {live&&cache?cache.entries+' 条翻译缓存 · 约 '+cache.bytes+' 字节 · 已过期 '+cache.expired+' 条':'缓存占用未知'}</p>
+ <Row label="临时数据 · 仅过期缓存"><button disabled={!live||busy} onClick={()=>A('prune')}>清理临时数据</button></Row>
  <Row label={t('本次运行的翻译缓存','In-memory translations')}><button disabled={!live||busy} onClick={()=>A('cache')}>{t('清除翻译缓存','Clear cache')}</button></Row>
  <p>{t('释放本地缓存占用的内存，保留历史统计。','Release memory without affecting statistics.')}</p>
  <Row label={t('全部日期与累计数据','All daily and lifetime data')}><button className="danger" disabled={!live||busy} onClick={()=>A('stats')}>{t('重置翻译统计','Reset statistics')}</button></Row>
- <p>{live?t('两项操作均保留配置、词库与游戏插件。','Settings, glossary and plugin are retained.'):t('请先在首页启动翻译服务。','Start the service first.')}</p></Box>
+ <p>{live?t('以上操作均保留配置、词库与游戏插件。','Settings, glossary and plugin are retained.'):t('请先在首页启动翻译服务。','Start the service first.')}</p></Box>
  {action&&<Modal title={label} close={()=>{if(!busy)A(undefined)}}>
- <p className={reset?'warn':''}>{reset?t('全部每日和累计翻译统计将被清除，重置后无法恢复。已有翻译缓存会保留。','All statistics will be erased permanently. Cache is retained.'):t('确定清除内存中的翻译缓存？下次翻译相同内容时可能重新调用 API。历史统计不变。','Clear translations from memory? Future requests may use the API again. Statistics stay intact.')}</p>
+ <p className={reset?'warn':''}>{action==='prune'?'只移除已过期的翻译缓存。统计、密钥、配置和词库均保留。':reset?t('全部每日和累计翻译统计将被清除，重置后无法恢复。已有翻译缓存会保留。','All statistics will be erased permanently. Cache is retained.'):t('确定清除内存中的翻译缓存？下次翻译相同内容时可能重新调用 API。历史统计不变。','Clear translations from memory? Future requests may use the API again. Statistics stay intact.')}</p>
  <div className="actions"><button autoFocus disabled={busy} onClick={()=>A(undefined)}>{t('取消','Cancel')}</button><button className="danger push" disabled={busy||!live} onClick={confirm}>{t('确认','Confirm ')}{label}</button></div></Modal>}
  </>
 }

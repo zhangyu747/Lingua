@@ -96,7 +96,7 @@ function createLexicon(defaultFile, profileFile) {
   };
   return {
     get revision() { return revision; },
-    hints: (text, target, onCustom) => terminology.lookup(index, text, target, onCustom),
+    hints: (text, target, onCustom, onMatch) => terminology.lookup(index, text, target, onCustom, onMatch),
     meta,
     list({ query = "", category = "", customOnly = false, offset = 0, limit = 50 } = {}) {
       const search = typeof query === "string" ? terminology.normalize(query).slice(0, 96) : "";

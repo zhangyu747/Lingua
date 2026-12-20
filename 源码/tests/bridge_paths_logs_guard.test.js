@@ -75,7 +75,8 @@ if (sp) {
   }
 
   // 本机行为:装了 Deadlock 的机器必须能通过注册表/vdf 找到它(这是本条反馈的核心)
-  try {
+  if (process.env.LINGUA_TEST_REAL_GAME !== "1") console.log("SKIP | real Deadlock discovery (opt in with LINGUA_TEST_REAL_GAME=1)");
+  else try {
     const roots = sp.gameRoots("Deadlock").map(slash);
     check("本机 Deadlock 安装目录可被发现", roots.some(r => fs.existsSync(r)),
       JSON.stringify(roots));

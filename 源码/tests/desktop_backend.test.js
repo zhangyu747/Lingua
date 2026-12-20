@@ -105,8 +105,8 @@ test("private desktop API drives the actual bridge without changing the original
     await translate("Test Alias");
     const callsBeforeTerm=(await rpc("stats.get")).engines.deepseek.requests;
     const added = await rpc("lexicon.add", { term: { en: "Test Alias", zh: "测试术语", category: "sample", aliases: { en: ["alias-example"], zh: [] } } });
-    await translate("Test Alias");
-    assert.equal((await rpc("stats.get")).engines.deepseek.requests,callsBeforeTerm+1);
+    assert.equal(await translate("Test Alias"),"测试术语");
+    assert.equal((await rpc("stats.get")).engines.deepseek.requests,callsBeforeTerm);
     assert.equal((await rpc("lexicon.list", { query: "alias-example", category: "sample" })).total, 1);
     await rpc("lexicon.update", { id: added.id, term: { en: "Changed", zh: "已修改", category: "sample" } });
     const exported = await rpc("lexicon.export");
@@ -143,6 +143,8 @@ test("private desktop API drives the actual bridge without changing the original
     assert.equal(await outbound("MULTILINE 英文"), "Mina wait 12s 😀");
     assert.equal(await outbound("FAIL_BOTH", "translation", "en", 502), "provider_failed");
     await rpc("config.save", { parallel:false });
+    assert.equal((await rpc("system.overview")).connection.provider,"openai");
+    await rpc("config.save", { timeoutMs:1200 });
     assert.equal((await rpc("system.overview")).connection, null);
     assert.match(await outbound("CUT_TEST"), /Bing/);
     const sentence = "SEMANTIC_TEST 不要中路打 Mina，等12秒大招再去左路防守。" + "请大家耐心等队友集合。".repeat(8);

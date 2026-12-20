@@ -1,0 +1,23 @@
+{
+  "verified": "2026-12-18",
+  "currency": "CNY",
+  "sources": {
+    "aliyun": "https://help.aliyun.com/zh/model-studio/model-pricing",
+    "deepseek": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/"
+  },
+  "calendarSource": "https://www.gov.cn/zhengce/content/202511/content_7047090.htm",
+  "calendarYear": 2026,
+  "holidays": ["2026-01-01","2026-01-02","2026-01-03","2026-02-15","2026-02-16","2026-02-17","2026-02-18","2026-02-19","2026-02-20","2026-02-21","2026-02-22","2026-02-23","2026-04-04","2026-04-05","2026-04-06","2026-05-01","2026-05-02","2026-05-03","2026-05-04","2026-05-05","2026-06-19","2026-06-20","2026-06-21","2026-09-25","2026-09-26","2026-09-27","2026-10-01","2026-10-02","2026-10-03","2026-10-04","2026-10-05","2026-10-06","2026-10-07"],
+  "models": {
+    "aliyun/text/qwen-mt-flash": {"unit":"millionTokens","input":0.7,"output":1.95},
+    "aliyun/text/qwen-mt-lite": {"unit":"millionTokens","input":0.6,"output":1.6},
+    "aliyun/text/qwen-mt-plus": {"unit":"millionTokens","input":1.8,"output":5.4},
+    "aliyun/voice/paraformer-realtime-v2": {"unit":"second","price":0.00024},
+    "aliyun/voice/fun-asr-realtime": {"unit":"second","price":0.00033},
+    "aliyun/voice/qwen-audio-3.1-asr-flash-streaming": {"unit":"millionTokens","input":6,"output":4.5},
+    "deepseek/text/deepseek-flash": {"unit":"millionTokens","input":1,"cached":0.02,"output":4,"peak":{"input":2,"cached":0.04,"output":8}},
+    "deepseek/text/deepseek-v4-flash": {"alias":"deepseek/text/deepseek-flash"},
+    "deepseek/text/deepseek-v4-pro": {"unit":"millionTokens","input":4.5,"cached":0.15,"output":13.5,"peak":{"input":9,"cached":0.3,"output":27}},
+    "deepseek/voice/tools/asr": {"unit":"hour","price":0.78,"offer":0.39,"ceilSeconds":true}
+  }
+}

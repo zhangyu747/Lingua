@@ -1,5 +1,5 @@
 // Contributor: Thirt927 (https://github.com/Thirt927/BabelTower), merged 2026-08-13 under GPL-3.0
-// Babel Tower - 本地翻译桥服务器
+// Lingua - 本地翻译桥服务器
 //
 // 职责(只做翻译相关的事,不做通用代理):
 //   1. 为游戏内隐藏 HTML 面板提供桥页面(/bridge)
@@ -80,7 +80,21 @@ const { createLexicon } = require("./desktop/lexicon");
 const { createAdmin } = require("./desktop/admin");
 const desktopToken = process.env.BABEL_TOWER_DESKTOP_TOKEN;
 const outbound = require("./outbound");
-const statistics = desktopToken ? createStatistics(path.join(path.dirname(configStore.configPath()), "stats07.json")) : null;
+const statistics = desktopToken ? createStatistics(path.join(path.dirname(configStore.configPath()), "stats07.json"),Date.now,
+  ()=>{try{return configStore.load().desktop?.reference||{};}catch{return {};}}) : null;
+let speech=null,voiceChat=null;
+if(desktopToken){
+  try {
+    const {Voice}=require("./voice");
+    const {Chat}=require("./voice/chat");
+    speech=new Voice({dir:path.join(path.dirname(configStore.configPath()),"speech"),
+      translationFile:configStore.configPath(),onUsage:statistics.voice});
+    voiceChat=new Chat(speech,(payload,signal)=>runTranslate(configStore.load(),payload,false,signal));
+    configStore.voiceEnabled=()=>speech.settings.options.enabled;
+    configStore.speech=speech;
+    configStore.closeDraft=()=>voiceChat.close();
+  }catch{console.warn("[voice] voice_backend_unavailable");}
+}
 const quickchat = require("./quickchat");
 // Steam 库发现(2026-10-03 修「桥漏查 D 盘游戏日志」:不再写死两个盘符)
 const steamPaths = require("./steam_paths.js");
@@ -107,6 +121,10 @@ const btipcCh = new GameChannel();
 const btipcTrqInflight = new Set();
 
 function onBtipcGameLine(line) {
+  if(line.includes("[LCT] V3 ")){
+    if(/\[PanoramaScript\]\s+\[LCT\] V3 /.test(line))voiceChat?.pulse(line);
+    return;
+  }
   const parsed = btipcCh.parseGameLine(line);
   if (!parsed.ok) {
     if (parsed.skip) return; // 普通 [LCT] 行,与 BTIPC 无关
@@ -387,7 +405,12 @@ async function onBtipcTranslateReq(parsed) {
   let errMsg = null;
   try {
     if (env.op) {
-      out = JSON.stringify(await runBtipcOp(env.op, env.text, env.timeoutMs));
+      let message;
+      if(env.op==="config"){try{message=JSON.parse(env.text);}catch{}}
+      if(message?.get==="voice"){
+        const value=await voiceChat?.read(message)||"!";
+        out=message.panel?JSON.stringify({ok:true,voice:value}):value;
+      }else out=JSON.stringify(await runBtipcOp(env.op, env.text, env.timeoutMs));
     } else {
       const cfg = configStore.load();
       const result = await runTranslate(cfg, {
@@ -435,7 +458,7 @@ nameProtect.load();
 nameProtect.watchLocalization();
 const termIndex = desktopToken ? createLexicon(path.join(__dirname, "..", "config", "terminology.local.json"),
   path.join(path.dirname(configStore.configPath()), "terminology.custom.json")) : terminology.load();
-const desktopAdmin = desktopToken ? createAdmin({ saveCache: () => saveForUpdate(), clearCache: () => translationFlow.clear(), token: desktopToken, config: configStore, lexicon: termIndex,
+const desktopAdmin = desktopToken ? createAdmin({ cache:{status:()=>translationFlow.status(),prune:()=>translationFlow.prune()}, saveCache: () => saveForUpdate(), clearCache: () => translationFlow.clear(), token: desktopToken, config: configStore, lexicon: termIndex,
   stats: statistics, translateTest: (cfg, provider, text) => runTranslate(cfg, { provider, text }, true) }) : null;
 // 快捷语音模板:启动时从游戏本地化生成(失败不阻塞桥启动,客户端用兑底语料)
 // 2026-09-17 v3:原始模板字典(免正则),客户端 token 走查匹配
@@ -892,7 +915,13 @@ function appendChatLog(cfg, body) {
 }
 
 // ---------- 翻译执行 ----------
-async function runTranslate(cfg, payload, connectionOnly = false) {
+async function runTranslate(cfg, payload, connectionOnly = false, signal) {
+  if(speech && ((payload.provider||cfg.provider)==="aliyun"||cfg.fallbackProviders?.includes("aliyun"))) {
+    const model=speech.settings.options.translationModel||require("./providers/aliyun").models[0];
+    let apiKey="";
+    try {apiKey=speech.settings.translation().key;}catch{}
+    cfg={...cfg,aliyun:{apiKey,model}};
+  }
   const providerId = payload.provider || cfg.provider;
   const provider = providerRegistry.getProvider(providerId);
   if (!provider) {
@@ -902,10 +931,11 @@ async function runTranslate(cfg, payload, connectionOnly = false) {
   if (!text) throw Object.assign(new Error("空文本"), { status: 400 });
   if (text.length > MAX_TEXT_CHARS) throw Object.assign(new Error("文本过长"), { status: 400 });
   const started = performance.now();
-  const metrics = statistics?.session();
+  const recorder = statistics?.session();
+  const metrics = connectionOnly && recorder ? { api: recorder.probe } : recorder;
   let translation;
   try {
-    translation = await translateMessage(cfg, payload, providerId, provider, text, connectionOnly, metrics);
+    translation = await translateMessage(cfg, payload, providerId, provider, text, connectionOnly, metrics, signal);
     return translation;
   } catch (error) {
     if (!desktopToken) throw error;
@@ -917,7 +947,7 @@ async function runTranslate(cfg, payload, connectionOnly = false) {
   }
 }
 
-async function translateMessage(cfg, payload, providerId, provider, text, connectionOnly, statistics) {
+async function translateMessage(cfg, payload, providerId, provider, text, connectionOnly, statistics, signal) {
   const requested = Number(payload.timeoutMs);
   const timeoutMs = Math.min(2_147_483_647, Math.max(1,
     Math.floor(Number.isFinite(requested) && requested > 0 ? requested : cfg.timeoutMs)));
@@ -939,17 +969,23 @@ async function translateMessage(cfg, payload, providerId, provider, text, connec
     [id, settings.model, settings.baseUrl, settings.endpoint, settings.region]);
   const parallel = !connectionOnly && cfg.desktop?.parallel === true;
   const sendPlan = connectionOnly ? null : outbound.plan(text, baseOpts.targetLanguage, payload.outgoing);
-  const key = JSON.stringify([sendPlan, termIndex.revision, scope, parallel, baseOpts.targetLanguage, baseOpts.sourceLanguage, text]);
+  const english = outbound.preserveEnglish(text,baseOpts.targetLanguage,sendPlan);
+  const body = english?.body ?? text;
+  const match = contextual ? terminology.gameTerms(termIndex,body,baseOpts.targetLanguage) : null;
+  const revision = match?.tactical || match?.binding.length || english ? termIndex.revision + ":terms-28" : termIndex.revision;
+  const key = JSON.stringify([sendPlan, revision, scope, parallel, baseOpts.targetLanguage, baseOpts.sourceLanguage, text]);
   let style;
   if (!connectionOnly) {
     const cached = translationFlow.cached(key);
     if (cached) { statistics?.cacheHit(); return { ...cached, viaCache: true }; }
     statistics?.cacheMiss();
     let dictHit = dictionary.lookup(text, baseOpts.targetLanguage);
+    if (!dictHit && match?.call) dictHit={translation:match.call,detectedLanguage:"en",viaDictionary:true};
+    if (!dictHit && english?.direct) dictHit={translation:text,detectedLanguage:"en",viaDictionary:true};
+    if (!dictHit && match?.binding.length===1 && terminology.normalize(text)===terminology.normalize(match.binding[0][0]) && !sendPlan?.gameEnglish)
+      dictHit={translation:match.binding[0][1],viaDictionary:true};
     if (!dictHit && sendPlan?.gameEnglish) {
-      const custom = new Set();
-      const terms = termIndex.hints(text, baseOpts.targetLanguage, pair => custom.add(pair));
-      style = outbound.gameStyle(text, terms, custom);
+      style = outbound.gameStyle(text, match.hints, match.custom);
       if (style.direct) dictHit = { translation: style.direct, detectedLanguage: "zh", viaDictionary: true };
     }
     if (dictHit) {
@@ -958,7 +994,9 @@ async function translateMessage(cfg, payload, providerId, provider, text, connec
     }
   }
   const operation = async () => {
-    let hints, rejected;
+    let rejected;
+    const binding = match?.binding.map(pair=>style?.terms[match.hints.indexOf(pair)]??pair)??[];
+    let substituted;
     if (sendPlan?.budget <= 0) {
       statistics?.outbound(sendPlan, text.length, 0, "outbound_overflow"); throw Error("outbound_overflow");
     }
@@ -971,18 +1009,26 @@ async function translateMessage(cfg, payload, providerId, provider, text, connec
       }
       if (id === "openai" && contextual) {
         opts.compactInstruction = outbound.instruction(sendPlan);
-        if (opts.compactInstruction) statistics?.compressed();
+        if (opts.compactInstruction) statistics?.compressed?.();
         if (style) opts.compactInstruction += style.prompt;
-        hints ??= style?.terms ?? termIndex.hints(text, baseOpts.targetLanguage);
+        const hints = style?.terms ?? match.hints;
         if (hints.length) opts.terminology = hints;
       }
-      if (statistics && (id === "openai" || id === "bing")) {
+      if (id==="aliyun" && binding.length) opts.terminology=binding;
+      let input=body;
+      if(id!=="openai" && id!=="aliyun" && binding.length){
+        // Preserve the Chinese verb context for auto-detection. gameStyle already shortens ult/cd.
+        const pairs=style?binding.filter(([from,to])=>!["ult","cd"].includes(to)||match.custom.has(match.hints.find(p=>p[0]===from))):binding;
+        input=substituted??=terminology.substitute(body,pairs);
+        if(input!==body && opts.sourceLanguage==="auto" && sendPlan?.gameEnglish)opts.sourceLanguage="zh-Hans";
+      }
+      if (statistics && (id === "openai" || id === "bing" || id === "aliyun")) {
         opts.onApiResult = event => statistics.api(engine, model, event);
-        return { ...await adapter.translate(text, opts), engine };
+        return { ...await adapter.translate(input, opts), engine };
       }
       const start = performance.now();
       try {
-        const result = await adapter.translate(text, opts);
+        const result = await adapter.translate(input, opts);
         statistics?.api(engine, model, { duration: performance.now() - start, outcome: "success" });
         return { ...result, engine };
       } catch (error) {
@@ -996,8 +1042,9 @@ async function translateMessage(cfg, payload, providerId, provider, text, connec
     };
     const checked = async (entry, budget) => {
       try {
-        const result = await translate(entry, budget);
+        const result = terminology.guarded(await translate(entry, budget),match?.named);
         if (style) result.translation = style.shorten(result.translation);
+        if(english?.body) result.translation=english.prefix+result.translation+english.suffix;
         return outbound.validate(result, sendPlan);
       }
       catch (e) {
@@ -1007,7 +1054,7 @@ async function translateMessage(cfg, payload, providerId, provider, text, connec
     };
     let result;
     try {
-      result = await translateWithBudget(timeoutMs, primary, fallbacks, checked, onFallback, parallel);
+      result = await translateWithBudget(timeoutMs, primary, fallbacks, checked, onFallback, parallel,signal);
       if (sendPlan) statistics?.outbound(sendPlan, text.length, result.translation.length, "validated");
     } catch (e) {
       if (sendPlan) statistics?.outbound(sendPlan, text.length, rejected?.size,
@@ -1016,7 +1063,7 @@ async function translateMessage(cfg, payload, providerId, provider, text, connec
     }
     return result;
   };
-  return connectionOnly ? operation() : translationFlow.share(key, timeoutMs, operation, statistics?.joined);
+  return connectionOnly || signal ? operation() : translationFlow.share(key, timeoutMs, operation, statistics?.joined);
 }
 
 // ---------- 桥页面(供游戏内隐藏 HTML 面板加载) ----------
@@ -1324,6 +1371,9 @@ if (p === "/api/v1/health") {
       // 2026-10-16 实车:B 方案后读经 https 进来,带 get 的握手被当普通读回
       // maskCompact(无 fingerprint)→ 游戏侧 bad_handshake。与 runBtipcOp 的
       // op=config 分支同序:get 优先、两者互斥;get 读不落盘。
+      if(bodyObj?.get==="voice"&&bodyObj.panel===true){
+        return sendJson(res,200,{ok:true,voice:await voiceChat?.read(bodyObj)||"!"});
+      }
       if (bodyObj && typeof bodyObj.get === "string") {
         sendJson(res, 200, runBtipcGet(bodyObj));
         return;
@@ -1519,6 +1569,7 @@ const requestHandler = (req, res) => {
       const json = parseJson(Buffer.concat(parts).toString("utf8"));
       if (json === null) return fail(400, "invalid_json");
       const response = await desktopAdmin.call(json);
+      if(response.status===200 && ["config.save","voice.configure"].includes(json.method))onConfigSaved();
       return sendJson(res, response.status, response.body);
     })().catch(() => { if (!res.headersSent) fail(500, "internal_error"); });
     return;
@@ -1542,6 +1593,13 @@ const requestHandler = (req, res) => {
 
   // BTIPC v1 下行(规格 docs/btipc-v1.md §3.1/§6):每面板一位 —— 位=1 → 200 PNG,位=0 → 404。
   // 帧号只由轮号现算 idx = r - frameStartRound(§4.0 幂等),未知窗口 → 404。
+  if(url.pathname==="/voice/ready" && req.method==="GET"){
+    res.setHeader("Cache-Control","no-store");
+    const id=url.searchParams.get("s"), state=url.searchParams.get("rec");
+    if(!(state===null ? voiceChat?.ready(id) : voiceChat && voiceChat.recording(id)===(state==="1"))){res.statusCode=404;res.end();return;}
+    res.setHeader("Content-Type","image/png");
+    res.end(makeRgbPng(1,1));return;
+  }
   if (url.pathname === "/btipc/dl") {
     touchChannel("btpcDl");
     const out = btipcCh.serveDL({
@@ -1774,7 +1832,7 @@ function startGameLogTail() {
         }
         if (hit) {
 
-          emit(line);
+          if(!line.includes("[LCT] V3 "))emit(line);
           onBtipcGameLine(line); // BTIPC REQ/CAN(非 BTIPC 行在解析内静默忽略)
           contBudget = 3; // 命中行之后同批的后续行视作多行消息续行
         } else if (contBudget > 0) {

@@ -47,7 +47,7 @@ https.request = function (url, opts, onResponse) {
           fs.appendFileSync(process.env.TERMINOLOGY_TEST_REQUESTS, JSON.stringify({ host, data }) + "\n");
         }
         response.statusCode = 200;
-        result = [{ translations: [{ text: translations.get(data[0]) || "mock translation" }] }];
+        result = [{ translations: [{ text: data[0]==="沃督 bought 传送石." ? "沃督买了传送石。" : translations.get(data[0]) || "mock translation" }] }];
       } else {
         response.statusCode = 404;
         result = {};

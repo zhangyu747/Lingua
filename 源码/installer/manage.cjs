@@ -4,7 +4,10 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const {join,resolve,dirname}=path;
 const [action,mode,selected,previous,removePlugin,removeSettings,removeHistory]=process.argv.slice(2);
 const lab=mode==='lab', marker=lab?'lab-12':'deployed-12', exe='lingua-desktop-12.exe';
-const source=dirname(__dirname), target=resolve(selected),old=previous?resolve(previous):null;
+const source=dirname(__dirname), target=resolve(selected);
+const registered=previous?resolve(previous):null;
+const old=registered && fs.existsSync(registered) ? registered :
+  fs.existsSync(join(target,'runtime',marker)) ? target : null;
 const home=join(process.env.LOCALAPPDATA,lab?'local.lingua.desktop12-lab':'local.lingua.desktop12');
 const conf=join(home,'profile/config'), manifest='runtime/files.json';
 const hash=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
@@ -23,18 +26,21 @@ function checkDir(p){
   [home,process.env.SystemRoot,process.env.USERPROFILE,process.env.LOCALAPPDATA].some(x=>same(p,x)||x.toLowerCase().startsWith(p.toLowerCase()+'\\'))||
   p.toLowerCase().startsWith(home.toLowerCase()+'\\')||/\\(steamapps|windows)(\\|$)/i.test(p))fail();
 }
-const legacy=old && fs.existsSync(join(old,'runtime',lab?'lab-11':'deployed-11'));
-const oldExe=legacy?'lingua-desktop-11.exe':exe;
-function inventory(root,installed,prior11=false){
- const main=prior11?oldExe:exe,tag=prior11?(lab?'lab-11':'deployed-11'):marker;
+const tagPrefix=lab?'lab-':'deployed-';
+const legacy=old && [11,10].find(n=>fs.existsSync(join(old,'runtime',tagPrefix+n)));
+const oldExe=legacy?'lingua-desktop-'+legacy+'.exe':exe;
+function inventory(root,installed,prior11=false,repair=false){
+ const main=prior11?oldExe:exe,tag=prior11?tagPrefix+legacy:marker;
  const file=join(root,manifest);
  guard(file);
  const files=JSON.parse(fs.readFileSync(file));
  if(!files[main]||!files['runtime/portable-node/node.exe']||!files['runtime/LinguaSupport.exe'])fail();
  for(const [name,h] of Object.entries(files)){
-  if(!/^(lingua-desktop-1[12]\.exe|runtime\/[-a-z0-9_.\/]+)$/i.test(name)||name.split('/').includes('..'))fail();
+  if(!/^(lingua-desktop-1[012]\.exe|runtime\/[-a-z0-9_.\/]+)$/i.test(name)||name.split('/').includes('..'))fail();
   const f=join(root,name);guard(f);
-  if(!fs.existsSync(f)||hash(f)!==h)fail(13);
+  if(!fs.existsSync(f)||hash(f)!==h){
+   if(!repair || !Object.hasOwn(incoming,name) || incoming[name]!==h)fail(13);
+  }
  }
  const list=[...Object.keys(files),manifest];
  if(installed){
@@ -49,7 +55,7 @@ function run(tool,args,code,timeout=35000){
  if(c.status!==0)fail(code);
 }
 function stop(root){
- if(require('./core/desktop/game_status').processRunning()!==false)fail(11);
+ if(!lab && require('./core/desktop/game_status').processRunning()!==false)fail(11);
  run(join(__dirname,'LinguaSupport.exe'),['stop',join(root,oldExe)],12);
 }
 function erase(root,list){
@@ -63,10 +69,12 @@ function erase(root,list){
  }
 }
 function migrate(){
- const src=join(process.env.LOCALAPPDATA,lab?'local.lingua.desktop11-lab':'local.lingua.desktop11');
+ const src=join(process.env.LOCALAPPDATA,'local.lingua.desktop'+legacy+(lab?'-lab':''));
  guard(src);guard(home);
  if(!fs.existsSync(src))return;
- if(fs.existsSync(home))fail(19);
+ if(fs.existsSync(join(conf,'config.json')))return false;
+ if(fs.existsSync(home)&&fs.readdirSync(home).length)fail(19);
+ if(fs.existsSync(home))fs.rmdirSync(home);
  const stage=home+'.migrate-'+crypto.randomUUID();
  fs.mkdirSync(stage);
  function copyTree(from,to){
@@ -97,16 +105,33 @@ function renameProgram(from,to){
   }
  }
 }
-function install(){
+let incoming;
+async function updateOwnedPlugin(){
+ if(lab || !fs.existsSync(join(conf,'plugin/installed.json')))return;
+ guard(join(conf,'plugin/installed.json'));
+ process.env.LINGUA_MODE='live';
+ const api=require(join(target,'runtime/core/desktop/plugin_manager')).createPluginManager(conf);
+ const s=api['plugin.status']();
+ if(!s.legacy || s.ownership!=='lingua' || s.running!==false || !s.installedVpk)return;
+ const plan=api['plugin.preview']({action:'repair'});
+ if(!plan.writable || plan.steps.length!==1 || plan.steps[0].kind!=='write' || !same(plan.steps[0].file,s.installedVpk))return;
+ api['plugin.repair']({id:plan.id,confirmed:true});
+ let result;
+ do{await new Promise(resolve=>setTimeout(resolve,90));result=api['plugin.progress']();}while(result.state==='running');
+ if(result.state!=='done')fail(14);
+}
+async function install(){
  checkDir(target);
  const prior=old&&same(target,old);
  if(!prior&&fs.existsSync(target)&&fs.readdirSync(target).length)fail(10);
  if(old&& !prior && (target.toLowerCase().startsWith(old.toLowerCase()+'\\')||old.toLowerCase().startsWith(target.toLowerCase()+'\\')))fail();
  const list=inventory(source,false);
+ incoming=JSON.parse(fs.readFileSync(join(source,manifest)));
  let existing;
  if(old){
   checkDir(old);
-  existing=inventory(old,true,legacy);
+  existing=inventory(old,true,legacy,prior&&!legacy);
+  existing=existing.filter(name=>fs.existsSync(join(old,name)));
   if(prior&&fs.readdirSync(old,{recursive:true,withFileTypes:true}).some(e=>!e.isDirectory()&&!existing.includes(path.relative(old,join(e.parentPath,e.name)).split(path.sep).join('/'))))fail(13);
  }
  const id=crypto.randomUUID(),temp=target+'.new-'+id,backup=target+'.old-'+id;
@@ -126,6 +151,7 @@ function install(){
   else if(fs.existsSync(target))fs.rmdirSync(target);
   if(legacy)copied=migrate();
   renameProgram(temp,target);
+  try{inventory(target,true);}catch(e){renameProgram(target,temp);throw e;}
  }catch(e){
   if(moved)renameProgram(backup,target);
   if(copied)fs.renameSync(home,home+'.retained-'+id);
@@ -133,10 +159,12 @@ function install(){
   try{erase(temp,ready);}catch{}
   throw e;
  }
- if(old){
-  try{erase(prior?backup:old,existing);}
+ // Never remove a registered copy from an archive or a nonstandard directory.
+ if(prior){
+  try{erase(backup,existing);}
   catch{process.exitCode=18;}
  }
+ try{await updateOwnedPlugin();}catch{process.exitCode=20;}
 }
 function removePrivate(p){
  guard(p);
@@ -159,7 +187,7 @@ async function removeWebProfile(){
 }
 async function uninstall(){
  checkDir(target);
- if(!same(source,target)||!old||!same(old,target))fail();
+ if(!same(source,target)||!registered||!same(registered,target))fail();
  inventory(target,true);
  guard(home);guard(conf);
  stop(target);
@@ -177,18 +205,19 @@ async function uninstall(){
  }
  if(removeSettings==='1')await removeWebProfile();
  if(!lab)run(join(__dirname,'LinguaSupport.exe'),['remove'],15,120000);
- if(removeHistory==='1')removePrivate(join(conf,'stats07.json'));
+ if(removeHistory==='1'){removePrivate(join(conf,'stats07.json'));removePrivate(join(conf,'speech/voice-usage.json'));}
  if(removeSettings==='1'){
-  for(const item of ['config.json','config.json.tmp','terminology.custom.json','gamenames.json','quickchat.json','dictionary.json','logs'])removePrivate(join(conf,item));
+  for(const item of ['speech/voice.json','config.json','config.json.tmp','terminology.custom.json','gamenames.json','quickchat.json','dictionary.json','logs'])removePrivate(join(conf,item));
   removePrivate(join(home,'profile/temp'));
   const plug=join(conf,'plugin');guard(plug);
   if(!['installed.json','pending.json'].some(f=>fs.existsSync(join(plug,f))))removePrivate(plug);
  }
- for(const p of [conf,join(home,'profile'),home])if(fs.existsSync(p)&&!fs.readdirSync(p).length)fs.rmdirSync(p);
+ for(const p of [join(conf,'speech'),conf,join(home,'profile'),home])if(fs.existsSync(p)&&!fs.readdirSync(p).length)fs.rmdirSync(p);
 }
 (async()=>{
  if(!['lab','live'].includes(mode))fail();
- if(action==='install')install();
+ if(action==='install')await install();
  else if(action==='uninstall')await uninstall();
  else fail();
 })().catch(e=>{process.exitCode=e.exit||16;});
+

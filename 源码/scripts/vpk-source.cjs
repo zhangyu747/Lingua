@@ -5,7 +5,7 @@ const {resource}=require('./vpk-resource');
 const {createHash}=require('node:crypto'),{crc32}=require('node:zlib');
 const [mode,dir,out]=process.argv.slice(2);
 if(!dir||!['extract','pack'].includes(mode)||(mode==='pack'&&!out))throw Error('extract <dir> | pack <dir> <output.vpk>');
-const b=fs.readFileSync(path.join(__dirname,'../../本机资源/07-final/pak01_dir.vpk'));
+const b=fs.readFileSync(path.join(__dirname,'../release-assets/pak01_dir.vpk'));
 if(mode==='extract')fs.mkdirSync(dir,{recursive:true});
 for(const suffix of ['','_i18n','_exp','_panel','_btipc']){
  const stem='lingua_chat'+suffix,r=resource(b,'panorama/scripts/'+stem+'.vjs_c');
@@ -14,7 +14,8 @@ for(const suffix of ['','_i18n','_exp','_panel','_btipc']){
  if(at<0)throw Error('script boundary');
  const data=r.bytes.subarray(at),file=path.join(dir,stem+'.js');
  if(mode==='extract'){fs.writeFileSync(file,data,{flag:'wx'});continue}
- const code=fs.readFileSync(file);
+ // Reproduce the LF-encoded voice32 scripts even after a Windows checkout.
+ const code=Buffer.from(new TextDecoder("utf-8",{fatal:true}).decode(fs.readFileSync(file)).replace(/\r\n/g,"\n"));
  new vm.Script(new TextDecoder('utf-8',{fatal:true}).decode(code));
  if(code.length>data.length)throw Error('Compiled resource capacity exceeded: '+stem);
  data.fill(32);code.copy(data);b.writeUInt32LE(crc32(r.bytes),r.crcOffset);

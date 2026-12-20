@@ -71,8 +71,11 @@ ok(/"\.\/tls_guard\.js"/.test(bridge), "tls_guard 进入桥的模块完整性自
 
 // ---------- ⑤ 出包闸:随包 Node 版本下限 ----------
 console.log("--- 出包闸:随包 Node 不得低于安全下限 ---");
-const pkg = read("../打包/制作.ps1");
-ok(pkg.includes("Get-FileHash $bin") && pkg.includes("1C63F1417E2E26D83CA9A9EC1D548524AB1305BC7209D90EBCA56257FF0D84ED"),"打包固定 Node 二进制哈希");
+const runtime = JSON.parse(read("installer/node-runtime.json"));
+const verifier = read("installer/verify-node.ps1");
+ok(runtime.version === "26.15.1" && runtime.source === "https://nodejs.org/dist/v26.15.1/win-x64/node.exe" &&
+  runtime.sha256 === "b1ace379282a421fdd144e7b4b6870bec23daba268f8919e3405b307d7c5500e" &&
+  verifier.includes("Get-FileHash") && verifier.includes("Get-AuthenticodeSignature"),"打包固定已修复的官方 Windows x64 Node SHA-256 与签名");
 ok(read("../打包/manifest.cjs").includes("runtime/core/tls_guard.js"),"打包验证 TLS 模块");
 console.log("RESULT: PASS " + pass + " / FAIL " + fail);
 process.exit(fail > 0 ? 1 : 0);

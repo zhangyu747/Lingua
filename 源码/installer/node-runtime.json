@@ -1,0 +1,10 @@
+{
+  "name": "Node.js",
+  "version": "26.15.1",
+  "architecture": "win-x64",
+  "source": "https://nodejs.org/dist/v26.15.1/win-x64/node.exe",
+  "sha256": "b1ace379282a421fdd144e7b4b6870bec23daba268f8919e3405b307d7c5500e",
+  "release_note": "https://nodejs.org/en/blog/release/v26.15.1",
+  "security_notice": "https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability",
+  "addresses": "CVE-2026-143945"
+}

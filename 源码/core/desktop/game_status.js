@@ -7,6 +7,8 @@ const steam = require("../steam_paths");
 
 // A Steam build and a client number must be verified together.
 const supportedGames = [
+  { build: "27545739", client: "6916", source: "user", verifiedPlugin: "1.2.5-6726-btipc14-voice32" },
+  { build: "27542049", client: "6915", source: "user" },
   { build: "27334807", client: "6913", source: "user" },
   { build: "27303976", client: "6909", source: "baseline" },
 ];
@@ -78,22 +80,19 @@ function launchOption(steamRoot) {
 
 function installedAddon(citadel) {
   const folder = path.join(citadel, "addons");
-  if (!fs.existsSync(folder)) return null;
-  for (const name of fs.readdirSync(folder)) {
+  const { resourcePaths } = require("./mod_compat");
+  let names;
+  try { names = fs.readdirSync(folder); } catch { return null; }
+  for (const name of names) {
     if (!/^pak\d+_dir\.vpk$/i.test(name)) continue;
     const file = path.join(folder, name);
-    if (!fs.statSync(file).isFile()) continue;
-    const fd = fs.openSync(file, "r");
+    // This is a convenience read. Ownership and lock decisions happen in
+    // plugin_inventory after validating paths and all active mounts.
     try {
-      const header = Buffer.alloc(28);
-      if (fs.readSync(fd, header) < 28 || header.readUInt32LE(0) !== 0x55aa1234) continue;
-      const version = header.readUInt32LE(4);
-      const length = header.readUInt32LE(8);
-      if ((version !== 1 && version !== 2) || !length || length > 8 * 1024 * 1024) continue;
-      const tree = Buffer.alloc(length);
-      if (fs.readSync(fd, tree, 0, length, version === 1 ? 12 : 28) === length &&
-          tree.includes(Buffer.from("lingua_chat\0")) && tree.includes(Buffer.from("panorama/scripts\0"))) return file;
-    } finally { fs.closeSync(fd); }
+      const st = fs.lstatSync(file);
+      if (!st.isFile() || st.nlink !== 1) continue;
+      if (resourcePaths(file)?.has?.("panorama/scripts/lingua_chat.vjs_c")) return file;
+    } catch { /* unreadable candidates are handled in plugin inventory */ }
   }
   return null;
 }

@@ -46,6 +46,12 @@ function createTranslationFlow(now = Date.now) {
   }
 
   return { cached, share,
+    status() {
+      let expired=0,bytes=0;
+      for(const pair of cache){bytes+=Buffer.byteLength(JSON.stringify(pair));if(pair[1].expiresAt<=now())expired++;}
+      return {entries:cache.size,bytes,expired};
+    },
+    prune(){const before=cache.size;for(const [k,v] of cache)if(v.expiresAt<=now())cache.delete(k);return {cleared:before-cache.size};},
     snapshot() { return [...cache].filter(([,entry])=>entry.expiresAt>now()); },
     restore(entries) { for(const [key,entry] of entries.slice(-CACHE_LIMIT)) if(entry.expiresAt>now()) cache.set(key,entry); },
     clear() { const cleared = cache.size; cache.clear(); generation++; return { cleared }; } };
@@ -82,8 +88,9 @@ function requestBefore(deadline, translate, groupSignal) {
   });
 }
 
-async function translateWithBudget(timeoutMs, primary, fallbacks, translate, onFallback, parallel = false) {
+async function translateWithBudget(timeoutMs, primary, fallbacks, translate, onFallback, parallel = false, external) {
   // Leave time for the bridge response to reach the in-game caller.
+  external?.throwIfAborted();
   const returnMargin = Math.min(750, Math.floor(timeoutMs * 0.1));
   const budget = timeoutMs - returnMargin;
   const deadline = performance.now() + budget;
@@ -96,10 +103,11 @@ async function translateWithBudget(timeoutMs, primary, fallbacks, translate, onF
     const contestants = plan.slice(0, 2);
     try {
       return await Promise.any(contestants.map((entry, index) =>
-        requestBefore(deadline, options => translate(entry, options), group.signal).then(result => ({
+        requestBefore(deadline, options => translate(entry, options), external?AbortSignal.any([group.signal,external]):group.signal).then(result => ({
           ...result, provider: entry.id, viaParallel: true, ...(index === 1 ? { viaFallback: true } : {}),
         }))));
     } catch (error) {
+      external?.throwIfAborted();
       for (const [index, failure] of error.errors.entries()) errors.push(`${contestants[index].id}: ${failure?.message || failure}`);
       plan = plan.slice(2);
     } finally {
@@ -111,10 +119,11 @@ async function translateWithBudget(timeoutMs, primary, fallbacks, translate, onF
     const limit = isPrimary ? deadline - fallbackReserve : deadline;
     if (performance.now() >= deadline) break;
     try {
-      const result = await requestBefore(limit, budgetOpts => translate(entry, budgetOpts));
+      const result = await requestBefore(limit, budgetOpts => translate(entry, budgetOpts), external);
       if (!isPrimary) onFallback(entry.id, errors[0]);
       return { ...result, provider: entry.id, ...(!isPrimary ? { viaFallback: true } : {}) };
     } catch (error) {
+      external?.throwIfAborted();
       errors.push(`${entry.id}: ${error?.message || error}`);
     }
   }

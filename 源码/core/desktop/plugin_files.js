@@ -38,7 +38,9 @@ function transaction(folder, roots, verifyTarget, hook) {
   const record = path.join(folder, "installed.json");
   const last = path.join(folder, "last.json");
   const lock = path.join(folder, "operation.lock");
+  for (const file of [journal,record,last,lock]) guard(file,[folder]);
   function acquire() {
+    for (const file of [journal,record,last,lock]) guard(file,[folder]);
     if (fs.existsSync(lock)) {
       const pid = Number(fs.readFileSync(lock, "utf8"));
       if (pid > 0) {
@@ -52,9 +54,16 @@ function transaction(folder, roots, verifyTarget, hook) {
   function rollback() {
     const job = readJson(journal);
     if (!job) return;
+    if (job.migration) {
+      const active = readJson(record), move=job.migration;
+      const committed = active?.game===move.game && active.target===move.to && active.sha256===move.after &&
+        JSON.stringify(active.history?.at(-1)?.steps) === JSON.stringify(job.steps);
+      if (JSON.stringify(active) !== JSON.stringify(job.previous) && !committed)
+        issue("recovery_conflict", "安装记录已被外部更新，保留文件与恢复记录");
+    }
     for (const step of job.steps.slice().reverse()) {
       guard(step.file, roots);
-      verifyTarget(step);
+      verifyTarget(step,true);
       if (step.kind === "mkdir") {
         if (fs.existsSync(step.file) && !fs.readdirSync(step.file).length) fs.rmdirSync(step.file);
         continue;
@@ -86,7 +95,7 @@ function transaction(folder, roots, verifyTarget, hook) {
     acquire();
     try {
       if (fs.existsSync(journal)) issue("pending", "请先恢复上次中断的操作");
-      const job = { id: randomUUID(), action: plan.action, previous: readJson(record), steps: [] };
+      const job = { id: randomUUID(), action: plan.action, previous: readJson(record), migration: plan.migration || undefined, steps: [] };
       const archive = path.join(folder, "backups", job.id);
       guard(archive, [folder]);
       fs.mkdirSync(archive, { recursive: true });

@@ -48,7 +48,7 @@ function postJson(url, apiKey, payload, timeoutMs, signal) {
           "Authorization": "DeepL-Auth-Key " + String(apiKey || ""),
           "Content-Type": "application/json",
           "Content-Length": Buffer.byteLength(body),
-          "User-Agent": "BabelTower/0.1",
+          "User-Agent": "Lingua/1.2.0",
         },
       },
       (res) => {

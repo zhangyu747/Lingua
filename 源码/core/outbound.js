@@ -68,6 +68,17 @@ function quickCall(text) {
   return call.endsWith("?") ? call : call + question;
 }
 
+// Restrict direct sends to familiar English calls, never arbitrary Latin-script languages.
+function preserveEnglish(text,target,plan) {
+  if(!plan || !/^en(?:-|$)/i.test(target))return null;
+  const short=/^(?:ggwp|gg|wp|nt|afk|mb|glhf|frfr|fr|ngl|tbh|idk|imo|lmao|wtf|rn|gl|ult|cd|ff|tp|adc|brb|hf|ty|thx|np|gj|ez|lol|omw|mid|push|top|bot|left|right|back|go|def|help|base|rush|now|pls|please|wait|nice|team|sorry|thanks|good|game|well|played|win|end|fast|lane|stop|yes|no)$/i;
+  if(/^[a-z][a-z0-9 !?.,'_-]*$/i.test(text) && text.split(/[^a-z]+/i).filter(Boolean).every(x=>short.test(x)))return {direct:text};
+  if(!plan.gameEnglish)return null;
+  const prefix=text.match(/^(?:(?:ggwp|gg|wp|nt|afk|mb|glhf|frfr|fr|ngl|tbh|idk|imo|lmao|wtf|rn|gl|ult|cd|ff|tp|adc|brb|ty|np|gj|omw)(?![a-z0-9_])[\s,，.!！]*)+/i)?.[0]||"";
+  const suffix=text.match(/(?<![a-z0-9_])(?:[\s,，]*(?:ggwp|gg|wp|nt|afk|mb|glhf|frfr|fr|ngl|tbh|idk|imo|lmao|wtf|rn|gl|ult|cd|ff|tp|adc|brb|ty|np|gj|omw)[.!！]*)+$/i)?.[0]||"";
+  return prefix||suffix?{prefix,suffix,body:text.slice(prefix.length,text.length-suffix.length)}:null;
+}
+
 function gameStyle(text, hints, custom) {
   // Never override a custom phrase or a deliberately chosen term.
   const usesUlt = /大招|开大(?![门窗车灯])|有大(?:[了吗没，。！？]|$)|没大(?:[了招，。！？]|$)/.test(text);
@@ -129,4 +140,4 @@ function instruction(plan) {
   return "\nFit " + plan.budget + " UTF-16 units maximum. " + goal +
     " Use concise game calls and common abbreviations. Keep negation, heroes, items, numbers, timing, lanes, conditions and order. No unfinished text.";
 }
-module.exports = { gameStyle, teamParts, envelope, policy, plan, validate, instruction };
+module.exports = { preserveEnglish, gameStyle, teamParts, envelope, policy, plan, validate, instruction };

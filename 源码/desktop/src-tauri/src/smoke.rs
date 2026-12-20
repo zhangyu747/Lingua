@@ -43,7 +43,7 @@ fn check(app: &AppHandle) -> Result<Value, String> {
     crate::signal_change(app, "service");
     let event_ok = rx.recv_timeout(Duration::from_secs(1)).is_ok_and(|v| v == "\"service\"");
     app.unlisten(id);
-    let interface_ok = event_ok && export_ok && overview["version"] == "1.1.0" && diagnostics["statistics"]["translations"] == 0 &&
+    let interface_ok = event_ok && export_ok && overview["version"] == "1.2.0" && diagnostics["statistics"]["translations"] == 0 &&
         diagnostics["plugin"].get("gamePath").is_none() && overview["connection"].is_null();
     let game = api("game.get")?;
     let plugin = api("plugin.rescan")?;

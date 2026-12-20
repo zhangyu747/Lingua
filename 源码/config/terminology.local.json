@@ -1,17 +1,18 @@
 {
   "schemaVersion": 1,
-  "version": "6909+2026-12-12.1",
-  "gameVersion": "6909",
-  "versionDate": "Dec 10 2026",
+  "version": "6913+stage09.1",
+  "gameVersion": "6913",
+  "versionDate": "Dec 11 2026",
   "source": {
     "game": "Valve Deadlock local install",
     "community": {
+      "chat": "Lingua 09 · 玩家聊天用语（非官方）",
       "glossary": "https://deadlock.wiki/Glossary",
       "midboss": "https://deadlock.wiki/Mid_Boss",
       "urn": "https://deadlock.wiki/Soul_Urn"
     },
     "inputs": {
-      "steam.inf": "176c5d653dc3a0c280670be4f6cc2a64fc5caa1c822dace1d722fc48c9b9fa35",
+      "steam.inf": "1ebd749cabb69af84cceac7330ab6aef762b0ac776bdbcc342246fb79de75fdc",
       "resource/localization/citadel_gc_hero_names/citadel_gc_hero_names_english.txt": "daa5aa4808bf2ecbc299b4f1e6b459fc6d1ee6d47886bad8054812388f0fcf5c",
       "resource/localization/citadel_gc_hero_names/citadel_gc_hero_names_schinese.txt": "78499d2617f0fb3b66c859b709acce99816a469364d30dfe45b381546e990b4c",
       "resource/localization/citadel_gc_mod_names/citadel_gc_mod_names_english.txt": "4c235a5dcc910e05aab2ad8e48dc7ba722825764c7531e93778abb732d9669d3",
@@ -137,6 +138,306 @@
       "status": "official",
       "source": [
         "citadel_main:walker_unit"
+      ]
+    },
+    {
+      "id": "community:adc",
+      "en": "adc",
+      "zh": "射手",
+      "category": "chat",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
+      ]
+    },
+    {
+      "id": "community:afk",
+      "en": "afk",
+      "zh": "挂机",
+      "category": "chat",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
+      ]
+    },
+    {
+      "id": "community:ff",
+      "en": "ff",
+      "zh": "投了吧",
+      "category": "chat",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
+      ]
+    },
+    {
+      "id": "community:fr",
+      "en": "fr",
+      "zh": "确实",
+      "category": "chat",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
+      ]
+    },
+    {
+      "id": "community:frfr",
+      "en": "frfr",
+      "zh": "真的是",
+      "category": "chat",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
+      ]
+    },
+    {
+      "id": "community:gg",
+      "en": "gg",
+      "zh": "好局",
+      "category": "chat",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
+      ]
+    },
+    {
+      "id": "community:ggwp",
+      "en": "ggwp",
+      "zh": "好局，打得漂亮",
+      "category": "chat",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
+      ]
+    },
+    {
+      "id": "community:gl",
+      "en": "gl",
+      "zh": "祝好运",
+      "category": "chat",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
+      ]
+    },
+    {
+      "id": "community:glhf",
+      "en": "glhf",
+      "zh": "祝好运，玩得开心",
+      "category": "chat",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
+      ]
+    },
+    {
+      "id": "community:idk",
+      "en": "idk",
+      "zh": "不知道",
+      "category": "chat",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
+      ]
+    },
+    {
+      "id": "community:imo",
+      "en": "imo",
+      "zh": "我觉得",
+      "category": "chat",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
+      ]
+    },
+    {
+      "id": "community:lmao",
+      "en": "lmao",
+      "zh": "笑死",
+      "category": "chat",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
+      ]
+    },
+    {
+      "id": "community:mb",
+      "en": "mb",
+      "zh": "我的锅",
+      "category": "chat",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
+      ]
+    },
+    {
+      "id": "community:ngl",
+      "en": "ngl",
+      "zh": "说真的",
+      "category": "chat",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
+      ]
+    },
+    {
+      "id": "community:nt",
+      "en": "nt",
+      "zh": "尽力了",
+      "category": "chat",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
+      ]
+    },
+    {
+      "id": "community:rn",
+      "en": "rn",
+      "zh": "现在",
+      "category": "chat",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
+      ]
+    },
+    {
+      "id": "community:tbh",
+      "en": "tbh",
+      "zh": "说实话",
+      "category": "chat",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
+      ]
+    },
+    {
+      "id": "community:tp",
+      "en": "tp",
+      "zh": "传送",
+      "category": "chat",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
+      ]
+    },
+    {
+      "id": "community:wp",
+      "en": "wp",
+      "zh": "打得漂亮",
+      "category": "chat",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
+      ]
+    },
+    {
+      "id": "community:wtf",
+      "en": "wtf",
+      "zh": "什么鬼",
+      "category": "chat",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
       ]
     },
     {
@@ -758,7 +1059,9 @@
       "zh": "门侍",
       "category": "hero",
       "aliases": {
-        "en": [],
+        "en": [
+          "Doorman"
+        ],
         "zh": [
           "门童",
           "酒店",
@@ -768,7 +1071,8 @@
       "ambiguous": true,
       "status": "official",
       "source": [
-        "citadel_gc_hero_names:hero_doorman:n"
+        "citadel_gc_hero_names:hero_doorman:n",
+        "citadel_gc_hero_names:hero_doorman_sort:n"
       ]
     },
     {
@@ -8112,6 +8416,21 @@
       ]
     },
     {
+      "id": "community:defend lane",
+      "en": "defend lane",
+      "zh": "守线",
+      "category": "tactic",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
+      ]
+    },
+    {
       "id": "community:deny",
       "en": "deny",
       "zh": "反补",
@@ -8131,6 +8450,21 @@
         "https://deadlock.wiki/Glossary"
       ],
       "notes": "指抢掉敌方的魂魄，其他上下文按原义。"
+    },
+    {
+      "id": "community:focus fire",
+      "en": "focus fire",
+      "zh": "集火",
+      "category": "tactic",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
+      ]
     },
     {
       "id": "community:gank",
@@ -8170,6 +8504,21 @@
       "status": "community",
       "source": [
         "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:mid lane",
+      "en": "mid lane",
+      "zh": "中路",
+      "category": "tactic",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
       ]
     },
     {
@@ -8291,6 +8640,21 @@
       ]
     },
     {
+      "id": "community:reinforce",
+      "en": "reinforce",
+      "zh": "支援",
+      "category": "tactic",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
+      ]
+    },
+    {
       "id": "community:reset",
       "en": "reset",
       "zh": "拉开重整",
@@ -8305,6 +8669,51 @@
       "status": "community",
       "source": [
         "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:retreat",
+      "en": "retreat",
+      "zh": "撤退",
+      "category": "tactic",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
+      ]
+    },
+    {
+      "id": "community:rotate",
+      "en": "rotate",
+      "zh": "转线",
+      "category": "tactic",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
+      ]
+    },
+    {
+      "id": "community:side lane",
+      "en": "side lane",
+      "zh": "边路",
+      "category": "tactic",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
       ]
     },
     {
@@ -8324,6 +8733,36 @@
       "status": "community",
       "source": [
         "https://deadlock.wiki/Glossary"
+      ]
+    },
+    {
+      "id": "community:teamfight",
+      "en": "teamfight",
+      "zh": "团战",
+      "category": "tactic",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
+      ]
+    },
+    {
+      "id": "community:tower dive",
+      "en": "tower dive",
+      "zh": "越塔",
+      "category": "tactic",
+      "aliases": {
+        "en": [],
+        "zh": []
+      },
+      "ambiguous": true,
+      "status": "community",
+      "source": [
+        "Lingua 09 · 玩家聊天用语（非官方）"
       ]
     },
     {

@@ -11,7 +11,7 @@ const { launchOptions, pathRows } = require("../core/desktop/plugin_formats");
 const { guard, fileHash } = require("../core/desktop/plugin_files");
 const { resource } = require("../core/desktop/plugin_inventory");
 const version = path.resolve(__dirname, "../..");
-const source = path.join(version, "本机资源", "07-final", resource.file);
+const source = process.env.LINGUA_TEST_VPK || path.join(__dirname, "../release-assets", resource.file);
 function put(file, data) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, data);
@@ -63,6 +63,26 @@ async function success(api, action) {
 function blocked(api, code, action = "install") {
   assert.throws(() => api["plugin.preview"]({ action }), { code });
 }
+test("owned predecessor upgrades in one VPK write, no Steam or other mod edits",{skip:!process.env.LINGUA_PRIOR_VPK},async()=>{
+  const f=fixture();
+  await success(f.api);
+  setVersion(f,"27542049","6915");
+  const saved=path.join(f.profile,"plugin","installed.json");
+  const record=JSON.parse(fs.readFileSync(saved));
+  put(f.target,fs.readFileSync(process.env.LINGUA_PRIOR_VPK));
+  record.sha256=fileHash(f.target);
+  record.pluginVersion=process.env.LINGUA_PRIOR_VERSION||"1.2.5-6726-btipc14-voice26";
+  put(saved,JSON.stringify(record));
+  const keep=[f.config,f.options,f.other],before=keep.map(fileHash);
+  f.mock.steamRunning=true;
+  const state=f.api["plugin.rescan"]();
+  assert.equal(state.ownership,"lingua");assert.ok(state.legacy);
+  assert.equal(state.detectedVersion,record.pluginVersion);
+  const result=await success(f.api,"repair");
+  assert.deepEqual(result.steps.map(s=>[s.kind,s.file]),[["write",f.target]]);
+  assert.deepEqual(keep.map(fileHash),before);
+  assert.equal(fileHash(f.target),resource.sha256);
+});
 test("新安装、多库、中文与空格、二次启动、精确卸载", async () => {
   const f = fixture();
   assert.equal(f.api["game.discover"]().gamePath, f.game);
@@ -139,8 +159,9 @@ test("针对缺失、损坏、Steam 还原、参数丢失分别单步修复", as
   assert.equal((await success(f.api,"repair")).steps.length, 1);
   assert.equal(fileHash(f.target),resource.sha256);
   put(f.manifest,fs.readFileSync(f.manifest,"utf8").replace("27303976","99999999"));
-  blocked(f.api,"compatibility_unknown","repair");
-  blocked(f.api,"compatibility_unknown","uninstall");
+  assert.ok(f.api["plugin.rescan"]().issues.includes("version_changed"));
+  await success(f.api,"uninstall");
+  await success(f.api,"install");
 });
 test("Steam 正在运行、游戏正在运行、账号不明及预览后输入变化", () => {
   const f = fixture();
@@ -253,6 +274,30 @@ test("无参数的多账号只读推断不授权修改，明确登录后可恢�
   assert.equal(fs.readFileSync(f.other,"utf8"),vdf);
 });
 
+test("voice32: only client 6916 / build 27545739 is verified, game-running guards stay active",async()=>{
+  const f=fixture();
+  setVersion(f,"27545739","6916");
+  assert.equal(f.api["plugin.rescan"]().verifiedInGame,false);
+  await success(f.api);
+  const good=f.api["plugin.rescan"]();
+  assert.equal(good.compatibility,"known");
+  assert.equal(good.verifiedInGame,true);
+  assert.equal(f.api["plugin.compatibility"]().verifiedInGame,true);
+  assert.ok(!good.issues.some(x=>["version_changed","compatibility_unknown"].includes(x)));
+  f.mock.gameRunning=true;
+  for(const action of ["install","repair"])blocked(f.api,"game_running",action);
+  f.mock.gameRunning=false;
+  for(const [build,client] of [["27545739","6915"],["27542049","6916"]]){
+    setVersion(f,build,client);
+    const other=f.api["plugin.rescan"]();
+    assert.equal(other.verifiedInGame,false);
+    assert.equal(other.compatibility,"unknown");
+    for(const warning of ["version_changed","compatibility_unknown"])assert.ok(other.issues.includes(warning));
+  }
+  setVersion(f,"27545739","6916");
+  const bytes=fs.readFileSync(f.target);bytes[bytes.length-1]^=1;put(f.target,bytes);
+  assert.equal(f.api["plugin.rescan"]().verifiedInGame,false);
+});
 function setVersion(f, build, client) {
   const manifest = fs.readFileSync(f.manifest, "utf8");
   put(f.manifest, manifest.replace(/"buildid" "\d+"/, '"buildid" "' + build + '"'));
@@ -288,7 +333,7 @@ test("6913 新装、丢失和重建、卸载时均应用精确版本检查", asy
   assert.equal(f.api["plugin.rescan"]().verifiedInGame, false);
 });
 
-test("保留 6909，拒绝交叉组合和未来版本，不把损坏包判为已验证", async () => {
+test("保留 6909，交叉组合和未来版本仅提醒，不把损坏包判为已验证", async () => {
   const f = fixture();
   await success(f.api);
   const baseline = f.api["plugin.rescan"]();
@@ -298,9 +343,13 @@ test("保留 6909，拒绝交叉组合和未来版本，不把损坏包判为已
   for (const [build, client] of [["27303976","6913"],["27334807","6909"],["27334808","6913"],["27334807","6914"]]) {
     setVersion(f,build,client);
     assert.equal(f.api["plugin.rescan"]().compatibility, "unknown");
-    for (const action of ["install","repair","uninstall"]) blocked(f.api, "compatibility_unknown", action);
+    assert.equal(f.api["plugin.rescan"]().status,"ready");
+    assert.ok(f.api["plugin.rescan"]().issues.includes("compatibility_unknown"));
+    for (const action of ["install","repair","uninstall"]) assert.doesNotThrow(()=>f.api["plugin.preview"]({action}));
   }
   setVersion(f, "27334807", "6913");
+  setVersion(f, "27542049", "6915");
+  assert.equal(f.api["plugin.rescan"]().compatibility,"known");
   const data = fs.readFileSync(f.target);
   data[data.length-1] ^= 1;
   put(f.target,data);
@@ -497,3 +546,41 @@ test("同一插件出现两份时禁止自动重定位",async()=>{
   blocked(f.api,"mod_conflict","repair");
   blocked(f.api,"mod_conflict","uninstall");
 });
+test("DMM 声音包先安装，灵语更新后仅占一槽，卸载原样保留", {skip:!process.env.DMM_AUDIO},async()=>{
+ const f=fixture(), manifest=path.join(f.directory,'.dmm.json'), slot=path.join(f.directory,'pak02_dir.vpk')
+ put(f.target,fs.readFileSync(process.env.DMM_AUDIO))
+ put(manifest,'{"mods":{"DoormanSound":{"enabled":true}}}')
+ put(f.config,withPaths(["// Deadlock Mod Manager - Start (SearchPaths v2)","Game citadel/addons","Mod citadel","Write citadel","// Deadlock Mod Manager (SearchPaths v2) - End"]))
+ const keys=[f.target,manifest,f.config],before=keys.map(fileHash)
+ await success(f.api)
+ assert.equal(fileHash(slot),resource.sha256)
+ assert.deepEqual(keys.map(fileHash),before)
+ await success(f.api,'install')
+ await success(f.api,'repair')
+ assert.deepEqual(keys.map(fileHash),before)
+ assert.equal(fs.readdirSync(f.directory).filter(n=>fileHash(path.join(f.directory,n))===resource.sha256).length,1)
+ await success(f.api,'uninstall')
+ assert.equal(fs.existsSync(slot),false)
+ assert.deepEqual(keys.map(fileHash),before)
+})
+function mockLayout(dir, stem, version=2) {
+  const header = Buffer.alloc(version === 1 ? 12 : 28);
+  header.writeUInt32LE(0x55aa1234);
+  header.writeUInt32LE(version,4);
+  const entry = Buffer.alloc(18);
+  entry.writeUInt16LE(0xffff,16);
+  const tree = Buffer.concat([Buffer.from("vxml_c\0panorama/layout\0other\0"),entry,
+    Buffer.from("\0"+dir+"\0"+stem+"\0"),entry,Buffer.alloc(3)]);
+  header.writeUInt32LE(tree.length,8);
+  return Buffer.concat([header,tree]);}
+test("聊天布局 Mod 冲突时不覆盖、不修改挂载",async()=>{
+  const f=fixture()
+  for(const stem of ["chat","hudchat"]){
+    put(f.target,mockLayout("panorama/layout",stem))
+    const paths=[f.target,f.config,f.options],before=paths.map(fileHash)
+    blocked(f.api,"chat_conflict")
+    assert.deepEqual(paths.map(fileHash),before)
+  }
+})
+
+

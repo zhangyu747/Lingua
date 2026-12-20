@@ -1,5 +1,5 @@
 import type { PluginRpc, PluginStatus, PluginAction, Progress } from './pluginTypes';
-export type ProviderId = 'bing' | 'openai' | 'microsoft' | 'deepl' | 'google';
+export type ProviderId = 'bing' | 'openai' | 'microsoft' | 'deepl' | 'google' | 'aliyun';
 export type ServiceAction = 'status' | 'start' | 'stop' | 'restart';
 export type OutgoingMode = 'off' | 'translation' | 'bilingual';
 export type DisplayMode = 'bilingual' | 'translation_only';
@@ -13,18 +13,18 @@ export interface ServiceStatus {
   managed: boolean; pid: number | null; gamePortMode: boolean; error: AppError | null;
 }
 export interface ProviderSettings {
-  id: ProviderId; label: string; requiresKey: boolean; hasApiKey: boolean;
+  models?:string[]; id: ProviderId; label: string; requiresKey: boolean; hasApiKey: boolean;
   baseUrl: string | null; model: string | null; endpoint: string | null; region: string | null;
 }
 export interface ModelPrice { inputPerMillion: number; outputPerMillion: number; cachedInputPerMillion?: number }
 export interface Pricing { currency: string; models: Record<string, ModelPrice> }
 export interface Config {
   primary: ProviderId; fallbacks: ProviderId[]; providers: ProviderSettings[];
-  timeoutMs: number; parallel: boolean; incomingLanguage: string; outgoingLanguage: string;
+  autoTest?:boolean; timeoutMs: number; parallel: boolean; incomingLanguage: string; outgoingLanguage: string;
   outgoingMode: OutgoingMode; displayMode: DisplayMode; pricing: Pricing;
 }
 export interface ConfigPatch extends Partial<Omit<Config, 'providers'>> {
-  providerSettings?: { id: Exclude<ProviderId, 'bing'>; apiKey?: string | null; baseUrl?: string;
+  reference?:import('./Speech').Options; providerSettings?: {protocol?:string; id: Exclude<ProviderId, 'bing'>; apiKey?: string | null; baseUrl?: string;
     model?: string; endpoint?: string; region?: string };
 }
 export interface TermInput { en: string; zh: string; category: string; aliases?: { en: string[]; zh: string[] } }
@@ -47,7 +47,7 @@ export interface SendPolicy {
 export type RangeId='today'|'yesterday'|'7d'|'30d'|'all'
 export type Day={date:string;known:boolean;legacy:number;translations:number|null;successRate:number|null;averageMs:number|null;tokens:number|null}
 export type Startup={login:boolean;autoService:boolean;conflict:boolean;preview:boolean}
-export interface Statistics {
+export interface Statistics { estimates?:import('./Usage').Estimates;
   range?:RangeId;series?:Day[];countOnly?:number;unknownDays?:number;legacyRequests?:number;measured?:number;
   today?: number; successes: number; successRate: number | null; fallbacks: number; storageError: 'stats_write_failed' | 'stats_unreadable' | null;
   longText: { compressions: number; overflowFailures: number; latest: null | {
@@ -73,7 +73,7 @@ export interface Overview {
   version: string; engine: ProviderId | 'deepseek' | null; primary: ProviderId | null; fallbacks: ProviderId[];
   configured: boolean; parallel: boolean; policy: SendPolicy;
   connections?: Partial<Record<ProviderId, NonNullable<Overview["connection"]>>>;
-  connection: null | { provider: ProviderId; ok: boolean; code: string | null; at: string };
+  connection: null | { provider: ProviderId; pending?:boolean; elapsedMs?:number; ok: boolean; code: string | null; at: string };
   plugin: PluginStatus; progress: Progress; actions: Record<PluginAction, string | null>;
 }
 export interface Diagnostics extends Pick<Overview, 'version' | 'engine' | 'connection' | 'policy'> {
@@ -83,7 +83,8 @@ export interface Diagnostics extends Pick<Overview, 'version' | 'engine' | 'conn
 }
 export type Change = 'cache.clear' | 'stats.reset' | 'service' | 'config.save' | 'config.test' | 'lexicon.add' | 'lexicon.update' | 'lexicon.remove' |
   'lexicon.reset' | 'lexicon.import' | 'lexicon.reload' | 'game.discover' | 'game.select' | 'plugin.install' | 'plugin.repair' | 'plugin.uninstall' | 'plugin.recover';
-export interface Rpc extends PluginRpc {
+import type {SpeechRpc as importSpeech} from "./Speech"
+export interface Rpc extends PluginRpc, importSpeech {
   'system.overview': [Empty, Overview]; 'diagnostics.get': [Empty, Diagnostics];
   'system.ping': [Empty, { protocol: 1 }];
   'config.defaults': [Empty, Config]; 'config.get': [Empty, Config]; 'config.save': [ConfigPatch, Config];

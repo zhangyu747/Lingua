@@ -6,6 +6,7 @@
 
 const providers = {
   bing: require("./bing"),
+  aliyun: require("./aliyun"),
   microsoft: require("./microsoft"),
   openai: require("./openai"),
   deepl: require("./deepl"),

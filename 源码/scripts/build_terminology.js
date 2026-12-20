@@ -108,7 +108,16 @@ function build(gameRoot, vdataRoot) {
       excluded.duplicates++;
       return;
     }
-    entries.set(pair, { id: key, en, zh, category, aliases: searchAliases(table, key, en, zh),
+    const aliases=searchAliases(table,key,en,zh);
+    if(category==="hero"){
+      const sortKey=key.replace(/:n$/,"_sort:n");
+      const short=trimLabel(table.en.get(sortKey));
+      if(short && normalize(short)!==normalize(en) && !aliases.en.includes(short)){
+        aliases.en.push(short);
+        source.push(tableName+":"+sortKey);
+      }
+    }
+    entries.set(pair, { id: key, en, zh, category, aliases,
       ambiguous: true, status: "official", source, ...(owner ? { owners: [owner] } : {}) });
   };
 

@@ -57,7 +57,7 @@ function postJson(url, apiKey, payload, timeoutMs, signal) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "User-Agent": "BabelTower/0.1",
+          "User-Agent": "Lingua/1.2.0",
         },
       },
       (res) => {

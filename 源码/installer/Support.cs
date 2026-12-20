@@ -101,7 +101,7 @@ class Support {
  }
  static int Status(){return Valid(true)?0:Valid(false)?11:12;}
  static int Setup(){
-   if(Status()!=12)return 0;
+   if(Valid(true))return 0;
    if(Lab||!File.Exists(Path.Combine(Root,"deployed-12")))return 13;
    if(MessageBox.Show("为游戏内快速翻译，在当前 Windows 用户的受信任根证书库添加一个专用本地根。它可建立服务器信任，生成后立即销毁根私钥，仅保留本机 localhost 证书及加密的服务私钥。续期将移除旧的灵语专用根。拒绝仍可使用较慢的备用通道。\n\n是否继续？Windows 可能再次请求确认。","灵语 Lingua · 本机 HTTPS",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return 14;
    Cleanup();
@@ -110,7 +110,7 @@ class Support {
  }
  static int Stop(string exe){
    var full=Path.GetFullPath(exe);
-   var name=Path.GetFileNameWithoutExtension(full);if(name!="lingua-desktop-12" && name!="lingua-desktop-11")return 21;
+   var name=Path.GetFileNameWithoutExtension(full);if(name!="lingua-desktop-12" && name!="lingua-desktop-11" && name!="lingua-desktop-10")return 21;
    var own=Process.GetProcessesByName(name).Where(p=>String.Equals(p.MainModule.FileName,full,StringComparison.OrdinalIgnoreCase)).ToArray();
    if(own.Length==0)return 0;
    using(var q=Process.Start(new ProcessStartInfo(full,"--quit-lingua"){UseShellExecute=false,CreateNoWindow=true})){
@@ -126,8 +126,18 @@ class Support {
      if(a.Length<3||String.IsNullOrEmpty(a[2]))return 2;
      dynamic sh=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
      dynamic link=sh.CreateShortcut(a[1]);
-     return String.Equals((string)link.TargetPath,a[2],StringComparison.OrdinalIgnoreCase)?1:2;
+     var actual=(string)link.TargetPath;
+     if(String.IsNullOrEmpty(actual)||!Path.IsPathRooted(actual)||!Path.IsPathRooted(a[2]))return 2;
+     return String.Equals(Path.GetFullPath(actual),Path.GetFullPath(a[2]),StringComparison.OrdinalIgnoreCase)?1:2;
     case "status":return Status();
+    case "migrate":
+     // Do not take ownership of a shared BabelTower certificate. Windows controls trust consent.
+     if(Lab||!File.Exists(Path.Combine(Root,"deployed-12"))||Status()!=11)return 0;
+     CheckPath(Folder);
+     if(File.Exists(Owner)||File.Exists(Pfx))return 15;
+     try{Generate(false);if(Valid(true))return 0;}
+     finally{if(!Valid(true)&&File.Exists(Owner))Cleanup();}
+     return 15;
     case "setup":return Setup();
     case "remove":if(!Lab&&File.Exists(Path.Combine(Root,"deployed-12")))Cleanup();return 0;
     case "stop":return Stop(a[1]);

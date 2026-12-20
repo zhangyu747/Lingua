@@ -6,12 +6,13 @@ const names = { install: '安装', repair: '修复', uninstall: '卸载' };
 const descriptions: Record<string, string> = {
   legacy_plugin:'检测到旧版插件', takeover_required:'外部安装，需要确认接管', ready: '已安装，待游戏验证', not_installed: '尚未安装插件', vpk_missing: '插件文件缺失',
   vpk_corrupt: '插件哈希异常', plugin_version_mismatch: '已有不同版本的插件', chat_conflict:'其他 MOD 修改了聊天布局', vpk_unreadable:'无法核验 MOD 目录树', mod_conflict: '翻译插件重复或没有可用文件编号',
-  version_changed: '游戏已更新', compatibility_unknown: '当前版本兼容性未知，暂停修改', config_missing: '加载配置缺失',
+  version_changed: '游戏已更新', compatibility_unknown: '兼容性待实测，请在游戏内确认聊天效果', config_missing: '加载配置缺失',
   interrupted: '上次操作中断，需恢复', game_running: '请先关闭 Deadlock', game_state_unknown: '游戏进程状态未知',
   steam_not_found: '未找到 Steam', deadlock_not_found: '未找到 Deadlock', account_unconfirmed: '未确认当前账号',
   resource_invalid: '安装资源缺失或校验失败', close_steam: '请自行退出 Steam 后重试', condebug_missing: '缺少 -condebug',
   launch_options_unknown: '无法读取启动参数', last_operation_failed: '上次操作失败', record_path_changed: '原有安装记录属于其他路径',
   gameinfo_unreadable: '无法读取 gameinfo.gi', mod_path_conflict: '其他 MOD 的加载路径存在冲突',
+  resource_conflict: '其他 MOD 与灵语使用同一资源', slot_occupied: '原插件编号已被占用，修复会预览可用的新编号', ownership_uncertain: '实际文件与安装记录不符，已保留',
   searchpaths_unknown: '无法安全编辑 SearchPaths', malformed_config: '配置结构异常', encoding_unknown: '配置编码无法无损保存',
 };
 const running = (x: boolean | null) => x === null ? t('未知','Unknown') : x ? t('运行中','Running') : t('已关闭','Closed');
@@ -77,12 +78,12 @@ export function PluginPanel({initial,setup,working}:{initial:Overview;setup?:'de
   <Box title={t('聊天翻译插件','Chat translation plugin')} icon="box" extra={<Dot ok={ready}>{ready?t('已安装','Installed'):label(info.status)}</Dot>}>
   <Row label={t('已安装版本','Installed')}>{info.detectedVersion||t('未检测到','Not detected')}</Row>
   <Row label={t('内置版本','Bundled')}>{info.pluginVersion} · {info.assetOk?t('资源正常','Verified'):t('异常','Invalid')}</Row>
-  <Row label={t('完整性 / 兼容性','Integrity / compatibility')}>{({match:t('校验通过','Match'),missing:t('缺失','Missing'),mismatch:t('不匹配','Mismatch'),unknown:t('未知','Unknown')})[info.integrity]}　/　{info.compatibility==='known'?t('已知版本','Known build'):t('兼容性未知','Unknown')}</Row>
+  <Row label={t('完整性 / 兼容性','Integrity / compatibility')}>{({match:t('校验通过','Match'),missing:t('缺失','Missing'),mismatch:t('不匹配','Mismatch'),unknown:t('未知','Unknown')})[info.integrity]}　/　{info.verifiedInGame?t('兼容性实测通过','Verified in game'):info.compatibility==='known'?t('已知版本','Known build'):t('兼容性未知','Unknown')}</Row>
   <Row label={t('加载路径 / 启动参数','Paths / launch options')}>{info.searchPaths&&Object.values(info.searchPaths).every(Boolean)?t('完整','Complete'):t('待检查','Check')}　/　{info.condebug?'-condebug ✓':<button onClick={()=>request(()=>navigator.clipboard.writeText(info.recommendedOption),t('已复制','Copied'))}>{t('复制','Copy')} -condebug</button>}</Row>
-  <p>{read?t('独立预览，真实游戏只读。','Read-only preview. '):''}{external?t('检测到外部安装。确认接管后可恢复原插件或完全卸载。','Confirm adoption to manage this plugin. '):info.ownership==='lingua'&&!ready?t('需要修复。','Repair needed. '):''}{t('实际聊天效果请在游戏内验证。','Check chat in game.')}</p>
+  <p>{read?t('独立预览，真实游戏只读。','Read-only preview. '):''}{external?t('检测到外部安装。确认接管后可恢复原插件或完全卸载。','Confirm adoption to manage this plugin. '):info.ownership==='lingua'&&!ready?t('需要修复。','Repair needed. '):''}{!info.verifiedInGame&&t('实际聊天效果请在游戏内验证。','Check chat in game.')}</p>
   {!!info.issues.length&&<p className="warn">{info.issues.map(label).join(' · ')}</p>}
   {!!info.otherMods.length&&<p>MOD · {info.otherMods.join('、')}</p>}
-  {setup==='detect' || (setup&&ready)?null:info.pending?<button disabled={busy||read} onClick={()=>request(async()=>{if(confirm(t('确认恢复中断前的文件？','Restore interrupted operation?'))){await client.rpc('plugin.recover',{confirmed:true});await scan()}})}>{t('恢复中断操作','Recover')}</button>:<div className="actions">{(Object.keys(names) as PluginAction[]).filter(a=>!setup||a!=="uninstall").map(a=><button key={a} className={a==='install'?'primary':a==='uninstall'?'danger push':''} disabled={busy||read||info.running!==false||(a==='uninstall'&&info.status==='not_installed')} onClick={()=>preview(a)}>{actionName(a)}{t('插件','')}</button>)}{!setup&&info.canRestore&&<button disabled={busy||read||info.running!==false} onClick={()=>preview('uninstall',true)}>{t('恢复原插件','Restore original')}</button>}</div>}
+  {setup==='detect' || (setup&&ready)?null:info.pending?<button disabled={busy||read} onClick={()=>request(async()=>{if(confirm(t('确认恢复中断前的文件？','Restore interrupted operation?'))){await client.rpc('plugin.recover',{confirmed:true});await scan()}})}>{t('恢复中断操作','Recover')}</button>:<div className="actions">{(Object.keys(names) as PluginAction[]).filter(a=>!setup||a!=="uninstall").map(a=><button key={a} className={a==='install'?'primary':a==='uninstall'?'danger push':''} disabled={busy||read||info.running!==false||info.issues.includes("ownership_uncertain")||(a==='uninstall'&&info.status==='not_installed')} onClick={()=>preview(a)}>{actionName(a)}{t('插件','')}</button>)}{!setup&&info.canRestore&&<button disabled={busy||read||info.running!==false||info.issues.includes("ownership_uncertain")} onClick={()=>preview('uninstall',true)}>{t('恢复原插件','Restore original')}</button>}</div>}
   {job&&job.state!=='idle'&&<p role="status"><progress max={job.total||1} value={job.completed}/> {job.completed}/{job.total} {job.message} {job.code}</p>}
   </Box>
   {plan&&<Modal title={actionName(plan.action,plan.restore)+t('预览',' preview')} close={()=>setPlan(undefined)}>

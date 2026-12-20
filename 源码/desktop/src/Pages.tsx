@@ -1,3 +1,4 @@
+import {Usage} from "./Usage"
 import {Updates} from './Updates'
 import {Trends,Period} from './Trends'
 import {Management} from './Management'
@@ -10,13 +11,10 @@ import {I,Box,Row,Modal,Field,fmt,ms,names,rate,t,lang,useJob} from './ui'
 import license from '../../LICENSE?raw'
 import notices from './notices.txt?raw'
 export function Stats({data:d,config:c,range,select}:{data:Statistics;config:Config;range:RangeId;select:(r:RangeId)=>void}){
-const [model,M]=useState(''),{busy,run}=useJob(),price=c.pricing.models[model]
-const setPrice=(f:HTMLFormElement)=>run(async()=>{
- const a=new FormData(f),get=(k:string)=>Number(a.get(k))
- await client.rpc('config.save',{pricing:{currency:String(a.get('currency')),models:{...c.pricing.models,[model]:{inputPerMillion:get('in'),outputPerMillion:get('out'),cachedInputPerMillion:a.get('cache')?get('cache'):undefined}}}});M('')},t('单价已更新','Pricing saved'))
 const unknown=!!d.series?.length&&d.series.every(p=>p.translations==null)&&range!=='all'
 const partial=!!d.countOnly&&!d.measured
 return <>
+<Usage data={d.estimates}/>
  <Period range={range} select={select}/>
  {d.range!==range?<p>{t('正在加载…','Loading…')}</p>:<>
  {d.storageError&&<p className="warn">{t('统计文件读写异常','Statistics storage error')} · {d.storageError}</p>}
@@ -33,12 +31,9 @@ return <>
  {Object.entries(d.engines).map(([key,e])=>e?.canceled?<small key={key}>{key} · {t('已取消','Canceled')} {e.canceled}　</small>:null)}
  {!d.translations&&<p>{t('暂无翻译记录。实际翻译后将自动统计。','No translation history yet.')}</p>}</Box>
  <div className="grid"><Box title={t('处理效率','Processing')} icon="chart"><Row label={t('备用引擎采用','Fallbacks')}>{d.fallbacks}</Row><Row label={t('缓存命中','Cache hits')}>{d.cache.hits}</Row><Row label={t('缓存命中率','Cache hit rate')}>{rate(d.cache.hitRate)}</Row><Row label={t('重复请求合并','Coalesced')}>{d.coalesced}</Row><Row label={t('长文本压缩','Compressed')}>{d.longText.compressions}</Row><Row label={t('超长拒绝','Overflow')}>{d.longText.overflowFailures}</Row></Box>
- <Box title={t('用量与费用','Usage & cost')} icon="bolt">{!d.usage.length&&<p>{t('暂无引擎返回的 Token 数据','No token usage reported.')}</p>}
- {d.usage.map(r=><div key={r.model}><Row label={r.model}><button className="ghost" onClick={()=>M(r.model)}>{t('设置单价','Pricing')}</button></Row><Row label={t('输入 / 输出 Token','Input / output tokens')}>{fmt(r.inputTokens)} / {fmt(r.outputTokens)}</Row><Row label={t('总 Token','Total tokens')}>{fmt(r.totalTokens)}</Row></div>)}
- {d.cost.estimate!=null&&<Row label={t('预估费用','Estimated cost')}>{d.cost.currency+' '+d.cost.estimate.toFixed(6)}</Row>}
- <p>{t('仅统计引擎返回的用量，费用仅覆盖已计价请求。','Reported usage only. Estimates cover priced responses only.')}</p></Box></div>
+<Box icon="bolt" title="历史 Token 用量">{d.usage.map(r=><Row key={r.model} label={r.model}>{r.inputTokens} / {r.outputTokens}</Row>)}<p>在翻译设置或语音识别中查看和修改模型单价。</p></Box></div>
  </>} </>}
- {model&&<Modal title={model+' · '+t('每百万 Token 单价','Per million tokens')} close={()=>M('')}><form onSubmit={e=>{e.preventDefault();void setPrice(e.currentTarget)}}><Field title={t('全局币种','Currency')}><input required name="currency" pattern="[A-Z]{3}" defaultValue={c.pricing.currency} readOnly={Object.keys(c.pricing.models).length>0}/></Field>{['in','out','cache'].map((k,i)=><Field key={k} title={[t('输入','Input'),t('输出','Output'),t('缓存输入（可选）','Cached input (optional)')][i]}><input name={k} type="number" step="any" min="0" required={i<2} defaultValue={[price?.inputPerMillion,price?.outputPerMillion,price?.cachedInputPerMillion][i]}/></Field>)}<button disabled={busy} className="primary">{t('保存','Save')}</button></form></Modal>}</>
+</>
 }
 export function Preferences({live,setup}:{live:boolean;setup:()=>void}){
  const {busy,run,notify}=useJob(),[exit,X]=useState(localStorage.getItem('exit')==='1'),[theme,T]=useState(localStorage.getItem('theme')||'dark')
@@ -52,11 +47,11 @@ export function Preferences({live,setup}:{live:boolean;setup:()=>void}){
  <p>{t('单击托盘图标打开灵语，右键可完全退出。退出后游戏翻译会停止。','Click the tray icon to open Lingua. Right-click to quit and stop translation.')}</p></Box>
  <Box title={t('诊断与管理','Diagnostics')} icon="signal"><Row label={t('本地诊断报告','Local report')}><button disabled={!live||busy} onClick={()=>run(async()=>notify(t('已导出至 ','Saved to ')+await client.exportDiagnostics()))}><I n="download"/>{t('导出诊断','Export')}</button></Row>
  <p>{t('包含状态、统计和最近的错误代码。排除密钥与聊天内容，仅保存到下载目录。','Contains status, metrics and error codes. No credentials or chat text. Saved locally to Downloads.')}</p>
- <Row label={t('软件版本','Version')}>Lingua v1.1.0</Row></Box></>
+ <Row label={t('软件版本','Version')}>Lingua v1.2.0</Row></Box></>
 }
 export function About(){
  const [doc,D]=useState(''),{run}=useJob()
- return <><div className="about hero"><div className="frame"/><div className="mark"/><div><h2>灵语 Lingua</h2><span>Lingua v1.1.0　 /　WINDOWS</span><p>{t('让交流跨越语言的边界。','Beyond language barriers.')}</p></div></div>
+ return <><div className="about hero"><div className="frame"/><div className="mark"/><div><h2>灵语 Lingua</h2><span>Lingua v1.2.0　 /　WINDOWS</span><strong style={{display:"block",marginTop:8,fontSize:16}}>{t('灵语作者：','Lingua author: ')}zhangyu747</strong><p>{t('让交流跨越语言的边界。','Beyond language barriers.')}</p></div></div>
  <Box title={t('项目与授权','Project & licensing')} icon="book"><p>{t('灵语是一款为 Deadlock 玩家打造的实时聊天翻译工具。基于 c1375rick 的 BabelTower v1.2.5 独立开发，与 Valve 及上游项目无官方隶属关系。','Real-time Deadlock chat translation, independently derived from BabelTower v1.2.5 by c1375rick. Unaffiliated with Valve or the upstream project.')}</p>
  <Row label={t('上游项目','Upstream')}><button className="ghost" onClick={()=>run(()=>invoke('open_source'))}>c1375rick / BabelTower <I n="out"/></button></Row>
  <Row label={t('开源许可证','License')}><button onClick={()=>D(license)}>GNU GPL v3</button></Row>

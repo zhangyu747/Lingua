@@ -9,7 +9,7 @@ const {createStatistics}=require("../core/desktop/statistics");
 const {parseTrqEnvelope,REQ_MAX_PAYLOAD}=require("../core/btipc/transport");
 const {createHash}=require("node:crypto");
 const root=path.resolve(__dirname,"../..");
-const pack=fs.readFileSync(path.join(root,"本机资源/07-final/pak01_dir.vpk"));
+const pack=fs.readFileSync(path.join(__dirname,"../release-assets/pak01_dir.vpk"));
 const script=b=>resource(b,"panorama/scripts/lingua_chat.vjs_c");
 const code=bytes=>bytes.subarray(bytes.indexOf(Buffer.from("// Babel"))).toString();
 const src=code(script(pack).bytes);
@@ -57,7 +57,9 @@ function panel(source=src) {
     translateOutgoing:(_,cb,mode,end)=>{pending.push(cb);modes.push({mode,end})},triggerStockSubmit:i=>{sent.push(i.text);return true;},
     log:()=>{},setStatus:()=>{},showOutgoingFailTip:m=>notes.push(m)};
   const js=source.slice(source.indexOf("  function handleChatSubmit("),source.indexOf("  function translateOutgoing("));
-  vm.runInNewContext(js,env);
+  const begin=source.indexOf("  function voiceConfirm(");
+  const end=source.indexOf("\n  }",begin);
+  vm.runInNewContext("var voiceBox=null;"+source.slice(begin,end+4)+"\n"+js,env);
   return {sent,notes,pending,input,modes,env,submit(t){env.State.lastSubmitAt=0;input.text=t;env.handleChatSubmit(input);}};
 }
 test("actual embedded callback restores an oversized draft rather than dispatching a partial message",()=>{

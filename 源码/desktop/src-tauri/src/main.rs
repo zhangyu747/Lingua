@@ -68,16 +68,16 @@ async fn service_action(app: AppHandle, action: Action) -> Result<ServiceStatus,
 async fn desktop_rpc(app: AppHandle, method: String, params: Value) -> Result<Value, AppError> {
     const METHODS: &[&str] = &["system.ping", "system.overview", "diagnostics.get", "config.get", "config.defaults", "config.save", "config.test", "lexicon.meta", "lexicon.list",
         "lexicon.add", "lexicon.update", "lexicon.remove", "lexicon.export", "lexicon.import", "lexicon.reset",
-        "lexicon.reload", "stats.get", "stats.reset", "cache.clear", "game.get", "game.discover", "game.select", "game.version",
+        "lexicon.reload", "voice.status", "voice.configure", "voice.devices", "voice.usage", "voice.test", "voice.cancel", "prices.get", "prices.quote", "stats.get", "stats.reset", "cache.status", "cache.prune", "cache.clear", "game.get", "game.discover", "game.select", "game.version",
         "plugin.status", "plugin.rescan", "plugin.version", "plugin.compatibility", "plugin.preview",
         "plugin.install", "plugin.repair", "plugin.uninstall", "plugin.progress", "plugin.result", "plugin.recover"];
     if !METHODS.contains(&method.as_str()) { return Err(AppError::new("method_not_found", "未知桌面接口")); }
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<State>();
         let session = state.lock().map_err(|_| unavailable())?.session()?;
-        let timeout = Duration::from_secs(if method == "config.test" { 125 } else { 12 });
+        let timeout = Duration::from_secs(if method == "config.test" { 125 } else if method == "voice.test" { 40 } else { 12 });
         let result = session.rpc(&method, params, timeout);
-        if matches!(method.as_str(), "stats.reset" | "cache.clear" | "config.save" | "config.test" | "lexicon.add" | "lexicon.update" |
+        if matches!(method.as_str(), "stats.reset" | "cache.prune" | "cache.clear" | "voice.configure" | "config.save" | "config.test" | "lexicon.add" | "lexicon.update" |
             "lexicon.remove" | "lexicon.reset" | "lexicon.import" | "lexicon.reload" | "game.discover" | "game.select" |
             "plugin.install" | "plugin.repair" | "plugin.uninstall" | "plugin.recover") {
             signal_change(&app, method.as_str());

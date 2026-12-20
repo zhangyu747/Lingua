@@ -140,7 +140,7 @@ test("actual bridge with simulated DeepSeek and Bing requests", async () => {
     assert.doesNotMatch(requests[9].data.messages[0].content, /Game hints:/);
     assert.match(requests[10].data.messages[0].content, /\nGame hints: Mina→米娜; ult→大招$/);
     assert.doesNotMatch(requests[11].data.messages[1].content, /LCTPH|LCTZHPH/);
-    assert.deepEqual(requests[12], { host: "edge.microsoft.com", data: ["Warden bought Warp Stone."] });
+    assert.deepEqual(requests[12], { host: "edge.microsoft.com", data: ["沃督 bought 传送石."] });
     for (const mode of ["translation","translation:72","translation:72d","bilingual:72"]) {
       assert.equal((await translate("大招","en",mode)).translation,"ult");
       assert.equal((await translate("我的大招快好了","en",mode)).translation,"ult almost up");

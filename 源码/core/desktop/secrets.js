@@ -1,6 +1,6 @@
 "use strict";
 const {spawnSync}=require("node:child_process");
-const fields=["openai","microsoft","google","deepl"];
+const fields=["openai","microsoft","google","deepl","aliyun","speechCustom","speechAliyun"];
 const memo=new Map();
 function convert(id,value,seal){
   const prior=memo.get(id);
@@ -33,3 +33,4 @@ function encode(value){
   return copy;
 }
 module.exports={encode,decode};
+

@@ -99,7 +99,7 @@
 		<Label class="ChatDisabledLabel" text="#Citadel_Hud_ChatDisabled" hittest="false" />
 		<Panel id="ChatControls">
 			<Label id="ChatTargetLabel" text="#citadel_chat_placeholder" />
-			<TextEntry id="ChatInput" oninputsubmit="LCTOnChatSubmit();" onblur="CitadelChatInputBlur();" placeholder="" maxchars="1024" />
+			<TextEntry id="ChatInput" oninputsubmit="LCTOnChatSubmit();" onblur="LCTOnChatBlur(); CitadelChatInputBlur();" placeholder="" maxchars="1024" />
 			<Label id="LCTOutgoingFailTip" class="LCTOutgoingFailTip" text="" />
 			<Panel id="LCTBridgeDot" class="LCTBridgeDot" />
 			<Button id="LCTSettingsButton" class="LCTSettingsButton" onactivate="LCTOpenWebSettings();">

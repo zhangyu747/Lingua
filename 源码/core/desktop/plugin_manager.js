@@ -4,10 +4,52 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
 const { setImmediate: yieldTurn } = require("node:timers/promises");
-const { supportedGame } = require("./game_status");
 const { environment, inspect, processes, known, resource } = require("./plugin_inventory");
 const { hash, fileHash, transaction, readJson, save, guard } = require("./plugin_files");
 const { issue, pathRows, launchOptions } = require("./plugin_formats");
+
+function migrationStamp(snapshot, move) {
+  const names = [];
+  const excluded = new Set([move.to, ...(move.remove ? [move.from] : [])].map(file => file.toLowerCase()));
+  for (const mount of new Set([snapshot.paths.mount, ...snapshot.paths.mounts])) {
+    const folder = path.join(move.game, "game", mount);
+    guard(folder, [move.game]);
+    if (!fs.existsSync(folder)) continue;
+    for (const name of fs.readdirSync(folder).sort()) {
+      if (!/\.vpk$/i.test(name) && name.toLowerCase() !== ".dmm.json") continue;
+      const file = path.join(folder, name);
+      if (excluded.has(file.toLowerCase())) continue;
+      guard(file, [move.game]);
+      const st = fs.lstatSync(file, {bigint:true});
+      names.push([mount, name, String(st.size), String(st.ino), String(st.mtimeNs), String(st.ctimeNs)]);
+    }
+  }
+  return hash(JSON.stringify(names));
+}
+
+function verifyMigrationRecord(move, snapshot, record) {
+  const {result: s, directory, paths} = snapshot;
+  const leaf = f => typeof f === "string" && path.dirname(f) === directory &&
+    /^pak(?:0[1-9]|[1-9][0-9])_dir\.vpk$/i.test(path.basename(f));
+  if (!move || !record?.createdVpk || move.game !== s.gamePath || record.game !== move.game ||
+      move.mount !== paths?.mount || !leaf(move.from) || !leaf(move.to) ||
+      move.from.toLowerCase() === move.to.toLowerCase() || move.from !== record.target ||
+      record.sha256 !== move.before || !known.has(move.before) || move.after !== resource.sha256 ||
+      typeof move.remove !== "boolean") {
+    issue("recovery_blocked", "无法核对换号记录和当前加载目录，未改动文件");
+  }
+  guard(move.from, [directory]);guard(move.to, [directory]);
+}
+function verifyMigrationStep(move, step, recovering=false) {
+  if (step.file === move.to && step.kind === "write" && step.before === null) {
+    return recovering ? step.after === move.after && step.backup === undefined
+      : !!step.data && hash(step.data) === move.after;
+  }
+  if (move.remove && step.file === move.from && step.kind === "delete" && step.before === move.before) {
+    return recovering ? step.after === null && typeof step.backup === "string" : !step.data;
+  }
+  return false;
+}
 
 function buildPlan(env, snapshot, action, restore = false) {
   if (!["install", "repair", "uninstall"].includes(action)) issue("invalid_action", "未知操作", 400);
@@ -18,11 +60,21 @@ function buildPlan(env, snapshot, action, restore = false) {
   if (s.pending) issue("pending", "请先恢复上次中断的操作");
   if (!s.gamePath || !s.steamPath) issue("not_found", "请先确认 Steam 与游戏目录");
   if (s.running !== false) issue("game_running", "请先自行关闭 Deadlock 并重新检测");
-  if (s.compatibility !== "known") issue("compatibility_unknown", "游戏版本发生变化，等待兼容性确认");
+  if (!s.build || !s.clientVersion) issue("compatibility_unknown", "未能读取游戏版本，请检查游戏目录");
+  const migration = !uninstall && action === "repair" && snapshot.relocation?.to ? snapshot.relocation : null;
   if (s.issues.includes("record_path_changed")) issue("record_path_changed", "游戏目录或 DMM 配置已切换，请先切回原配置再管理已安装的翻译插件");
+  if (snapshot.targetUnreadable) issue("vpk_unreadable", "当前插件无法读取，请检查占用或访问权限后再试");
+  if (s.issues.includes("ownership_uncertain")) issue("ownership_uncertain", "当前文件与原安装记录不一致，已保留，不执行替换或卸载");
+  if (!uninstall && s.issues.includes("slot_occupied") && !migration && !snapshot.conflict) {
+    if (snapshot.relocation && !snapshot.relocation.to) issue("no_free_slot", "原编号已占用，01–99 没有可用编号，文件保持不变");
+    issue("slot_occupied", "原编号已被其他 MOD 或分卷占用。请选择修复插件并查看换号预览");
+  }
   if (!uninstall && snapshot.conflict && !s.issues.includes("mod_conflict")) {
-    const { code, name } = snapshot.conflict;
-    issue(code, name + (code === "chat_conflict" ? " 也修改了聊天布局，请先禁用该 MOD 后重新检测" : " 的资源目录无法核验，请检查文件完整性"));
+    const { code, name, resource: entry } = snapshot.conflict;
+    const detail = code === "chat_conflict" ? " 也修改了聊天布局，请先禁用该 MOD 后重新检测" :
+      code === "resource_conflict" ? " 与灵语使用同一个资源（" + entry + "），不同编号也不能同时加载" :
+      " 的资源目录无法核验，请检查文件完整性";
+    issue(code, name + detail);
   }
   if (snapshot.pathError?.code === "mod_path_conflict") throw snapshot.pathError;
   if (!paths || s.issues.includes("mod_conflict")) issue("mod_conflict", "文件名、聊天布局或加载路径存在冲突，保留已有文件");
@@ -47,7 +99,24 @@ function buildPlan(env, snapshot, action, restore = false) {
     const before = fileHash(file);
     if (force || before !== hash(data)) changes.push({ kind: "write", file, data, label, before });
   }
-  if (uninstall) {
+  if (migration) {
+    verifyMigrationRecord(migration, snapshot, rec);
+    if (paths.added.length || !launch?.present) {
+      issue("migration_setup_required", "换号只改插件，请先补齐游戏加载路径和 -condebug 再修复");
+    }
+    migration.stamp = migrationStamp(snapshot, migration);
+    migration.recordSignature = hash(JSON.stringify(rec));
+    warnings.push("将灵语从 " + path.basename(migration.from) + " 换到 " + path.basename(migration.to) + "，保留其他 MOD 文件及分卷");
+    if (migration.remove) changes.push({kind:"delete",file:migration.from,before:migration.before,
+      label:"按原安装哈希验证后备份并移除灵语旧文件"});
+    const bytes = fs.readFileSync(env.asset);
+    if (hash(bytes) !== migration.after || fs.existsSync(migration.to)) issue("stale_plan", "目标编号或安装资源已变化，请重新预览");
+    changes.push({kind:"write",file:migration.to,before:null,data:bytes,label:"在新编号安全安装灵语"});
+    record.target=migration.to;
+    record.sha256=migration.after;
+    record.pluginVersion=resource.version;
+  } else if (uninstall) {
+
     if (!record.createdVpk && !external && !record.option && !record.addedPaths.length && !record.createdDirectory)
       issue("not_owned", "没有可安全移除的翻译插件");
     if (fs.existsSync(target) && (!known.has(actual) || (!external && !record.createdVpk)))
@@ -120,8 +189,8 @@ function buildPlan(env, snapshot, action, restore = false) {
     steps.push({kind:"record",file:target,label:"按原插件哈希更新安装记录中的文件编号"});
   if (uninstall && !steps.length && rec) steps.push({kind:"record",file:path.join(env.folder,"installed.json"),label:"清除失效的安装记录"});
   const digest = hash(JSON.stringify([action, restore, actual, steps, changes.map(c => [c.before, c.data && hash(c.data)]),
-    s.gamePath, s.build, s.clientVersion, s.installedVpk, s.otherMods, rec, account, s.condebug, hash(giBytes)]));
-  return { action, restore, changes, steps, digest, warnings, next: uninstall ? null : record };
+    s.gamePath, s.build, s.clientVersion, s.installedVpk, s.otherMods, rec, account, s.condebug, hash(giBytes), migration]));
+  return { action, restore, changes, steps, digest, warnings, migration, next: uninstall ? null : record };
 }
 
 function createPluginManager(profile, sandbox) {
@@ -143,17 +212,29 @@ function createPluginManager(profile, sandbox) {
   function requireWritable() {
     if (env.mode === "read-only") issue("read_only", "开发版只读检测真实游戏，写入限独立模拟环境", 403);
   }
-  function files(snapshot) {
+  function files(snapshot, migration = null) {
     const { target, directory, gi, account, result } = snapshot;
     const roots = env.sandbox ? [env.sandbox.root] : [result.gamePath, path.join(result.steamPath, "userdata")];
-    return transaction(env.folder, roots, step => {
+    return transaction(env.folder, roots, (step,recovering) => {
       const current = processes(env);
       if (current.game !== false) issue("game_running", "请关闭游戏后继续");
       const manifest = path.resolve(result.gamePath, "../../appmanifest_1422450.acf");
       const build = fs.readFileSync(manifest, "utf8").match(/"buildid"\s+"(\d+)"/i)?.[1];
       const client = fs.readFileSync(path.join(snapshot.citadel, "steam.inf"), "utf8").match(/^ClientVersion=(\d+)/m)?.[1];
-      if (!supportedGame(build, client) || build !== result.build || client !== result.clientVersion) {
+      if (!build || !client || build !== result.build || client !== result.clientVersion) {
         issue("compatibility_unknown", "游戏版本已变化，请重新检测");
+      }
+      if (migration) {
+        if (!verifyMigrationStep(migration, step, recovering)) issue("outside_scope", "换号操作超出已确认目标");
+        if (!recovering) {
+          const selected = readJson(env.preferences)?.game;
+          if (selected !== result.gamePath || hash(fs.readFileSync(gi)) !== hash(snapshot.giBytes) ||
+              migrationStamp(snapshot, migration) !== migration.stamp ||
+              hash(JSON.stringify(readJson(path.join(env.folder,"installed.json")))) !== migration.recordSignature) {
+            issue("stale_plan", "DMM 加载配置或文件占位已变化，请重新预览");
+          }
+        }
+        return;
       }
       const isDir = ["mkdir", "rmdir"].includes(step.kind);
       if (isDir ? step.file !== directory : ![target, gi, account].includes(step.file)) issue("outside_scope", "操作超出已确认目标");
@@ -179,7 +260,7 @@ function createPluginManager(profile, sandbox) {
     if (plan.digest !== ticket.digest) issue("stale_plan", "安装状态已变化，请重新预览");
     ticket = null;
     progress = { id, action, state: "running", completed: 0, total: plan.steps.length + 1, message: "检查访问权限和备份" };
-    const tx = files(snapshot);
+    const tx = files(snapshot,plan.migration);
     async function run() {
       const update = async (completed, message) => {
         progress = { ...progress, completed, message };
@@ -192,7 +273,15 @@ function createPluginManager(profile, sandbox) {
               : fs.existsSync(item.file) === (item.kind === "mkdir");
             if (!ok) issue("verification_failed", "复检失败 " + item.label);
           }
-          const check = inspect(env);
+          if (plan.migration && (processes(env).game !== false ||
+              readJson(env.preferences)?.game !== snapshot.result.gamePath ||
+              hash(fs.readFileSync(snapshot.gi)) !== hash(snapshot.giBytes) ||
+              migrationStamp(snapshot,plan.migration)!==plan.migration.stamp ||
+              hash(JSON.stringify(readJson(path.join(env.folder,"installed.json"))))!==plan.migration.recordSignature))
+            issue("stale_plan","DMM 加载配置或文件占位已变化，请重新预览");
+          const check = inspect(env,undefined,plan.migration ? plan.next : undefined);
+          if (plan.migration && (check.result.build !== snapshot.result.build || check.result.clientVersion !== snapshot.result.clientVersion))
+            issue("compatibility_unknown","游戏版本已变化，请重新检测");
           if (action !== "uninstall") {
             if (check.actual !== resource.sha256 || !check.result.installedVpk || check.result.integrity !== "match" ||
               check.conflict || check.result.issues.includes("mod_conflict") || check.result.condebug !== true || !check.paths || check.paths.added.length) issue("verification_failed", "插件或配置复检失败");
@@ -250,8 +339,27 @@ function createPluginManager(profile, sandbox) {
       requireWritable();
       if (confirmed !== true) issue("confirmation_required", "请确认恢复操作");
       const current = scan();
-      if (!current.result.pending || !current.result.gamePath || current.result.compatibility !== "known") issue("recovery_blocked", "没有可安全恢复的事务");
-      const tx = files(current);
+      if (!current.result.pending || !current.result.gamePath || !current.result.build || !current.result.clientVersion) issue("recovery_blocked", "没有可安全恢复的事务");
+      const pending = readJson(path.join(env.folder,"pending.json"));
+      const migration = pending?.migration;
+      if (migration) {
+        verifyMigrationRecord(migration,current,pending.previous);
+        if (pending.action !== "repair" || !Array.isArray(pending.steps) || pending.steps.length > (migration.remove?2:1) ||
+            (typeof pending.id !== "string" || !/^[0-9a-f-]{36}$/i.test(pending.id)) ||
+            pending.steps.some((step,i)=>!verifyMigrationStep(migration,step,true) || step.kind==="delete" &&
+              step.backup!==path.join(env.folder,"backups",pending.id,i+".bak")) ||
+            new Set(pending.steps.map(step=>step.file)).size !== pending.steps.length) {
+          issue("recovery_blocked","换号恢复事务与已核对的文件范围不符");
+        }
+        const active = current.rec;
+        if (JSON.stringify(active) !== JSON.stringify(pending.previous) &&
+            !(active?.game===migration.game && active.target===migration.to && active.sha256===migration.after &&
+              JSON.stringify(active.history?.at(-1)?.steps)===JSON.stringify(pending.steps))) {
+          issue("recovery_blocked","当前安装记录在换号后已被外部更改，请保留现有文件");
+        }
+      }
+      const tx = files(current,migration);
+
       tx.recover();
       progress = { state: "done", completed: 1, total: 1, message: "已恢复上次操作前的文件" };
       save(tx.last, progress);

@@ -7,6 +7,7 @@ import {I,Box,Row,Dot,Alert,Notice,t,fmt,ms,names,useJob} from './ui'
 import type {Glyph} from './ui'
 import {Wizard} from './Wizard'
 import type {RangeId} from './contracts'
+import {Speech} from './Speech'
 import {Translation} from './Translation'
 import {Lexicon} from './Lexicon'
 import {Stats,Preferences,About} from './Pages'
@@ -35,7 +36,7 @@ function WindowControls(){
    <button title={t('关闭','Close')} aria-label={t('关闭','Close')} onClick={()=>act(()=>win.close())}><svg viewBox="0 0 16 16"><path d="m3 3 10 10M3 13 13 3"/></svg></button>
  </div>
 }
-const nav:[Glyph,string,string][]=[['home','首页','Overview'],['translate','翻译设置','Translation'],['book','术语词库','Glossary'],['chart','翻译统计','Statistics'],['box','插件管理','Game plugin'],['gear','软件设置','Preferences'],['info','关于灵语','About']]
+const nav:[Glyph,string,string][]=[['home','首页','Overview'],['translate','翻译设置','Translation'],['book','术语词库','Glossary'],['chart','翻译统计','Statistics'],['box','插件管理','Game plugin'],['gear','软件设置','Preferences'],['info','关于灵语','About'],['signal','语音识别','Voice input']]
 export function App(){
  useEffect(autoCheck,[])
  const [notice,set]=useState<{message:string;bad:boolean}>()
@@ -92,7 +93,19 @@ function Shell(){
  const live=service?.state==='running', plugin=overview?.plugin
  const action=(a:ServiceAction)=>run(async()=>{const next=await client.service(a);S(next);await load();if(next.error)throw next.error;notify(next.managed?t('翻译服务已启动','Service started'):t('翻译服务已停止','Service stopped'))})
  const title=nav[page],state=!service?t('检测中','Checking'):live?t('服务运行中','Online'):service.state==='stopped'?t('服务已停止','Stopped'):t('服务异常','Unavailable')
- const test=(id:'openai'|'bing')=>{if(!overview)return "—";const result=overview?.connections?.[id];const c=cfg?.providers.find(x=>x.id===id);return <Dot ok={result?.ok}>{result?(result.ok?t('测试通过','Passed'):t('测试失败','Failed')):c?.requiresKey&&!c.hasApiKey?t('未配置','No key'):t('尚未测试','Untested')}</Dot>}
+ useEffect(()=>{
+   if(!live||!Object.values(overview?.connections||{}).some(x=>x?.pending))return
+   const timer=setTimeout(()=>void load(),800)
+   return ()=>clearTimeout(timer)
+ },[overview,live,load])
+ const test=(id:Config['primary'])=>{
+   const result=overview?.connections?.[id], c=cfg?.providers.find(x=>x.id===id)
+   if(c?.requiresKey&&!c.hasApiKey)return <Dot>尚未配置</Dot>
+   if(!result)return <Dot>尚未测试</Dot>
+   if(result.pending)return <Dot>检测中</Dot>
+   const reason=({test_timeout:'请求超时',auth_failed:'凭证或权限错误',rate_limit:'请求限流或额度不足',credentials_missing:'缺少密钥'} as Record<string,string>)[result.code||'']||'请检查网络、密钥、模型或额度'
+   return <span title={new Date(result.at).toLocaleString()}><Dot ok={result.ok}>{result.ok?'已连接 · '+result.elapsedMs+' ms':'连接失败'}</Dot> <small>{new Date(result.at).toLocaleTimeString()}</small>{!result.ok&&<div><small>{reason}</small></div>}</span>
+ }
  const ai=cfg?.providers.find(x=>x.id==='openai')
  const deep=/^https:\/\/api\.deepseek\.com(\/|$)/i.test(ai?.baseUrl||'')
  const ready=plugin?.status==='ready'
@@ -101,9 +114,9 @@ function Shell(){
  const navButton=(i:number)=><button key={i} className={page===i?'active':''} onClick={()=>navigate(i)} aria-current={page===i?'page':undefined}><I n={nav[i][0]} size={19}/>{t(nav[i][1],nav[i][2])}</button>
  return <div className="shell">
  <aside><div className="brand" data-tauri-drag-region="deep"><div className="mark"/><div><b>灵语</b><small>LINGUA</small></div></div><div className="orn"/>
- <nav>{[0,1,2,3,4].map(navButton)}</nav>
+ <nav>{[0,1,7,2,3,4].map(navButton)}</nav>
  <div className="grow"/><div className="sideart"/><nav>{[5,6].map(navButton)}</nav>
- <footer><Dot ok={service?live:null}>{state}</Dot><small>v{overview?.version||'1.1.0'}</small></footer></aside>
+ <footer><Dot ok={service?live:null}>{state}</Dot><small>v{overview?.version||'1.2.0'}</small></footer></aside>
  <div className="workspace"><header data-tauri-drag-region="deep"><h1>{t(title[1],title[2])}</h1><span className="kicker">{title[2].toUpperCase()}</span><div className="rule"/>{client.mock?<b>MOCK</b>:service&&!service.gamePortMode?<small>{t('独立预览','Preview')}</small>:null}
  <button className="ghost" disabled={loading} onClick={()=>void load(true,true)}><I n="sync"/>{loading?t('检测中','Checking'):t('刷新','Refresh')}</button><WindowControls/></header><main><div className="content">
  {fault&&<p className="warn">{fault}</p>}
@@ -114,13 +127,15 @@ function Shell(){
  {live&&<button disabled={busy} onClick={()=>action('restart')}><I n="sync" size={16}/>{t('重启服务','Restart')}</button>}</div></div>
  <div className="metrics"><div><I n="send"/>{t('今日翻译','Today')}<b>{fmt(stats?.today)}</b></div><div><I n="clock"/>{t('最近延迟','Last latency')}<b>{ms(stats?.latency.lastMs)}</b></div><div><I n="signal"/>{t('翻译成功率','Success rate')}<b>{stats?.successRate==null?'—':fmt(stats.successRate*100)+'%'}</b></div><button className="ghost" onClick={()=>navigate(3)}>{t('查看统计','Statistics')}<I n="arrow"/></button></div>
  <div className="grid"><Box title={t('翻译引擎','Engines')} icon="bolt" extra={<button className="ghost" onClick={()=>navigate(1)}>{t('设置','Edit')}<I n="arrow" size={15}/></button>}>
- <Row label={deep?'DeepSeek':t('OpenAI 兼容','OpenAI compatible')}>{test('openai')}</Row><Row label="Bing">{test('bing')}</Row>
+ {cfg&&[cfg.primary,...cfg.fallbacks].map((id,i)=><Row key={id} label={(i?'备用 '+i:'主引擎')+' · '+(id==='openai'&&deep?'DeepSeek':names[id])}>{test(id)}</Row>)}
+ {cfg&&<><Row label="启动服务时自动测试翻译引擎"><button className="toggle" role="switch" aria-label="启动服务时自动测试翻译引擎" aria-checked={!!cfg.autoTest} disabled={busy} onClick={()=>void run(async()=>{C(await client.rpc('config.save',{autoTest:!cfg.autoTest}));await load()},'检测设置已保存')}>{cfg.autoTest?'已开启':'已关闭'}<i/></button></Row>
+ <small>仅检查连通性，每个启用的引擎发送一个短句，可能计费。</small></>}
  <Row label={t('本地加密通道','Local HTTPS')}><Dot ok={live?service?.httpsState==='running':null}>{!live?'—':service?.httpsState==='running'?t('已连接','Connected'):t('未就绪','Unavailable')}</Dot></Row>
  </Box><Box title={t('游戏环境','Game environment')} icon="monitor" extra={<button className="ghost" onClick={()=>navigate(4)}>{t('管理','Manage')}<I n="arrow" size={15}/></button>}>
  <Row label="Steam"><Dot ok={plugin?!!plugin.steamPath:null}>{!plugin?'—':!plugin.steamPath?t('未找到','Not found'):plugin.steamRunning?t('运行中','Running'):t('已检测','Detected')}</Dot></Row>
  <Row label="Deadlock"><Dot ok={plugin?!!plugin.gamePath:null}>{!plugin?'—':!plugin.gamePath?t('未找到','Not found'):plugin.running==null?t('进程未知','Unknown'):plugin.running?t('运行中','Running'):t('已安装 · 未运行','Installed · Idle')}</Dot></Row>
  <Row label={t('游戏插件','Game plugin')}><Dot ok={plugin?ready:null}>{!plugin?'—':ready?t('静态检查正常','Checks passed'):label(plugin.status)}</Dot></Row></Box></div></>:
  page===5?<Preferences live={live} setup={()=>W(true)}/>:page===6?<About/>:live&&page===3&&!stats&&!fault?<p>{t('正在读取统计…','Reading stats…')}</p>:(!live||!overview||!cfg||!stats)?<div className="box empty">{loading?t('正在加载…','Loading…'):t('服务未就绪，请返回首页检查服务','Check the service on Overview')}<button onClick={()=>navigate(0)}>{t('返回首页','Overview')}</button></div>:
- page===1?<Translation config={cfg} refresh={load}/>:page===2?<Lexicon/>:page===3?<Stats data={stats} config={cfg} range={range} select={r=>{period.current=r;R(r);void load(false)}}/>:<PluginPanel key={plugin?.gamePath} initial={overview}/>}
+ page===7?<Speech config={cfg} refresh={load}/>:page===1?<Translation config={cfg} refresh={load}/>:page===2?<Lexicon/>:page===3?<Stats data={stats} config={cfg} range={range} select={r=>{period.current=r;R(r);void load(false)}}/>:<PluginPanel key={plugin?.gamePath} initial={overview}/>}
  </div></main></div></div>
 }

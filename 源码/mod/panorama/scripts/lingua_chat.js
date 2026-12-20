@@ -22,7 +22,7 @@
   // btipc13 (2026-10-30):10-29 断裂全面修复——CA 链证书(397 天叶+启动器自愈)、
   //   桥面板 CitadelHTMLPanel、面板绑定守卫解耦、探针事件驱动结算、hash 快通道
   //   接线(hashBase 捕获/SetURL/job.id/d 解码)+ 页面 lastH/初始 fragment 自愈。
-  const VERSION = "1.2.5-6726-btipc14-15"; // btipc12 (2026-10-28):https 探针独立槽+判死后自动重探;quick 判定收紧(文本硬校验);outgoing 队列饿死兜底;BTIPC 传输层拆出独立文件 // 1.2.2 (2026-10-21) 内容:① 配置同步走**差分**(只传增删改,不传全量):复用
+  const VERSION = "1.2.5-6726-btipc14-voice32"; // btipc12 (2026-10-28):https 探针独立槽+判死后自动重探;quick 判定收紧(文本硬校验);outgoing 队列饿死兜底;BTIPC 传输层拆出独立文件 // 1.2.2 (2026-10-21) 内容:① 配置同步走**差分**(只传增删改,不传全量):复用
   //   gamenames/quickchat 的两段式(握手报本地指纹 → same 或只传变更字段);桥侧保留最近 16 版配置历史当差分
   //   基线(按客户端指纹查)。慢通道实测:没变 = 1 帧 ≈0.65s、改一个字段 = 120B ≈12 帧 ≈7.8s(旧路是全量
   //   392B = 40 帧 ≈26s,再加 20s 轮询)。→ 构建标 btipc11(BTIPС 请求语义变了,与 1.2.1 的 btipc10 线区分)
@@ -2858,7 +2858,7 @@ function injectTranslation(row, sig, text, fragment) {
     try { bits.push("title(" + typeof panel.title + ")=" + JSON.stringify(String(panel.title || "").slice(0, 40))); } catch (e) { bits.push("title=throw"); }
     try { bits.push("act=" + (panel.IsActive ? "1" : "0")); } catch (e) {}
     try { bits.push("loadFail=" + String(panel.loadfailure)); } catch (e) {}
-    try { bits.push("src=" + JSON.stringify(String(panel.src || panel.url || "").slice(0, 60))); } catch (e) {}
+    try { bits.push("src length=" + String(panel.src || panel.url || "").length); } catch (e) {}
     if (verbose) {
       try { bits.push("SetURL=" + (typeof panel.SetURL === "function" ? "yes" : "no")); } catch (e) {}
       try { bits.push("ready=" + String(panel.BReadyForDisplay())); } catch (e) { bits.push("ready=throw"); }
@@ -2984,12 +2984,12 @@ function injectTranslation(row, sig, text, fragment) {
       let tType = "unknown";
       let tVal = "";
       try { tType = typeof panel.title; if (tType === "string") tVal = panel.title; } catch (e) { tType = "throw"; }
-      bits.push("title(" + tType + ")=" + JSON.stringify(String(tVal || "").slice(0, 40)));
+      bits.push("title(" + tType + ") length=" + String(tVal || "").length);
       try {
         const attr = panel.GetAttributeString ? panel.GetAttributeString("title", "") : "";
-        bits.push("attr=" + JSON.stringify(String(attr || "").slice(0, 40)));
+        bits.push("attr length=" + String(attr || "").length);
       } catch (e) {}
-      try { bits.push("src=" + JSON.stringify(String(panel.src || panel.url || "").slice(0, 60))); } catch (e) {}
+      try { bits.push("src length=" + String(panel.src || panel.url || "").length); } catch (e) {}
       try { bits.push("act=" + (panel.IsActive ? "1" : "0")); } catch (e) {}
       try { bits.push("loadFail=" + String(panel.loadfailure)); } catch (e) {}
     }
@@ -3916,9 +3916,226 @@ function injectTranslation(row, sig, text, fragment) {
   const BTIPC_ECHO_STORM_WINDOW_MS = LCTBTIPC.BTIPC_ECHO_STORM_WINDOW_MS;
 
   // 统一提交处理;带防重(函数调用 + 事件监听双通道可能同时触发)
-  function handleChatSubmit(input) {
+
+  // A session exists only for this exact focused native TextEntry and channel.
+  let voiceBox = null, voiceImage = null, voiceWatching = false;
+  function voiceFocus(box) {
+    try { return isValid(box) && box.visible !== false && box.BHasKeyFocus() &&
+      box === findChild(getRoot(), CHAT_INPUT_ID); } catch (e) { return false; }
+  }
+  function voiceAllowed() {
+    return State.voiceEnabled && State.cfg.enabled && /^(translation|bilingual)$/.test(State.cfg.outgoing)
+      && !State.outgoingPending && !State.unsentDraft;
+  }
+  function voiceValid(s) {
+    return s === voiceBox && voiceAllowed() && voiceFocus(s.box) && s.channel === teamTarget() &&
+      s.mode === State.cfg.outgoing && s.target === resolveOutgoingTarget() && s.kind === submitEventName();
+  }
+  function voicePulse(s, flag) {
+    s.last = nowMs();
+    log("V3 " + s.id + " " + s.last + " " + s.rev + " " + flag + " " + s.mode + " " + s.target + " " + s.cap);
+  }
+  function cancelVoiceRead(s) {
+    if (s.read && State.btipcActive && State.btipcActive.win === s.read) BTIPC.cancel();
+    s.read = null;
+  }
+  const recordingText = "● 正在录音…";
+  function micLabel(s,on) {
+    // Game-owned labels can return a localization token, not the rendered string.
+    // Never write to ChatTargetLabel or the player's TextEntry.
+    if (!on) {
+      if (s.label && isValid(s.label)) s.label.visible=false;
+      s.label=null;
+      return;
+    }
+    const parent=s.box.GetParent();
+    let hint=findChild(parent,"LinguaRecordingHint");
+    if (!hint) {
+      hint=$.CreatePanel("Label",parent,"LinguaRecordingHint");
+      hint.visible=false;
+      hint.hittest=false;
+      hint.text=recordingText;
+      hint.style.color="#ff6860";
+      hint.style.fontSize="16px";
+      hint.style.verticalAlign="center";
+      hint.style.marginRight="6px";
+      if (parent.MoveChildBefore) parent.MoveChildBefore(hint,s.box);
+    }
+    s.label=hint;
+    hint.visible=true;
+  }
+  // Ask only for the opposite edge. Each image belongs to one focus and one edge.
+  function micPoll(s) {
+    if (s.text || s.read) { micLabel(s,false); return; }
+    const now=nowMs();
+    if (s.label && now-s.shown>320) micLabel(s,false);
+    const on=!s.label;
+    if (s.label) s.proof.SetImage("http://"+BRIDGE_HOST+":"+BRIDGE_PORT+"/voice/ready?s="+s.id+"&rec=1&t="+now);
+    if (s.mic && s.on!==on) { s.mic.DeleteAsync(0); s.mic=null; }
+    if (!s.proof) {
+      s.proof=$.CreatePanel("Image",getRoot(),"LinguaProof"+s.id);
+      s.proof.visible=false;
+    }
+    if (!s.mic) {
+      s.on=on;
+      s.mic=$.CreatePanel("Image",getRoot(),"LinguaMic"+s.id+"_"+(++s.seq));
+      s.mic.visible=false;
+    }
+    s.mic.SetImage("http://"+BRIDGE_HOST+":"+BRIDGE_PORT+"/voice/ready?s="+s.id+"&rec="+(on?1:0)+"&t="+now);
+  }
+  function closeVoice() {
+    const s = voiceBox;
+    if (!s) return;
+    voiceBox = null;
+    micLabel(s,false);
+    try {
+      if (s.mic) s.mic.DeleteAsync(0);
+      if (s.proof) s.proof.DeleteAsync(0);
+    } catch(e) {}
+    voicePulse(s, "c");
+    cancelVoiceRead(s);
+  }
+  function voiceEdit(s) {
+    const text = safeText(s.box);
+    if (text === s.text) return;
+    if (!s.text || !text.trim()) { closeVoice(); return; }
+    s.text = text;
+    s.rev++;
+    s.confirmed = false;
+    s.ready = null;
+    s.failed = false;
+    s.editAt = nowMs();
+    cancelVoiceRead(s);
+    voicePulse(s, "x");
+  }
+  function voiceCommit(s) {
+    if (!voiceValid(s) || !s.confirmed || !s.ready || s.text !== safeText(s.box)) return;
+    const translation = s.ready;
+    closeVoice();
+    handleChatSubmit(s.box, translation);
+  }
+  function readVoice(s, action) {
+    if (!voiceValid(s) || s.read || BTIPC.busy() || State.pending || State.activeRequests > 0) return;
+    const rev = s.rev, win = BTIPC.newWindowId();
+    const req = {get:"voice",s:s.id,r:rev,action:action};
+    if (action === "edit") req.text = s.text;
+    s.read = win;
+    function finish(raw) {
+      if (s.read !== win || s.rev !== rev || !voiceValid(s)) return;
+      s.read = null;
+      if (safeText(s.box) !== s.text) {
+        voiceEdit(s); return;
+      }
+      if (action === "draft") {
+        if (raw === "!") return;
+        if (raw.charAt(0) !== "+" || s.text) {
+          closeVoice(); showOutgoingFailTip("语音识别或设备不可用，未发送"); return;
+        }
+        micLabel(s,false);
+        const draft = raw.slice(1);
+        try { s.box.text = draft; } catch (e) {}
+        if (!draft || safeText(s.box) !== draft) {
+          try { s.box.text = s.text; } catch (e) {}
+          closeVoice(); showOutgoingFailTip("输入框无法完整显示识别结果，未发送"); return;
+        }
+        s.text = draft;
+        voicePulse(s, "x");
+        readVoice(s, "result");
+        return;
+      }
+      if (raw.charAt(0) !== "=" || !raw.slice(1).trim()) {
+        s.failed = true;
+        s.confirmed = false;
+        showOutgoingFailTip("翻译失败，已保留原文。按 Enter 重试或 Esc 取消");
+        return;
+      }
+      s.ready = raw.slice(1);
+      voiceCommit(s);
+    }
+    if (httpsPanelTakes({kind:"bridge"})) {
+      req.panel = true;
+      ensureBridgeEvents();
+      enqueueBridge("config",encodeURIComponent(JSON.stringify(req)),function(reply){
+        finish(reply && reply.ok && typeof reply.voice==="string" ? reply.voice : "E");
+      },true);
+      return;
+    }
+    BTIPC.request({windowId:win,translate:true,text:"op=config\n"+JSON.stringify(req),timeoutMs:30000})
+      .then(finish,function(){finish("E");});
+  }
+  function voiceConfirm(box) {
+    const s = voiceBox;
+    if (s && !s.text && s.label) {closeVoice();return true;}
+    if (!s || !s.text) { if (s) closeVoice(); return false; }
+    if (!voiceValid(s) || s.box !== box) { closeVoice(); return true; }
+    voiceEdit(s);
+    if (voiceBox !== s || s.confirmed) return true;
+    if (/^[\/\\]|[\x00-\x1f\x7f]/.test(s.text.trim())) {
+      showOutgoingFailTip("语音草稿不能作为命令发送");return true;
+    }
+    s.confirmed = true;
+    if (s.failed) { s.failed = false; s.rev++; voicePulse(s,"x"); }
+    if (s.ready) voiceCommit(s);
+    else readVoice(s,s.rev ? "edit" : "result");
+    return true;
+  }
+  function watchVoice() {
+    if (voiceWatching || !State.voiceEnabled) return;
+    voiceWatching = true;
+    if (!voiceImage) {
+    try {
+      voiceImage = $.CreatePanel("Image", getRoot(), "LinguaVoiceSignal");
+      voiceImage.visible = false;
+      $.RegisterForUnhandledEvent("ImageLoaded",function(panel){
+        const s = voiceBox;
+        if (panel && s && s.label && s.proof && panel.id===s.proof.id) s.shown=nowMs();
+        if (panel && s && s.mic && panel.id===s.mic.id && !s.text && voiceValid(s) &&
+            !safeText(s.box)) {
+          micLabel(s,s.on);
+          s.shown=nowMs();
+          try { s.mic.DeleteAsync(0); } catch(e) {}
+          s.mic=null;
+        }
+        if (panel && panel.id === "LinguaVoiceSignal" && s && !s.text) readVoice(s,"draft");
+      });
+    } catch (e) { voiceWatching = false; return; }
+    }
+    function tick() {
+      try {
+        if (voiceBox && !voiceValid(voiceBox)) closeVoice();
+        const box = findChild(getRoot(),CHAT_INPUT_ID);
+        if (!voiceBox && voiceAllowed() && voiceFocus(box) && !safeText(box)) {
+          let cap = 0;
+          try { cap = Number(box.GetMaxCharCount()); } catch (e) {}
+          voiceBox = {box:box,seq:0,id:nowMs().toString(36)+Math.random().toString(36).slice(2,10),
+            channel:teamTarget(),kind:submitEventName(),rev:0,last:0,mode:State.cfg.outgoing,
+            target:resolveOutgoingTarget(),cap:cap>0&&cap<400?cap:0,text:""};
+        }
+        const s = voiceBox;
+        if (s) {
+          voiceEdit(s);
+          if (s === voiceBox) {
+            try { micPoll(s); } catch(e) { micLabel(s,false); }
+          }
+          if (s === voiceBox && nowMs()-s.last>=240) {
+            voicePulse(s,s.text?"x":"o");
+            if (!s.text && !s.read) voiceImage.SetImage("http://"+BRIDGE_HOST+":"+BRIDGE_PORT+
+              "/voice/ready?s="+s.id+"&t="+s.last);
+          }
+          if (s === voiceBox && s.text && !s.ready && !s.failed && !s.read &&
+              (!s.rev || s.confirmed || nowMs()-s.editAt>=400)) readVoice(s,s.rev?"edit":"result");
+        }
+      } catch (e) { closeVoice(); }
+      if (State.voiceEnabled) $.Schedule(0.08,tick);
+      else {closeVoice();voiceWatching=false;}
+    }
+    tick();
+  }
+
+  function handleChatSubmit(input, prepared) {
+    if (!prepared && voiceConfirm(input)) return;
     const now = nowMs();
-    if (State.lastSubmitAt && now - State.lastSubmitAt < 150) return;
+    if (!prepared && State.lastSubmitAt && now - State.lastSubmitAt < 150) return;
     State.lastSubmitAt = now;
 
     if (!input || typeof input.text !== "string") {
@@ -3971,7 +4188,8 @@ function injectTranslation(row, sig, text, fragment) {
       if (!(cap > 0 && cap < 400 && cap % 1 === 0)) cap = 0;
       clearInput();
       function attempt(fit, retry) {
-        translateOutgoing(trimmed, function (translated) {
+        const deliver = prepared ? function (text, done) { done(prepared); } : translateOutgoing;
+        deliver(trimmed, function (translated) {
           const current = String(input.text || "");
           function reject(reason) {
             State.outgoingPending = null;
@@ -3992,6 +4210,7 @@ function injectTranslation(row, sig, text, fragment) {
           catch (e) { return reject("输入框写入失败，未发送"); }
           if (got.replace(/\s+/g," ").trim() !== send.replace(/\s+/g," ").trim()) {
             log("submit readback expected=" + send.length + " got=" + got.length + " cap=" + cap);
+            if (prepared) return reject("语音译文超出聊天框容量，请缩短后重试");
             if (team && got.length && send.indexOf(got) === 0 && got.length < send.length) {
               const parts = teamParts(send, got.length);
               if (parts) {
@@ -4042,7 +4261,9 @@ function teamLabel(value) {
 }
 
 function teamTarget() {
-  return safeText(findChild(getRoot(), CHAT_TARGET_LABEL_ID));
+  const label=findChild(getRoot(),CHAT_TARGET_LABEL_ID);
+
+  return safeText(label);
 }
 
 function inTeamChat() {
@@ -4249,6 +4470,11 @@ function sendTeamPair(input, parts, reject) {
     try { $.Schedule(1.0, waitProbeForSync); } catch (e) { startCfgSync(); }
   }
   function applyBridgeConfig(c, tag) {
+    if (typeof c.voiceEnabled === "boolean") {
+      State.voiceEnabled = c.voiceEnabled;
+      closeVoice();
+      if (State.voiceEnabled) $.Schedule(0.05,watchVoice);
+    }
     let changed = false;
     const ui = c.ui || {};
     if (typeof ui.displayMode === "string") { State.cfg.displayMode = ui.displayMode; changed = true; }
@@ -4643,6 +4869,7 @@ function sendTeamPair(input, parts, reject) {
       log("export failed: " + name + " - " + (e && e.message ? e.message : String(e)));
     }
   }
+  exportGlobal("LCTOnChatBlur", closeVoice);
   exportGlobal("LCTOnChatSubmit", function () {
     handleChatSubmit(findChild(getRoot(), CHAT_INPUT_ID));
   });
@@ -4652,3 +4879,4 @@ function sendTeamPair(input, parts, reject) {
 
   try { $.Schedule(0.1, boot); } catch (eB) { boot(); }
 })();
+

@@ -7,7 +7,7 @@ const vm = require("node:vm");
 const { crc32 } = require("node:zlib");
 const { resource } = require("../scripts/vpk-resource");
 const root = path.join(__dirname, "..");
-const vpk = fs.readFileSync(path.join(root, "../本机资源/07-final/pak01_dir.vpk"));
+const vpk = fs.readFileSync(path.join(root, "release-assets/pak01_dir.vpk"));
 const read = f => fs.readFileSync(path.join(root, f), "utf8").replace(/\r\n/g,"\n");
 
 test("发布插件与清理后的聊天脚本、传输层和兼容占位文件一致", () => {
