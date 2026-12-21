@@ -1,14 +1,39 @@
+use std::sync::Mutex;
 use windows_sys::Win32::{
+    Foundation::HWND,
+    UI::WindowsAndMessaging::{GetForegroundWindow, IsWindow, SetForegroundWindow},
     System::Com::{CoInitializeEx, CoTaskMemFree, CoUninitialize, COINIT_APARTMENTTHREADED},
-    UI::Shell::{SHBrowseForFolderW, SHGetPathFromIDListW, BIF_NEWDIALOGSTYLE, BIF_RETURNONLYFSDIRS, BROWSEINFOW},
+    UI::Shell::{SHBrowseForFolderW, SHGetPathFromIDListW, BIF_NEWDIALOGSTYLE, BIF_RETURNONLYFSDIRS, BFFM_INITIALIZED, BROWSEINFOW},
 };
 
+// All settings pages share one native picker, even if React remounts the page.
+static ACTIVE_PICKER: Mutex<()> = Mutex::new(());
+
+unsafe extern "system" fn on_open(dialog: HWND, message: u32, _: isize, owner: isize) -> i32 {
+    if message == BFFM_INITIALIZED && GetForegroundWindow() == owner as HWND {
+        SetForegroundWindow(dialog);
+    }
+    0
+}
+
 #[tauri::command]
-pub async fn choose_game_directory() -> Result<Option<String>, String> {
-    tauri::async_runtime::spawn_blocking(|| {
-        let title: Vec<u16> = "选择 Deadlock 安装目录（包含 game 文件夹）\0".encode_utf16().collect();
+pub async fn choose_game_directory(window: tauri::WebviewWindow) -> Result<Option<String>, String> {
+    pick(window, "选择 Deadlock 安装目录（包含 game 文件夹）\0").await
+}
+
+pub async fn pick(window: tauri::WebviewWindow, prompt: &'static str) -> Result<Option<String>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let _active = ACTIVE_PICKER.try_lock().map_err(|_| "已有目录选择窗口，请先选择或取消")?;
+        let owner = window.hwnd().map_err(|_| "无法获取灵语窗口")?.0;
+        if owner.is_null() || unsafe { IsWindow(owner) } == 0 {
+            return Err("灵语窗口已关闭".into());
+        }
+        let title: Vec<u16> = prompt.encode_utf16().collect();
         let mut buffer = [0u16; 260];
         let info = BROWSEINFOW {
+            hwndOwner: owner,
+            lpfn: Some(on_open),
+            lParam: owner as isize,
             lpszTitle: title.as_ptr(),
             ulFlags: BIF_NEWDIALOGSTYLE | BIF_RETURNONLYFSDIRS,
             ..Default::default()

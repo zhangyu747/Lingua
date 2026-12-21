@@ -80,8 +80,15 @@ pub struct Supervisor {
     error: Option<AppError>,
 }
 
-pub fn lab_data() -> PathBuf {
-    PathBuf::from(env::var_os("LOCALAPPDATA").expect("LOCALAPPDATA")).join("local.lingua.desktop12-lab")
+pub fn data_root() -> Option<PathBuf> {
+    let runtime = env::current_exe().ok()?.parent()?.join("runtime");
+    let mode = if runtime.join("deployed-12").is_file() { "live" }
+        else if runtime.join("lab-12").is_file() { "lab" }
+        else { return Some(runtime.join("development")); };
+    let result = Command::new(runtime.join("LinguaSupport.exe")).args(["data-root",mode])
+        .creation_flags(CREATE_NO_WINDOW).output().ok()?;
+    let dir = PathBuf::from(String::from_utf8(result.stdout).ok()?);
+    (result.status.success() && dir.is_absolute()).then_some(dir)
 }
 
 pub fn cert_tool(action:&str)->Option<i32>{
@@ -106,9 +113,7 @@ impl Supervisor {
         let root = env::current_exe().ok().and_then(|p| p.parent().map(|dir| dir.join("runtime")))
             .ok_or_else(|| AppError::new("runtime_missing", "无法确定灵语程序目录"))?;
         let game = root.join("deployed-12").is_file();
-        let profile = if game { app_data.join("profile") }
-            else if root.join("lab-12").is_file() { lab_data().join("profile") }
-            else { root.join("development/profile") };
+        let profile = app_data.join("profile");
         let cert = None;
         let (port, https_port) = if game { (8791, 8792) } else { (19201, 19202) };
         Ok(Self { root, profile, cert, port, https_port, http: None, https: None, session: None, error: None })

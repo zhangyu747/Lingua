@@ -43,7 +43,7 @@ function customTerm(input: TermInput, id: string = crypto.randomUUID()): Term {
 const watchers = new Set<(change: Change) => void>();
 let connection: Overview['connection'] = null;
 function overview(): Overview {
-  return { version: '1.2.0', engine: config.primary, primary: config.primary, fallbacks: config.fallbacks,
+  return { version: '1.2.1', engine: config.primary, primary: config.primary, fallbacks: config.fallbacks,
     configured: config.providers.some(p => p.id === config.primary && (!p.requiresKey || p.hasApiKey)),
     parallel: config.parallel, policy: { strategy: 'natural-compact-v1', units: 'utf16', limit: 400, split: false, retry: false, confirmedServerLimit: null },
     connection, plugin, progress: operation, actions: { install: plugin.installedVpk ? 'no_change' : null, repair: plugin.installedVpk ? 'no_change' : null, uninstall: plugin.installedVpk ? null : 'not_owned' } };

@@ -6,6 +6,7 @@ mod startup;
 mod protect;
 mod smoke;
 mod picker;
+mod location;
 
 use serde::Deserialize;
 use serde_json::Value;
@@ -59,6 +60,7 @@ async fn service_action(app: AppHandle, action: Action) -> Result<ServiceStatus,
             Action::Stop => supervisor.stop(),
             Action::Restart => supervisor.restart(),
         };
+        if !notify { location::ready(supervisor.session().is_ok()); }
         if notify { signal_change(&app, "service"); }
         Ok(status)
     }).await.map_err(|_| unavailable())?
@@ -157,15 +159,12 @@ fn main() {
     if std::env::args().any(|a| a=="--cleanup-startup") {
         std::process::exit(if startup::uninstall().is_ok(){0}else{1});
     }
-    if !is_deployed() {
-        if let Ok(exe)=std::env::current_exe() {
-            if let Some(dir)=exe.parent() {
-                let web=if dir.join("runtime/lab-12").is_file(){service::lab_data().join("EBWebView")}else{dir.join("runtime/development/webview")};
-                std::env::set_var("WEBVIEW2_USER_DATA_FOLDER",web);
-            }
-        }
-    }
-    if is_deployed() { std::env::remove_var("WEBVIEW2_USER_DATA_FOLDER"); }
+    let Some(data) = service::data_root() else {
+        let message: Vec<u16> = "个人数据目录不可用，请检查数据所在磁盘和权限。为避免覆盖已有配置，灵语未启动。\0".encode_utf16().collect();
+        unsafe { windows_sys::Win32::UI::WindowsAndMessaging::MessageBoxW(std::ptr::null_mut(),message.as_ptr(),std::ptr::null(),16); }
+        return;
+    };
+    std::env::set_var("WEBVIEW2_USER_DATA_FOLDER",data.join("EBWebView"));
     let mut context=tauri::generate_context!("tauri.conf.json");
     if !is_deployed(){context.config_mut().identifier.push_str(".preview");}
     tauri::Builder::default()
@@ -176,16 +175,17 @@ fn main() {
         .plugin(tauri_plugin_single_instance::init(|app, args, _| {
             if args.iter().any(|arg| arg == "--quit-lingua") { quit(app, 0); } else { show_window(app); }
         }))
+        .manage(location::Selection::default())
         .manage(updates::Pending::default())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_opener::init())
-        .setup(|app| {
+        .setup(move |app| {
             let title = concat!("灵语 Lingua v",env!("CARGO_PKG_VERSION"));
             if let Some(window) = app.get_webview_window("main") {
                 window.set_title(title)?;
                 if std::env::args().any(|arg| arg == "--background") { window.hide()?; }
             }
-            let data = app.path().app_local_data_dir()?;
+            app.manage(data.clone());
             let supervisor = Supervisor::new(data).map_err(|error| std::io::Error::other(error.message))?;
             app.manage(Mutex::new(supervisor));
             let show = MenuItem::with_id(app, "show", "打开灵语 Lingua", true, None::<&str>)?;
@@ -208,7 +208,7 @@ fn main() {
             let handle = app.handle().clone();
             if let Some(path) = std::env::var_os("BABEL_DESKTOP_SMOKE_REPORT").filter(|_| !is_deployed()) {
                 tauri::async_runtime::spawn_blocking(move || smoke::run(handle, path.into()));
-            } else if startup::auto_service().unwrap_or(false) {
+            } else if location::start_service() {
                 tauri::async_runtime::spawn_blocking(move || {
                     let state = handle.state::<State>();
                     if let Ok(mut supervisor) = state.lock() { supervisor.start(); }
@@ -224,7 +224,7 @@ fn main() {
                 else { let _ = window.hide(); }
             }
         })
-        .invoke_handler(tauri::generate_handler![updates::check_update,updates::install_update,updates::cancel_update,configure_local_https, startup::startup_settings, open_source, set_close_action, export_terms, service_action, desktop_rpc, export_diagnostics, picker::choose_game_directory])
+        .invoke_handler(tauri::generate_handler![updates::check_update,updates::install_update,updates::cancel_update,configure_local_https, startup::startup_settings, open_source, set_close_action, export_terms, service_action, desktop_rpc, export_diagnostics, picker::choose_game_directory,location::install_location,location::data_location,location::open_install_location,location::pick_install_location,location::move_install_location])
         .build(context)
         .expect("无法启动灵语 Lingua")
         .run(|app, event| { if let RunEvent::Exit = event { stop_owned(app); } });

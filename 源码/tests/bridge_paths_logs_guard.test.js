@@ -87,6 +87,11 @@ if (sp) {
 
 // ---- 2. 桥改用发现结果,老写死路径只留兜底 ----
 const bridge = read("core/bridge_server.js");
+const crashSource=bridge.match(/function _crashLogFilePath\(\) \{[\s\S]+?\n\}/)[0];
+const crashPath=Function("process","_crashPath","__dirname",crashSource+"\nreturn _crashLogFilePath();");
+const profile=path.resolve(os.tmpdir(),"Lingua 配置");
+check("desktop crashes stay out of the installation", crashPath({env:{BABEL_TOWER_CONFIG_DIR:profile,BABEL_TOWER_DESKTOP_TOKEN:"fixture"}},path,__dirname)===path.join(profile,"logs","bridge.log"));
+check("standalone crash path retained",crashPath({env:{}},path,__dirname)===path.resolve(__dirname,"../logs/bridge.log"));
 check("桥引用 steamPaths.gameFileCandidates", /steamPaths\.gameFileCandidates\("Deadlock"/.test(bridge));
 check("装包完整性自检把 steam_paths 算作必需模块", /"\.\/steam_paths\.js"/.test(bridge));
 check("不再把两条写死路径当唯一候选",
@@ -160,6 +165,6 @@ if (fnSrc) {
 }
 
 // ---- 4. 打包脚本不能漏掉新模块(否则用户装上就是「安装不完整」直接退出) ----
-check("打包校验 steam_paths", read("../打包/manifest.cjs").includes("runtime/core/steam_paths.js"));
+check("打包校验 steam_paths", read("installer/files.nsh").replaceAll("\\","/").includes("runtime/core/steam_paths.js"));
 console.log("\nRESULT: PASS " + pass + " / FAIL " + fail);
 process.exit(fail ? 1 : 0);

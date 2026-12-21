@@ -3,7 +3,7 @@ import {invoke} from '@tauri-apps/api/core'
 import {client} from './client'
 import type {Startup} from './contracts'
 import {Box,Row,Modal,t,useJob} from './ui'
-export function Management({live,setup}:{live:boolean;setup:()=>void}){
+export function Management({live,serviceLabel,setup}:{live:boolean;serviceLabel:string;setup:()=>void}){
  const [status,S]=useState<Startup>(),[action,A]=useState<'cache'|'stats'|'prune'>(),{busy,run,notify}=useJob()
  const update=(patch:Partial<Startup>={})=>run(async()=>{
   if(!client.mock) S(await invoke<Startup>('startup_settings',patch))
@@ -31,10 +31,10 @@ export function Management({live,setup}:{live:boolean;setup:()=>void}){
  {!status&&!busy&&<button onClick={()=>update()}>{t('重试','Retry')}</button>}
  <p>{t('证书缺失或到期时，可重新运行向导，在「运行测试」中配置或续期。','For certificate setup or renewal, reopen the wizard and go to Checks.')}</p>
  <Row label={t('首次启动向导','Setup assistant')}><button onClick={setup}>{t('重新运行向导','Run setup again')}</button></Row>
- {localStorage.getItem('setupPending')&&<p className="warn">{t('上次向导待完成 · ','Pending from last setup · ')}{localStorage.getItem('setupPending')}</p>}
+ {localStorage.getItem('setupPending')&&<details><summary>{t('上次向导记录','Previous setup')}</summary><p>{t('上次有项目未完成核验。可重新运行向导查看当前结果。','Some checks were incomplete. Run setup again to check them now.')}</p></details>}
  </Box>
  <Box title={t('数据管理','Data management')} icon="gear">
- <p>{live?'服务运行中':'服务未运行'} · {live&&cache?cache.entries+' 条翻译缓存 · 约 '+cache.bytes+' 字节 · 已过期 '+cache.expired+' 条':'缓存占用未知'}</p>
+ <p>{serviceLabel} · {live&&cache?cache.entries+' 条翻译缓存 · 约 '+cache.bytes+' 字节 · 已过期 '+cache.expired+' 条':'缓存占用未知'}</p>
  <Row label="临时数据 · 仅过期缓存"><button disabled={!live||busy} onClick={()=>A('prune')}>清理临时数据</button></Row>
  <Row label={t('本次运行的翻译缓存','In-memory translations')}><button disabled={!live||busy} onClick={()=>A('cache')}>{t('清除翻译缓存','Clear cache')}</button></Row>
  <p>{t('释放本地缓存占用的内存，保留历史统计。','Release memory without affecting statistics.')}</p>

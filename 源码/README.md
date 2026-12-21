@@ -10,6 +10,6 @@ When the original plugin number is reserved or occupied, Repair previews a new f
 
 Use the locked versions in desktop/package-lock.json and desktop/src-tauri/Cargo.lock, a Windows x64 MSVC toolchain, NSIS, and the vendor Node runtime and WebView2 bootstrapper. The installer recipe takes the verified application/runtime files in installer/payload, the approved bootstrapper in release-tools, and writes the package to out. The bundled VPK in release-assets is the reviewed template for the provided VPK tools. No personal configuration, certificates or signing key are needed to compile.
 
-This candidate has not been published. ZIP and installer SHA-256 checksums verify artifact identity; they are not code-signing signatures.
+Version 1.2.1 supports custom install paths and relocation from Preferences. ZIP and installer SHA-256 checksums verify artifact identity; they are not code-signing signatures.
 
-Bundled Node.js 26.15.1 contains the upstream fix for CVE-2026-143945. Before rebuilding the installer, validate the portable Windows x64 runtime with installer/verify-node.ps1 and the pinned installer/node-runtime.json. The app version remains 1.2.0. This first-party installer is not signed; only the bundled upstream Node executable carries the verified OpenJS signature.
+Bundled Node.js 26.15.1 contains the upstream fix for CVE-2026-143945. Before rebuilding the installer, validate the portable Windows x64 runtime with installer/verify-node.ps1 and the pinned installer/node-runtime.json. The app version is 1.2.1. This first-party installer is not signed; only the bundled upstream Node executable carries the verified OpenJS signature.

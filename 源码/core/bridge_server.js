@@ -28,6 +28,11 @@
 const _crashFs = require("fs");
 const _crashPath = require("path");
 function _crashLogFilePath() {
+  // The desktop launcher sets these before loading any profile modules.
+  const dir = process.env.BABEL_TOWER_CONFIG_DIR;
+  if (process.env.BABEL_TOWER_DESKTOP_TOKEN && dir && _crashPath.isAbsolute(dir)) {
+    return _crashPath.join(dir, "logs", "bridge.log");
+  }
   return _crashPath.join(__dirname, "..", "logs", "bridge.log");
 }
 function writeCrashLog(kind, err) {

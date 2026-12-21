@@ -76,6 +76,6 @@ const verifier = read("installer/verify-node.ps1");
 ok(runtime.version === "26.15.1" && runtime.source === "https://nodejs.org/dist/v26.15.1/win-x64/node.exe" &&
   runtime.sha256 === "b1ace379282a421fdd144e7b4b6870bec23daba268f8919e3405b307d7c5500e" &&
   verifier.includes("Get-FileHash") && verifier.includes("Get-AuthenticodeSignature"),"打包固定已修复的官方 Windows x64 Node SHA-256 与签名");
-ok(read("../打包/manifest.cjs").includes("runtime/core/tls_guard.js"),"打包验证 TLS 模块");
+ok(read("installer/files.nsh").replaceAll("\\","/").includes("runtime/core/tls_guard.js"),"打包验证 TLS 模块");
 console.log("RESULT: PASS " + pass + " / FAIL " + fail);
 process.exit(fail > 0 ? 1 : 0);

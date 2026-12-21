@@ -16,5 +16,5 @@ export const client: DesktopClient = {
 export async function runtimeStatus(): Promise<{version: string; service: ServiceStatus; overview: Overview | null}> {
   const service = await client.service('status');
   const overview = service.state === 'running' ? await client.rpc('system.overview', {}) : null;
-  return { version: overview?.version ?? '1.2.0', service, overview };
+  return { version: overview?.version ?? '1.2.1', service, overview };
 }

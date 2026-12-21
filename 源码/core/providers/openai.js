@@ -46,7 +46,7 @@ function requestJson(url, apiKey, payload, { timeoutMs, signal }) {
         headers: {
           "Content-Type": "application/json",
           "Authorization": "Bearer " + String(apiKey || ""),
-          "User-Agent": "Lingua/1.2.0",
+          "User-Agent": "Lingua/1.2.1",
         },
       },
       (res) => {

@@ -9,7 +9,7 @@ pub struct Pending {
     cancel: Mutex<Option<oneshot::Sender<()>>>,
 }
 
-fn game_guard() -> Result<(), &'static str> {
+pub(crate) fn game_guard() -> Result<(), &'static str> {
     let system = std::env::var_os("SystemRoot").ok_or("game_unknown")?;
     let output = Command::new(std::path::PathBuf::from(system).join("System32/tasklist.exe"))
         .args(["/FI","IMAGENAME eq deadlock.exe","/FO","CSV","/NH"])

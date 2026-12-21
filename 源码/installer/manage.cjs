@@ -5,10 +5,17 @@ const {join,resolve,dirname}=path;
 const [action,mode,selected,previous,removePlugin,removeSettings,removeHistory]=process.argv.slice(2);
 const lab=mode==='lab', marker=lab?'lab-12':'deployed-12', exe='lingua-desktop-12.exe';
 const source=dirname(__dirname), target=resolve(selected);
-const registered=previous?resolve(previous):null;
+const registered=previous && action!=='release-copy'?resolve(previous):null;
 const old=registered && fs.existsSync(registered) ? registered :
   fs.existsSync(join(target,'runtime',marker)) ? target : null;
-const home=join(process.env.LOCALAPPDATA,lab?'local.lingua.desktop12-lab':'local.lingua.desktop12');
+const defaultHome=join(process.env.LOCALAPPDATA,lab?'local.lingua.desktop12-lab':'local.lingua.desktop12');
+function dataRoot(){
+ if(action!=='install' && action!=='uninstall')return defaultHome;
+ const result=spawnSync(join(__dirname,'LinguaSupport.exe'),['data-root',mode],{windowsHide:true,encoding:'utf8',timeout:10000});
+ if(result.status!==0||!path.isAbsolute(result.stdout))throw Error('profile_unavailable');
+ return result.stdout;
+}
+const home=dataRoot();
 const conf=join(home,'profile/config'), manifest='runtime/files.json';
 const hash=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 const fail=(code=10)=>{throw Object.assign(Error('setup'),{exit:code})};
@@ -22,9 +29,11 @@ function guard(p){
 }
 function checkDir(p){
  guard(p);
- if(!/^[A-Za-z]:\\/.test(p)||p.length>168||p.length<5||p.includes(':',2)||p.includes('"')||
-  [home,process.env.SystemRoot,process.env.USERPROFILE,process.env.LOCALAPPDATA].some(x=>same(p,x)||x.toLowerCase().startsWith(p.toLowerCase()+'\\'))||
-  p.toLowerCase().startsWith(home.toLowerCase()+'\\')||/\\(steamapps|windows)(\\|$)/i.test(p))fail();
+ if(p.slice(3).split('\\').some(part=>/[. ]$|[<>"|?*\x00-\x1f]/.test(part) ||
+   /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(part)))fail();
+ if(!/^[A-Za-z]:\\/.test(p)||p.length>168||p.length<4||p.includes(':',2)||p.includes('"')||
+  [home,defaultHome,process.env.SystemRoot,process.env.USERPROFILE,process.env.LOCALAPPDATA].some(x=>same(p,x)||x.toLowerCase().startsWith(p.toLowerCase()+'\\'))||
+  [home,defaultHome].some(x=>p.toLowerCase().startsWith(x.toLowerCase()+'\\'))||/\\(steamapps|windows)(\\|$)/i.test(p))fail();
 }
 const tagPrefix=lab?'lab-':'deployed-';
 const legacy=old && [11,10].find(n=>fs.existsSync(join(old,'runtime',tagPrefix+n)));
@@ -58,15 +67,75 @@ function stop(root){
  if(!lab && require('./core/desktop/game_status').processRunning()!==false)fail(11);
  run(join(__dirname,'LinguaSupport.exe'),['stop',join(root,oldExe)],12);
 }
-function erase(root,list){
+function erase(root,list,keepRoot=false){
  const dirs=new Set();
  for(const name of list){
   const file=join(root,name);guard(file);fs.unlinkSync(file);
   for(let p=dirname(file);p!==root;p=dirname(p))dirs.add(p);
  }
- for(const dir of [...dirs].sort((a,b)=>b.length-a.length).concat(root)){
+ for(const dir of [...dirs].sort((a,b)=>b.length-a.length).concat(keepRoot?[]:[root])){
   if(!fs.readdirSync(dir).length)fs.rmdirSync(dir);
  }
+}
+// Move only the installed inventory. Never enumerate unrelated files for deletion.
+function verifyPair(other, list) {
+ const mirror=inventory(other,true);
+ if(mirror.length!==list.length || list.some(n=>!mirror.includes(n)||hash(join(source,n))!==hash(join(other,n))))fail(13);
+}
+function checkSeparate() {
+ checkDir(source);checkDir(target);
+ if([source,target].some((p,i)=>same(p,[source,target][1-i]) ||
+   p.toLowerCase().startsWith([source,target][1-i].toLowerCase()+'\\')))fail();
+}
+function stage(){
+ checkSeparate();
+ if(!lab && require('./core/desktop/game_status').processRunning()!==false)fail(11);
+ if(!fs.existsSync(target))fs.mkdirSync(target);
+ guard(target);
+ if(!fs.statSync(target).isDirectory()||fs.readdirSync(target).length)fail(10);
+ const list=inventory(source,true);
+ const size=list.reduce((v,n)=>v+fs.statSync(join(source,n)).size,0);
+ const space=fs.statfsSync(target);
+ if(space.bavail*space.bsize<size+1048576)fail(25);
+ const copied=[],createdDirs=[];
+ try{
+  for(const n of list){
+   const f=join(target,n);guard(f);
+   for(let dir=dirname(f);dir!==target;dir=dirname(dir)){
+    if(!fs.existsSync(dir))createdDirs.push(dir);
+   }
+   if(dirname(f)!==target)fs.mkdirSync(dirname(f),{recursive:true});
+   guard(f);
+   fs.copyFileSync(join(source,n),f,fs.constants.COPYFILE_EXCL);
+   copied.push(n);
+  }
+  verifyPair(target,list);
+ }catch(e){
+  for(const n of copied){
+   const f=join(target,n);
+   try{guard(f);if(hash(f)===hash(join(source,n)))fs.unlinkSync(f);}catch{}
+  }
+  for(const dir of createdDirs.sort((a,b)=>b.length-a.length)){
+   try{guard(dir);fs.rmdirSync(dir);}catch{}
+  }
+  throw e;
+ }
+}
+async function releaseCopy(){
+ checkSeparate();
+ if(previous){
+  const pid=Number(previous);
+  if(!Number.isSafeInteger(pid)||pid<1)fail();
+  for(let i=0;i<200;i++){
+   try{process.kill(pid,0);}catch(e){if(e.code==='ESRCH')break;throw e;}
+   await new Promise(r=>setTimeout(r,100));
+   if(i===199)fail(12);
+  }
+ }
+ const list=inventory(source,true);
+ verifyPair(target,list);
+ // Preserve the selected empty directory on rollback, and any unrelated additions.
+ erase(target,list,!previous);
 }
 function migrate(){
  const src=join(process.env.LOCALAPPDATA,'local.lingua.desktop'+legacy+(lab?'-lab':''));
@@ -137,13 +206,19 @@ async function install(){
  const id=crypto.randomUUID(),temp=target+'.new-'+id,backup=target+'.old-'+id;
  guard(temp);
  fs.mkdirSync(temp,{recursive:true});
+ const copiedFiles=[];
+ let ready;
+ try{
  for(const name of list.concat('Uninstall.exe')){
   const f=join(temp,name);
   fs.mkdirSync(dirname(f),{recursive:true});
   fs.copyFileSync(join(source,name),f,fs.constants.COPYFILE_EXCL);
+  copiedFiles.push(name);
  }
  fs.writeFileSync(join(temp,'runtime',marker),'Lingua 12',{flag:'wx'});
- const ready=inventory(temp,true);
+ copiedFiles.push('runtime/'+marker);
+ ready=inventory(temp,true);
+ }catch(e){try{erase(temp,copiedFiles);}catch{}throw e;}
  let moved=false,copied=false;
  try{
   if(old)stop(old);
@@ -217,7 +292,9 @@ async function uninstall(){
 (async()=>{
  if(!['lab','live'].includes(mode))fail();
  if(action==='install')await install();
+ else if(action==='stage')stage();
+ else if(action==='release-copy')await releaseCopy();
  else if(action==='uninstall')await uninstall();
  else fail();
-})().catch(e=>{process.exitCode=e.exit||16;});
+})().catch(e=>{process.exitCode=e.exit||({ENOSPC:25,EACCES:26,EPERM:26,EBUSY:27,EEXIST:10}[e.code]||16);});
 

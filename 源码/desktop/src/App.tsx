@@ -116,7 +116,7 @@ function Shell(){
  <aside><div className="brand" data-tauri-drag-region="deep"><div className="mark"/><div><b>灵语</b><small>LINGUA</small></div></div><div className="orn"/>
  <nav>{[0,1,7,2,3,4].map(navButton)}</nav>
  <div className="grow"/><div className="sideart"/><nav>{[5,6].map(navButton)}</nav>
- <footer><Dot ok={service?live:null}>{state}</Dot><small>v{overview?.version||'1.2.0'}</small></footer></aside>
+ <footer><Dot ok={service?live:null}>{state}</Dot><small>v{overview?.version||'1.2.1'}</small></footer></aside>
  <div className="workspace"><header data-tauri-drag-region="deep"><h1>{t(title[1],title[2])}</h1><span className="kicker">{title[2].toUpperCase()}</span><div className="rule"/>{client.mock?<b>MOCK</b>:service&&!service.gamePortMode?<small>{t('独立预览','Preview')}</small>:null}
  <button className="ghost" disabled={loading} onClick={()=>void load(true,true)}><I n="sync"/>{loading?t('检测中','Checking'):t('刷新','Refresh')}</button><WindowControls/></header><main><div className="content">
  {fault&&<p className="warn">{fault}</p>}
@@ -135,7 +135,7 @@ function Shell(){
  <Row label="Steam"><Dot ok={plugin?!!plugin.steamPath:null}>{!plugin?'—':!plugin.steamPath?t('未找到','Not found'):plugin.steamRunning?t('运行中','Running'):t('已检测','Detected')}</Dot></Row>
  <Row label="Deadlock"><Dot ok={plugin?!!plugin.gamePath:null}>{!plugin?'—':!plugin.gamePath?t('未找到','Not found'):plugin.running==null?t('进程未知','Unknown'):plugin.running?t('运行中','Running'):t('已安装 · 未运行','Installed · Idle')}</Dot></Row>
  <Row label={t('游戏插件','Game plugin')}><Dot ok={plugin?ready:null}>{!plugin?'—':ready?t('静态检查正常','Checks passed'):label(plugin.status)}</Dot></Row></Box></div></>:
- page===5?<Preferences live={live} setup={()=>W(true)}/>:page===6?<About/>:live&&page===3&&!stats&&!fault?<p>{t('正在读取统计…','Reading stats…')}</p>:(!live||!overview||!cfg||!stats)?<div className="box empty">{loading?t('正在加载…','Loading…'):t('服务未就绪，请返回首页检查服务','Check the service on Overview')}<button onClick={()=>navigate(0)}>{t('返回首页','Overview')}</button></div>:
+ page===5?<Preferences live={live} serviceLabel={state} setup={()=>W(true)}/>:page===6?<About/>:live&&page===3&&!stats&&!fault?<p>{t('正在读取统计…','Reading stats…')}</p>:(!live||!overview||!cfg||!stats)?<div className="box empty">{loading?t('正在加载…','Loading…'):t('服务未就绪，请返回首页检查服务','Check the service on Overview')}<button onClick={()=>navigate(0)}>{t('返回首页','Overview')}</button></div>:
  page===7?<Speech config={cfg} refresh={load}/>:page===1?<Translation config={cfg} refresh={load}/>:page===2?<Lexicon/>:page===3?<Stats data={stats} config={cfg} range={range} select={r=>{period.current=r;R(r);void load(false)}}/>:<PluginPanel key={plugin?.gamePath} initial={overview}/>}
  </div></main></div></div>
 }

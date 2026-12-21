@@ -12,7 +12,7 @@ using System.Threading;
 using System.Reflection;
 [assembly: AssemblyTitle("灵语 Lingua · 运行支持")]
 [assembly: AssemblyVersion("1.2.5.12")]
-class Support {
+partial class Support {
  static string Root=AppDomain.CurrentDomain.BaseDirectory;
  static bool Lab=File.Exists(Path.Combine(Root,"lab-12"));
  static string Home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Lab?"local.lingua.desktop12-lab":"local.lingua.desktop12");
@@ -120,7 +120,14 @@ class Support {
  }
  [STAThread]static int Main(string[] a){
   try{
+   if(a[0]=="data-root")return PrintHome(a[1]=="lab");
+   if(a[0]=="status"||a[0]=="migrate"||a[0]=="setup"||a[0]=="remove"){
+     Home=ResolveHome(Lab);
+     Folder=Path.Combine(Home,"profile","tls");
+     Pfx=Path.Combine(Folder,"localhost.sealed");Owner=Path.Combine(Folder,"root.owner");
+   }
    switch(a[0]){
+    case "relocate":return MoveProgram(a[1],a[2]);
     case "link":
      if(!File.Exists(a[1]))return 0;
      if(a.Length<3||String.IsNullOrEmpty(a[2]))return 2;

@@ -1,16 +1,14 @@
-## 灵语 v1.2.0 · 语音输入与 Mod 兼容性更新
+## 灵语 v1.2.1 · 自定义安装位置与数据迁移
 
-- 新增语音输入。打开游戏聊天框后按住自定义快捷键录音，松开后预览识别结果，确认后再发送。修复长按字母键录音时重复输入字符的问题。
-- 新增阿里云百炼翻译与语音配置，支持复用密钥、分别选择模型。首次设置可跳过语音。
-- 改进游戏术语和聊天缩写处理，增加主备用引擎连接检测、用量统计和费用估算。
-- 改进与 Deadlock Mod Manager 的共存。原编号被占用时可预览换槽，保留其他 Mod 文件。
+- 首次安装可点「浏览」选择其他磁盘和文件夹，支持中文与空格路径。
+- 已安装的用户可以在「软件设置 → 安装位置」中选择新的空文件夹。确认后，灵语会一起迁移个人配置、加密凭据、词库、语音设置、历史统计和界面偏好，并自动重启。游戏插件留在原游戏目录。
+- 原地更新和修复沿用已有安装位置。已安装用户手动运行安装包，也可以在目录页改选新位置。
+- 修复首次打开目录选择窗口可能被遮挡的问题。软件设置显示当前服务状态，历史向导记录可展开查看。
 
-### 安装与更新
+### 安装与迁移
 
-请先退出 Deadlock。v1.0.0 和 v1.1.0 用户可在「软件设置」中检查更新。新用户下载 **Lingua_1.2.0_x64_setup.exe**，可用 SHA256SUMS.txt 核对。应用内更新使用 Tauri 签名，安装包没有 Windows Authenticode 签名。
+更新或迁移前请先退出 Deadlock。只想升级的用户无需更改目录。需要迁移时，请先核对确认页上的程序和数据路径。自定义安装位置迁移后，同级的 .LinguaData 文件夹存放用户数据，请勿删除。若迁移失败，请保留原目录，根据提示检查占用、权限和空间后重试。
 
-更新后请在「插件管理」中重新检测，核对预览后按需安装或修复。使用 DMM 时先应用所选配置。voice32 已在客户端 6916 / Build 27545739 实测通过，其他未验证组合仍会提示。修改聊天布局的 Mod 可能冲突。
+[Windows x64 安装包](https://github.com/zhangyu747/Lingua/releases/download/v1.2.1/Lingua_1.2.1_x64_setup.exe) · [源码](https://github.com/zhangyu747/Lingua/releases/download/v1.2.1/Lingua-1.2.1-source.zip) · [SHA-256](https://github.com/zhangyu747/Lingua/releases/download/v1.2.1/SHA256SUMS.txt)
 
-语音默认关闭。开启后，录音会交给所选识别服务处理，服务商可能收费。费用统计仅供参考。
-
-[本版源码](https://github.com/zhangyu747/Lingua/releases/download/v1.2.0/Lingua-32-source.zip) · 基于 [BabelTower v1.2.5](https://github.com/c1375rick/BabelTower/tree/v1.2.5) 二次开发，感谢原作者及贡献者。
+基于 [BabelTower v1.2.5](https://github.com/c1375rick/BabelTower/tree/v1.2.5) 二次开发，感谢原作者及贡献者。许可证、署名和来源说明见源码中的 LICENSE 和 LICENSE_NOTICE.md。

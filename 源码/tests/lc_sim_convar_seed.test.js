@@ -10,7 +10,7 @@ const http = require("http");
 const { createSim } = require("./sim/panorama_mock.js");
 
 const ROOT = path.join(__dirname, "..");
-const NODE = process.env.SIM_NODE || path.join(ROOT, "portable-node", "node.exe");
+const NODE = process.env.SIM_NODE || process.execPath;
 const BRIDGE = path.join(ROOT, "core", "bridge_server.js");
 const PORT = 8795;
 const BASE = "http://127.0.0.1:" + PORT;

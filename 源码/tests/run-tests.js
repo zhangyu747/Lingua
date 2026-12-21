@@ -56,6 +56,7 @@ const files = [
   "tests/btipc/window_gc.test.js",
   "tests/plugin05.test.js",
   "tests/rc12.test.js",
+  "tests/location121.test.js",
 ];
 
 const root = path.join(__dirname, "..");

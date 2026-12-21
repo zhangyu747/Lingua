@@ -14,15 +14,15 @@ RequestExecutionLevel user
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${APP}"
 !define MUI_FINISHPAGE_RUN_TEXT "启动灵语"
 
-Name "灵语 Lingua 1.2.0"
-OutFile "..\out\Lingua_1.2.0_x64_setup.exe"
+Name "灵语 Lingua 1.2.1"
+OutFile "..\out\Lingua_1.2.1_x64_setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\Lingua"
-BrandingText "灵语 Lingua · Windows x64 · v1.2.0"
-VIProductVersion "1.2.0.0"
+BrandingText "灵语 Lingua · Windows x64 · v1.2.1"
+VIProductVersion "1.2.1.0"
 VIAddVersionKey "ProductName" "灵语 Lingua"
-VIAddVersionKey "ProductVersion" "1.2.0"
+VIAddVersionKey "ProductVersion" "1.2.1"
 VIAddVersionKey "FileDescription" "灵语 Lingua Windows x64 安装程序"
-VIAddVersionKey "FileVersion" "1.2.0.0"
+VIAddVersionKey "FileVersion" "1.2.1.0"
 VIAddVersionKey "LegalCopyright" "Lingua · Based on BabelTower by c1375rick · GPL v3"
 SetCompressor /SOLID lzma
 SetCompressorDictSize 32
@@ -44,10 +44,17 @@ Var Pick2
 Var Pick3
 Var DesktopLink
 Var Updating
+Var Base
+Var MoveConfirmed
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_LICENSE "payload\runtime\LICENSE"
 
+!define MUI_DIRECTORYPAGE_TEXT_TOP "使用默认目录，或点击“浏览”选择其他磁盘的独立空文件夹。已有安装时，保持原路径可原地修复；更改路径并确认后会一并迁移程序和用户数据。"
+!define MUI_PAGE_CUSTOMFUNCTION_PRE DirectoryPage
+!define MUI_PAGE_CUSTOMFUNCTION_LEAVE ConfirmDirectory
+!insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
+!define MUI_PAGE_CUSTOMFUNCTION_PRE FinishPage
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_WELCOME
 UninstPage custom un.Options un.ReadOptions
@@ -96,6 +103,26 @@ UninstPage custom un.Options un.ReadOptions
  SetErrorLevel ${CODE}
  Abort
 !macroend
+Function DirectoryPage
+ ${If} $Updating == 1
+   Abort
+ ${EndIf}
+FunctionEnd
+Function ConfirmDirectory
+ StrCpy $MoveConfirmed ""
+ ${If} $Old != ""
+ ${AndIf} $INSTDIR != $Old
+   MessageBox MB_YESNO|MB_DEFBUTTON2|MB_ICONQUESTION "将先在原位置更新灵语，再把程序和用户数据迁到新位置并启动。程序目录为 $INSTDIR，游戏插件位置不变。确认更改安装位置？" IDYES accepted
+   Abort
+   accepted:
+   StrCpy $MoveConfirmed $INSTDIR
+ ${EndIf}
+FunctionEnd
+Function FinishPage
+ ${If} $MoveConfirmed != ""
+   Abort
+ ${EndIf}
+FunctionEnd
 Function .onInit
  ${IfNot} ${RunningX64}
    !insertmacro Fail 2 "需要 Windows x64。"
@@ -113,6 +140,33 @@ Function .onInit
    StrCpy $Mode lab
  ${EndIf}
  !insertmacro Paths
+ ; A disconnected installation drive must never redirect a silent update.
+ ${If} $Old != ""
+   IfFileExists "$Old\*.*" checkRegistered 0
+   IfSilent invalidRegistration
+   StrCpy $Old ""
+   Goto resolved
+   checkRegistered:
+   StrCpy $2 "deployed"
+   ${If} $Mode == lab
+     StrCpy $2 "lab"
+   ${EndIf}
+   IfFileExists "$Old\runtime\files.json" 0 invalidRegistration
+   IfFileExists "$Old\runtime\$2-12" resolved
+   IfFileExists "$Old\runtime\$2-11" resolved
+   IfFileExists "$Old\runtime\$2-10" resolved
+   invalidRegistration:
+   !insertmacro Fail 10 "无法核实灵语安装记录，请检查原安装位置及磁盘连接。"
+ ${EndIf}
+ resolved:
+ ${If} $Old != ""
+   StrCpy $INSTDIR $Old
+ ${ElseIf} $Updating == 1
+   !insertmacro Fail 10 "找不到当前安装位置，请使用完整安装包。"
+ ${ElseIf} $Mode == lab
+ ${AndIf} $INSTDIR == "$LOCALAPPDATA\Programs\Lingua"
+   StrCpy $INSTDIR "$LOCALAPPDATA\Programs\Lingua11-Lab"
+ ${EndIf}
 
  ReadRegDWORD $0 HKLM "SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full" "Release"
  ${If} $0 < 528040
@@ -160,7 +214,7 @@ Function un.ReadOptions
 FunctionEnd
 Function MakeDesktop
  IfFileExists "$DESKTOP\$LinkName.lnk" done
- CreateShortCut "$DESKTOP\$LinkName.lnk" "$INSTDIR\${APP}"
+ CreateShortCut "$DESKTOP\$LinkName.lnk" "$Base\${APP}"
  done:
 FunctionEnd
 
@@ -181,17 +235,25 @@ FunctionEnd
   MessageBox MB_OK "桌面已安装，旧插件无法自动升级。请到插件管理核对文件状态。" /SD IDOK
  ${ElseIf} $0 == 18
   MessageBox MB_OK "新程序已安装，但旧目录有文件被占用，保留原件。" /SD IDOK
+ ${ElseIf} $0 == 25
+  !insertmacro Fail 25 "目标磁盘空间不足。"
+ ${ElseIf} $0 == 26
+  !insertmacro Fail 26 "目录不可写，请选择有写入权限的目录。"
+ ${ElseIf} $0 == 27
+  !insertmacro Fail 27 "程序文件被占用，请关闭占用程序后重试。"
  ${ElseIf} $0 != 0
   !insertmacro Fail 16 "操作未完成，请检查目录权限、可用空间及文件占用。"
  ${EndIf}
 !macroend
 Section "灵语" Main
- StrCpy $INSTDIR "$LOCALAPPDATA\Programs\Lingua"
- ${If} $Mode == lab
-   StrCpy $INSTDIR "$LOCALAPPDATA\Programs\Lingua11-Lab"
- ${EndIf}
- ${If} $Old == ""
-   StrCpy $Old $INSTDIR
+ StrCpy $Base $INSTDIR
+ ${If} $Old != ""
+ ${AndIf} $INSTDIR != $Old
+   ${If} $MoveConfirmed != $INSTDIR
+     !insertmacro Fail 10 "未确认更改安装位置。"
+   ${EndIf}
+   ; Upgrade in place before handing off to the verified relocation helper.
+   StrCpy $Base $Old
  ${EndIf}
  SetRegView 32
  ReadRegStr $0 HKLM "${WV}" "pv"
@@ -225,23 +287,24 @@ Section "灵语" Main
   !insertmacro Fail 5 "开始菜单中存在不属于本程序的同名快捷方式。请先更名。"
  ${EndIf}
  DetailPrint "正在校验文件和安装位置…"
- ExecWait '"$OUTDIR\runtime\portable-node\node.exe" "$OUTDIR\runtime\manage.cjs" install "$Mode" "$INSTDIR" "$Old"' $0
+ StrCpy $0 16
+ ExecWait '"$OUTDIR\runtime\portable-node\node.exe" "$OUTDIR\runtime\manage.cjs" install "$Mode" "$Base" "$Old"' $0
  !insertmacro Result
- SetOutPath "$INSTDIR"
- CreateShortcut "$SMPROGRAMS\$LinkName.lnk" "$INSTDIR\${APP}"
+ SetOutPath "$Base"
+ CreateShortcut "$SMPROGRAMS\$LinkName.lnk" "$Base\${APP}"
  ${If} $DesktopLink == 1
-   CreateShortcut "$DESKTOP\$LinkName.lnk" "$INSTDIR\${APP}"
+   CreateShortcut "$DESKTOP\$LinkName.lnk" "$Base\${APP}"
  ${ElseIf} $DesktopLink == 0
    Call MakeDesktop
  ${EndIf}
  ${If} $Login == '"$Old\$PreviousApp" --background'
-   WriteRegStr HKCU "$RunKey" "LinguaDesktop" '"$INSTDIR\${APP}" --background'
+   WriteRegStr HKCU "$RunKey" "LinguaDesktop" '"$Base\${APP}" --background'
  ${EndIf}
  ${If} $LegacyLogin == '"$Old\$PreviousApp" --background'
    ${If} $Login == ""
    ${OrIf} $Login == '"$Old\$PreviousApp" --background'
      ClearErrors
-     WriteRegStr HKCU "$RunKey" "LinguaDesktop" '"$INSTDIR\${APP}" --background'
+     WriteRegStr HKCU "$RunKey" "LinguaDesktop" '"$Base\${APP}" --background'
      ${IfNot} ${Errors}
        DeleteRegValue HKCU "$RunKey" "BabelTowerBridge"
      ${EndIf}
@@ -255,19 +318,25 @@ Section "灵语" Main
    ${EndIf}
  ${EndIf}
  WriteRegStr HKCU "$Key" "DisplayName" "$LinkName"
- WriteRegStr HKCU "$Key" "DisplayVersion" "1.2.0"
- WriteRegStr HKCU "$Key" "InstallLocation" "$INSTDIR"
- WriteRegStr HKCU "$Key" "DisplayIcon" "$INSTDIR\${APP}"
- WriteRegStr HKCU "$Key" "UninstallString" '"$INSTDIR\Uninstall.exe"'
- WriteRegStr HKCU "$Key" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S'
+ WriteRegStr HKCU "$Key" "DisplayVersion" "1.2.1"
+ WriteRegStr HKCU "$Key" "InstallLocation" "$Base"
+ WriteRegStr HKCU "$Key" "DisplayIcon" "$Base\${APP}"
+ WriteRegStr HKCU "$Key" "UninstallString" '"$Base\Uninstall.exe"'
+ WriteRegStr HKCU "$Key" "QuietUninstallString" '"$Base\Uninstall.exe" /S'
  WriteRegDWORD HKCU "$Key" "NoModify" 1
  ${If} $Mode == live
-   ExecWait '"$INSTDIR\runtime\LinguaSupport.exe" migrate' $0
+   ExecWait '"$Base\runtime\LinguaSupport.exe" migrate' $0
    ${If} $0 != 0
     DetailPrint "专用信任未建立，保留原证书。可在软件设置重试。"
    ${EndIf}
  ${EndIf}
  WriteRegDWORD HKCU "$Key" "EstimatedSize" ${SIZEKB}
+ ${If} $MoveConfirmed != ""
+   SetOutPath "$TEMP"
+   StrCpy $0 16
+   ExecWait '"$Base\runtime\LinguaSupport.exe" relocate "$MoveConfirmed" auto' $0
+   !insertmacro Result
+ ${EndIf}
  ${If} $Updating == 1
    Exec '"$INSTDIR\${APP}"'
  ${EndIf}
@@ -275,6 +344,7 @@ SectionEnd
 
 Section "Uninstall"
  SetOutPath "$TEMP"
+ StrCpy $0 16
  ExecWait '"$INSTDIR\runtime\portable-node\node.exe" "$INSTDIR\runtime\manage.cjs" uninstall "$Mode" "$INSTDIR" "$Old" "$Plug" "$Data" "$Stats"' $0
  !insertmacro Result
  ExecWait '"$INSTDIR\runtime\LinguaSupport.exe" link "$DESKTOP\$LinkName.lnk" "$INSTDIR\${APP}"' $1
